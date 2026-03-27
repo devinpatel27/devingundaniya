@@ -131,14 +131,14 @@ export default function Skills() {
                 />
 
                 {/* Category Tabs */}
-                <div className="flex flex-wrap justify-center gap-2 mt-10 mb-10">
+                <div className="flex flex-wrap justify-center gap-2 mt-10 mb-10 overflow-x-auto pb-2 scrollbar-none">
                     {categories.map((cat) => (
                         <motion.button
                             key={cat.id}
                             onClick={() => setActive(cat.id)}
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
-                            className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-300 ${active === cat.id
+                            className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-300 whitespace-nowrap ${active === cat.id
                                 ? `bg-gradient-to-r ${cat.color} text-white shadow-lg`
                                 : 'glass-card text-slate-400 hover:text-white'
                                 }`}
@@ -148,18 +148,23 @@ export default function Skills() {
                     ))}
                 </div>
 
-                {/* Skills Grid */}
-                <motion.div
-                    key={active}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4 }}
-                    className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"
-                >
-                    {activeCategory.skills.map((skill, i) => (
-                        <SkillCard key={skill.name} skill={skill} delay={i * 0.07} />
-                    ))}
-                </motion.div>
+                {/* Skills Grid Container with min-height to prevent jumping */}
+                <div className="min-h-[400px] sm:min-h-[280px] relative">
+                    <motion.div
+                        key={active}
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        transition={{ duration: 0.3 }}
+                        className="flex flex-wrap justify-center gap-4"
+                    >
+                        {activeCategory.skills.map((skill, i) => (
+                            <div key={skill.name} className="w-[calc(50%-8px)] sm:w-[calc(33.33%-11px)] md:w-[calc(25%-12px)] lg:w-[calc(20%-13px)] max-w-[200px]">
+                                <SkillCard skill={skill} delay={i * 0.05} />
+                            </div>
+                        ))}
+                    </motion.div>
+                </div>
 
                 {/* All Icons Strip */}
                 <motion.div
