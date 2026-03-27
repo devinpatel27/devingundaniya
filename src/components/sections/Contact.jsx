@@ -62,23 +62,19 @@ export default function Contact() {
             return
         }
         try {
-            // Replace these with your actual EmailJS credentials
-            const serviceId = 'YOUR_SERVICE_ID'
-            const templateId = 'YOUR_TEMPLATE_ID'
-            const publicKey = 'YOUR_PUBLIC_KEY'
+            // Updated with your EmailJS credentials
+            const serviceId = 'service_xx21sgf'
+            const templateId = 'devin_gundaniya'
+            const publicKey = 'oq7mRGgRMv563Aszo'
 
-            if (serviceId === 'YOUR_SERVICE_ID') {
-                throw new Error("EmailJS not configured. Please add your keys in Contact.jsx")
-            }
+            setLoading(true)
 
             await emailjs.send(
                 serviceId,
                 templateId,
                 {
                     from_name: form.name,
-                    to_name: 'Devin',
                     from_email: form.email,
-                    to_email: 'devinpatel2708@gmail.com',
                     message: form.message,
                 },
                 publicKey
