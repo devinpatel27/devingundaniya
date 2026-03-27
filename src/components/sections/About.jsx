@@ -131,7 +131,7 @@ export default function About() {
                             {/* CTA */}
                             <div className="flex gap-4 mt-8">
                                 <a
-                                    href="/resume.pdf"
+                                    href="/Devin_Gundaniya.pdf"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="btn-primary text-sm px-6 py-3 inline-flex items-center gap-2"

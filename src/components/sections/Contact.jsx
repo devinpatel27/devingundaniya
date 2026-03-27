@@ -1,8 +1,9 @@
+import emailjs from '@emailjs/browser'
 import { motion, useInView } from 'framer-motion'
 import { useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { FaWhatsapp } from 'react-icons/fa'
-import { FiMail, FiMapPin, FiMessageSquare, FiPhone, FiSend } from 'react-icons/fi'
+import { FiLinkedin, FiMail, FiMessageSquare, FiPhone, FiSend } from 'react-icons/fi'
 import SectionHeader from '../SectionHeader'
 
 const contactInfo = [
@@ -21,11 +22,11 @@ const contactInfo = [
         color: 'from-green-500 to-emerald-600',
     },
     {
-        icon: FiMapPin,
-        label: 'Location',
-        value: 'Gujarat, India',
-        href: null,
-        color: 'from-purple-500 to-violet-600',
+        icon: FiLinkedin,
+        label: 'LinkedIn',
+        value: 'Devin Gundaniya',
+        href: 'https://www.linkedin.com/in/devin-gundaniya/',
+        color: 'from-blue-600 to-indigo-600',
     },
 ]
 
@@ -60,14 +61,37 @@ export default function Contact() {
             setErrors(err)
             return
         }
-        setLoading(true)
+        try {
+            // Replace these with your actual EmailJS credentials
+            const serviceId = 'YOUR_SERVICE_ID'
+            const templateId = 'YOUR_TEMPLATE_ID'
+            const publicKey = 'YOUR_PUBLIC_KEY'
 
-        // Simulate form submission (replace with EmailJS or your backend)
-        await new Promise((r) => setTimeout(r, 1500))
+            if (serviceId === 'YOUR_SERVICE_ID') {
+                throw new Error("EmailJS not configured. Please add your keys in Contact.jsx")
+            }
 
-        toast.success('Message sent! I\'ll respond within 24 hours. 🎉', { duration: 4000 })
-        setForm({ name: '', email: '', message: '' })
-        setLoading(false)
+            await emailjs.send(
+                serviceId,
+                templateId,
+                {
+                    from_name: form.name,
+                    to_name: 'Devin',
+                    from_email: form.email,
+                    to_email: 'devinpatel2708@gmail.com',
+                    message: form.message,
+                },
+                publicKey
+            )
+
+            toast.success('Message sent! I\'ll respond within 24 hours. 🎉', { duration: 4000 })
+            setForm({ name: '', email: '', message: '' })
+        } catch (error) {
+            console.error('EmailJS Error:', error)
+            toast.error(error.message || 'Failed to send message. Please try again.', { duration: 5000 })
+        } finally {
+            setLoading(false)
+        }
     }
 
     return (

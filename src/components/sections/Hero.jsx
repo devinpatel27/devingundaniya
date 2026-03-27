@@ -4,7 +4,7 @@ import { HiSparkles } from 'react-icons/hi2'
 import { Link } from 'react-scroll'
 
 const socialLinks = [
-    { icon: FiGithub, href: 'https://github.com/devin-gundaniya', label: 'GitHub' },
+    { icon: FiGithub, href: 'https://github.com/devinpatel27', label: 'GitHub' },
     { icon: FiLinkedin, href: 'https://linkedin.com/in/devin-gundaniya', label: 'LinkedIn' },
     { icon: FiMail, href: 'mailto:devinpatel2708@gmail.com', label: 'Email' },
 ]

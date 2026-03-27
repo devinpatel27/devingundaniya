@@ -13,7 +13,7 @@ const footerLinks = [
 ]
 
 const socialLinks = [
-    { icon: FiGithub, href: 'https://github.com/devin-gundaniya', label: 'GitHub' },
+    { icon: FiGithub, href: 'https://github.com/devinpatel27', label: 'GitHub' },
     { icon: FiLinkedin, href: 'https://linkedin.com/in/devin-gundaniya', label: 'LinkedIn' },
     { icon: FiMail, href: 'mailto:devinpatel2708@gmail.com', label: 'Email' },
     { icon: FaWhatsapp, href: 'https://wa.me/918141945589', label: 'WhatsApp' },
@@ -38,10 +38,6 @@ export default function Footer() {
                         <p className="text-slate-400 text-sm leading-relaxed mb-4">
                             AI-Integrated Full Stack Developer building scalable web applications with modern technologies and Generative AI.
                         </p>
-                        <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                            <span className="text-green-400 text-xs font-medium">Available for new projects</span>
-                        </div>
                     </div>
 
                     {/* Quick Links */}

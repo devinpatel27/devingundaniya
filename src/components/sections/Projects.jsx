@@ -8,15 +8,15 @@ const projects = [
     {
         id: 1,
         title: 'Cabotto',
-        description: 'A modern cab booking and fleet management platform with real-time tracking, driver management, and automated dispatching for a seamless ride experience.',
-        tags: ['React.js', 'Node.js', 'MongoDB', 'Google Maps API', 'Socket.io'],
-        emoji: '🚕',
+        description: 'A full-stack social media and creator monetization platform enabling creators to monetize content through subscriptions, tips, and referrals while providing real-time chat and live streaming.',
+        tags: ['React.js', 'Node.js', 'Nest.js', 'MongoDB', 'Socket.io', 'Stripe', 'AWS S3', 'ZEGOCLOUD'],
+        emoji: '📱',
         gradient: 'from-yellow-500/20 to-orange-500/10',
         border: 'border-yellow-500/20',
         accent: '#f59e0b',
-        live: '#',
-        github: '#',
-        features: ['Real-time GPS tracking', 'Driver dispatch system', 'Payment integration', 'Admin dashboard'],
+        live: 'https://cabotto.com/',
+        github: 'https://github.com/devinpatel27',
+        features: ['Real-time chat & Live streaming', 'Subscriptions & Tips (Stripe)', 'Scheduled posts', 'Multi-role admin panel'],
     },
     {
         id: 2,
@@ -27,21 +27,21 @@ const projects = [
         gradient: 'from-green-500/20 to-emerald-500/10',
         border: 'border-green-500/20',
         accent: '#10b981',
-        live: '#',
-        github: '#',
+        live: 'https://www.monaagriimpex.com/',
+        github: 'https://github.com/devinpatel27',
         features: ['Inventory management', 'Order tracking', 'Export documentation', 'Analytics reports'],
     },
     {
         id: 3,
         title: 'Gopal Agri Export',
         description: 'A comprehensive agrochemical business platform featuring product catalogues, customer management, order processing, and export compliance tracking.',
-        tags: ['React.js', 'PHP', 'Laravel', 'MySQL'],
+        tags: ['PHP', 'Laravel', 'MySQL'],
         emoji: '🌿',
         gradient: 'from-teal-500/20 to-cyan-500/10',
         border: 'border-teal-500/20',
         accent: '#14b8a6',
-        live: '#',
-        github: '#',
+        live: 'https://gopalagriexport.in/',
+        github: 'https://github.com/devinpatel27',
         features: ['Product catalog', 'Customer portal', 'Export compliance', 'Invoice generation'],
     },
     {
@@ -56,6 +56,34 @@ const projects = [
         live: '#',
         github: '#',
         features: ['Context-aware GPT responses', 'Real-time chat UI', 'Conversation history', 'Analytics & handoff'],
+        featured: true,
+        github: 'https://github.com/devinpatel27',
+    },
+    {
+        id: 5,
+        title: 'get2net0',
+        description: 'A dynamic web application utilizing real-time integrations to deliver optimized digital networking and connectivity solutions.',
+        tags: ['React.js', 'Nest.js', 'Socket.io', 'Node.js'],
+        emoji: '🌐',
+        gradient: 'from-blue-500/20 to-indigo-500/10',
+        border: 'border-blue-500/20',
+        accent: '#3b82f6',
+        live: '#',
+        github: 'https://github.com/devinpatel27',
+        features: ['Real-time networking', 'Scalable Nest.js architecture', 'Live data syncing', 'Responsive UI'],
+    },
+    {
+        id: 6,
+        title: 'AI-powered CRM System',
+        description: 'An AI-powered CRM that automates customer interactions and lead management using OpenAI APIs, featuring intelligent lead scoring and automated email generation.',
+        tags: ['React.js', 'Node.js', 'MongoDB', 'OpenAI API'],
+        emoji: '📈',
+        gradient: 'from-indigo-500/20 to-blue-500/10',
+        border: 'border-indigo-500/20',
+        accent: '#6366f1',
+        live: '#',
+        github: 'https://github.com/devinpatel27',
+        features: ['Automated lead management', 'Intelligent lead scoring', 'AI email generation', 'Chatbot-based support'],
         featured: true,
     },
 ]
@@ -102,15 +130,16 @@ function ProjectCard({ project, i }) {
 
                 {/* Hover overlay */}
                 <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-4">
-                    <a
-                        href={project.live}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/30 transition-colors"
-                        onClick={(e) => { if (project.live === '#') e.preventDefault() }}
-                    >
-                        <FiExternalLink size={18} />
-                    </a>
+                    {project.live !== '#' && (
+                        <a
+                            href={project.live}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/30 transition-colors"
+                        >
+                            <FiExternalLink size={18} />
+                        </a>
+                    )}
                     <a
                         href={project.github}
                         target="_blank"
@@ -149,15 +178,16 @@ function ProjectCard({ project, i }) {
 
                 {/* Buttons */}
                 <div className="flex gap-3">
-                    <a
-                        href={project.live}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => { if (project.live === '#') e.preventDefault() }}
-                        className="btn-primary text-sm py-2 px-4 flex items-center gap-2 flex-1 justify-center"
-                    >
-                        <FiExternalLink size={14} /> Live Demo
-                    </a>
+                    {project.live !== '#' && (
+                        <a
+                            href={project.live}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-primary text-sm py-2 px-4 flex items-center gap-2 flex-1 justify-center"
+                        >
+                            <FiExternalLink size={14} /> Live Demo
+                        </a>
+                    )}
                     <a
                         href={project.github}
                         target="_blank"
@@ -192,7 +222,7 @@ export default function Projects() {
                     ))}
                 </div>
 
-                {/* View all CTA */}
+                {/* More projects note */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -200,15 +230,10 @@ export default function Projects() {
                     transition={{ delay: 0.4 }}
                     className="text-center mt-12"
                 >
-                    <a
-                        href="https://github.com/devin-gundaniya"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-secondary inline-flex items-center gap-2 px-8 py-3"
-                    >
-                        <FiGithub size={18} />
-                        View All Projects on GitHub
-                    </a>
+                    <div className="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-white/5 border border-white/10 text-slate-400">
+                        <HiSparkles className="text-yellow-400" />
+                        <span className="font-medium">And many more 25+ projects I have worked on...</span>
+                    </div>
                 </motion.div>
             </div>
         </section>
