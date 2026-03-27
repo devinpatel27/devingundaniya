@@ -48,7 +48,7 @@ export default function Hero() {
                         Hi, I'm{' '}
                         <span className="text-gradient">Devin</span>
                         <br />
-                        <span className="text-gradient">Gundaniya</span>
+                        {/* <span className="text-gradient">Gundaniya</span> */}
                     </motion.h1>
 
                     {/* Title */}
