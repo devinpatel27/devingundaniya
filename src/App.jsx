@@ -5,6 +5,7 @@ import Navbar from './components/Navbar'
 import About from './components/sections/About'
 import Certificates from './components/sections/Certificates'
 import Contact from './components/sections/Contact'
+import Experience from './components/sections/Experience'
 import Hero from './components/sections/Hero'
 import Projects from './components/sections/Projects'
 import Services from './components/sections/Services'
@@ -32,6 +33,7 @@ function App() {
             <main>
                 <Hero />
                 <About />
+                <Experience />
                 <Skills />
                 <Services />
                 <Projects />

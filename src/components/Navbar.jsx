@@ -6,6 +6,7 @@ import { Link } from 'react-scroll'
 const navLinks = [
     { label: 'Home', to: 'hero' },
     { label: 'About', to: 'about' },
+    { label: 'Experience', to: 'experience' },
     { label: 'Skills', to: 'skills' },
     { label: 'Services', to: 'services' },
     { label: 'Projects', to: 'projects' },
@@ -53,7 +54,7 @@ export default function Navbar() {
                     </Link>
 
                     {/* Desktop Nav */}
-                    <div className="hidden md:flex items-center gap-1">
+                    <div className="hidden lg:flex items-center gap-0.5">
                         {navLinks.map((link) => (
                             <Link
                                 key={link.to}
@@ -63,7 +64,7 @@ export default function Navbar() {
                                 offset={-80}
                                 spy={true}
                                 onSetActive={() => setActiveSection(link.to)}
-                                className="cursor-pointer px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all duration-200 relative group"
+                                className="cursor-pointer px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all duration-200 relative group focus-visible:ring-2 focus-visible:ring-blue-500/50"
                             >
                                 <span className="relative z-10">{link.label}</span>
                                 <span className={`absolute inset-0 rounded-lg bg-blue-500/10 transition-opacity duration-200 ${activeSection === link.to ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
@@ -80,7 +81,7 @@ export default function Navbar() {
 
                     {/* CTA + Hamburger */}
                     <div className="flex items-center gap-3">
-                        <Link to="contact" smooth duration={600} offset={-80} className="hidden md:block">
+                        <Link to="contact" smooth duration={600} offset={-80} className="hidden lg:block">
                             <motion.button
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
@@ -92,7 +93,7 @@ export default function Navbar() {
 
                         <button
                             onClick={() => setIsOpen(!isOpen)}
-                            className="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
+                            className="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/50"
                         >
                             {isOpen ? <HiX size={22} /> : <HiMenuAlt3 size={22} />}
                         </button>
@@ -108,7 +109,7 @@ export default function Navbar() {
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
                         transition={{ duration: 0.3 }}
-                        className="md:hidden overflow-hidden bg-[#0f172a]/95 backdrop-blur-xl border-t border-blue-500/10"
+                        className="lg:hidden overflow-hidden bg-[#0f172a]/95 backdrop-blur-xl border-t border-blue-500/10"
                     >
                         <div className="px-4 py-4 space-y-1">
                             {navLinks.map((link, i) => (

@@ -56,7 +56,7 @@ const services = [
         description: 'Cutting-edge AI integrations that make your product smarter, faster, and more user-friendly.',
         features: [
             'AI chatbot integration (support & automation)',
-            'Smart search & recommendations',
+            'LLM benchmark design & AI evaluation workflows',
             'AI content generation tools',
             'Workflow automation with AI',
         ],

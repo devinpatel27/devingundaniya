@@ -1,20 +1,24 @@
 import { motion, useInView } from 'framer-motion'
 import { useRef, useState } from 'react'
 import { FaAws } from 'react-icons/fa'
-import { FiCpu } from 'react-icons/fi'
+import { FiCpu, FiTerminal } from 'react-icons/fi'
 import {
-    SiChainlink,
     SiDocker,
     SiExpress,
+    SiFastapi,
     SiFirebase,
     SiGit,
     SiJavascript,
     SiLaravel,
-    SiMongodb, SiMysql,
+    SiLinux,
+    SiMongodb,
+    SiMysql,
     SiNextdotjs,
     SiNodedotjs,
     SiOpenai,
     SiPhp,
+    SiPostgresql,
+    SiPython,
     SiReact,
     SiRedux,
     SiTailwindcss,
@@ -42,6 +46,8 @@ const categories = [
         skills: [
             { name: 'Node.js', icon: SiNodedotjs, color: '#8CC84B', level: 90 },
             { name: 'Express.js', icon: SiExpress, color: '#ffffff', level: 88 },
+            { name: 'Python', icon: SiPython, color: '#3776AB', level: 85 },
+            { name: 'FastAPI', icon: SiFastapi, color: '#009688', level: 82 },
             { name: 'PHP', icon: SiPhp, color: '#8892be', level: 78 },
             { name: 'Laravel', icon: SiLaravel, color: '#FF2D20', level: 75 },
         ],
@@ -52,6 +58,7 @@ const categories = [
         color: 'from-green-500 to-emerald-500',
         skills: [
             { name: 'MongoDB', icon: SiMongodb, color: '#4DB33D', level: 90 },
+            { name: 'PostgreSQL', icon: SiPostgresql, color: '#336791', level: 85 },
             { name: 'MySQL', icon: SiMysql, color: '#00758F', level: 82 },
         ],
     },
@@ -60,10 +67,11 @@ const categories = [
         label: 'AI & Modern Tech',
         color: 'from-yellow-500 to-orange-500',
         skills: [
+            { name: 'AI Evaluation', icon: FiCpu, color: '#a855f7', level: 88 },
+            { name: 'Large Language Models', icon: SiOpenai, color: '#ffffff', level: 86 },
+            { name: 'AI Benchmarking', icon: FiCpu, color: '#f59e0b', level: 85 },
+            { name: 'Prompt Engineering', icon: FiCpu, color: '#a855f7', level: 84 },
             { name: 'OpenAI API', icon: SiOpenai, color: '#ffffff', level: 85 },
-            { name: 'Prompt Engineering', icon: FiCpu, color: '#a855f7', level: 82 },
-            { name: 'LangChain', icon: SiChainlink, color: '#29b6f6', level: 65 },
-            { name: 'Vector DBs', icon: FiCpu, color: '#f472b6', level: 60 },
             { name: 'AI Chatbots', icon: FiCpu, color: '#34d399', level: 88 },
         ],
     },
@@ -73,10 +81,12 @@ const categories = [
         color: 'from-slate-500 to-slate-600',
         skills: [
             { name: 'Git', icon: SiGit, color: '#F05033', level: 90 },
-            { name: 'Firebase', icon: SiFirebase, color: '#FFCA28', level: 80 },
+            { name: 'Docker', icon: SiDocker, color: '#2496ED', level: 85 },
+            { name: 'Linux', icon: SiLinux, color: '#FCC624', level: 82 },
+            { name: 'Bash', icon: FiTerminal, color: '#4ADE80', level: 80 },
             { name: 'AWS', icon: FaAws, color: '#FF9900', level: 70 },
+            { name: 'Firebase', icon: SiFirebase, color: '#FFCA28', level: 80 },
             { name: 'Vercel', icon: SiVercel, color: '#ffffff', level: 88 },
-            { name: 'Docker', icon: SiDocker, color: '#2496ED', level: 65 },
         ],
     },
 ]
@@ -127,7 +137,7 @@ export default function Skills() {
                     badge="My Skills"
                     title="Technologies I "
                     titleAccent="Master"
-                    subtitle="A comprehensive toolkit built over 4+ years of professional development across diverse projects."
+                    subtitle="Full-stack development, AI evaluation, and DevOps tooling built over 4+ years across SaaS and LLM benchmark projects."
                 />
 
                 {/* Category Tabs */}

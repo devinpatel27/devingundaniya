@@ -13,7 +13,7 @@ const stats = [
     { value: '4+', label: 'Years Experience' },
     { value: '30+', label: 'Projects Delivered' },
     { value: '20+', label: 'Happy Clients' },
-    { value: '5+', label: 'AI Solutions Built' },
+    { value: '10+', label: 'AI Benchmarks Designed' },
 ]
 
 export default function Hero() {
@@ -59,8 +59,8 @@ export default function Hero() {
                         className="flex items-center justify-center gap-2 mb-6"
                     >
                         <div className="h-px w-8 bg-gradient-to-r from-transparent to-blue-500" />
-                        <p className="text-blue-400 font-semibold text-lg md:text-xl tracking-wide uppercase">
-                            AI-Integrated Full Stack Developer
+                        <p className="text-blue-400 font-semibold text-base sm:text-lg md:text-xl tracking-wide uppercase">
+                            Software Engineer & AI Evaluation Engineer
                         </p>
                         <div className="h-px w-8 bg-gradient-to-l from-transparent to-purple-500" />
                     </motion.div>
@@ -72,9 +72,9 @@ export default function Hero() {
                         transition={{ duration: 0.6, delay: 0.3 }}
                         className="text-2xl md:text-3xl font-bold text-white/90 mb-4"
                     >
-                        Building scalable web applications
+                        Building scalable SaaS platforms
                         <br />
-                        with <span className="text-gradient">AI-powered experiences</span>
+                        & <span className="text-gradient">AI benchmark evaluation</span> for frontier LLMs
                     </motion.p>
 
                     {/* Description */}
@@ -84,8 +84,8 @@ export default function Hero() {
                         transition={{ duration: 0.6, delay: 0.4 }}
                         className="text-slate-400 text-base md:text-lg max-w-2xl mx-auto mb-10 leading-relaxed"
                     >
-                        I develop modern SaaS platforms and intelligent applications using MERN stack and Generative AI.
-                        Turning complex ideas into elegant, high-performance digital experiences.
+                        I build production-grade web applications with React, Node.js, and Python — and design
+                        software engineering benchmarks to evaluate AI coding agents across Docker, Linux, and Git workflows.
                     </motion.p>
 
                     {/* CTA Buttons */}

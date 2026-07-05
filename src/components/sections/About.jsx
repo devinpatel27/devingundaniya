@@ -21,8 +21,8 @@ const highlights = [
     },
     {
         icon: FiCpu,
-        label: 'AI Integration',
-        description: 'OpenAI API, LangChain, Vector DBs & chatbots',
+        label: 'AI Evaluation Engineering',
+        description: 'TerminalBench, coding agent eval & repository repair tasks',
         color: 'from-cyan-500 to-blue-500',
         glow: 'rgba(6, 182, 212, 0.15)',
     },
@@ -35,7 +35,7 @@ const highlights = [
     },
 ]
 
-const technologies = ['React.js', 'Next.js', 'Node.js', 'MongoDB', 'OpenAI API', 'TypeScript', 'Tailwind CSS', 'AWS']
+const technologies = ['React.js', 'Next.js', 'Node.js', 'Python', 'FastAPI', 'MongoDB', 'PostgreSQL', 'Docker', 'Linux', 'OpenAI API', 'TypeScript', 'Tailwind CSS']
 
 function HighlightCard({ item, i }) {
     const ref = useRef(null)
@@ -72,9 +72,9 @@ export default function About() {
             <div className="container-max relative z-10">
                 <SectionHeader
                     badge="About Me"
-                    title="Passionate Developer,"
-                    titleAccent=" AI Enthusiast"
-                    subtitle="Building the next generation of intelligent web applications with modern technologies and AI integration."
+                    title="Software Engineer,"
+                    titleAccent=" AI Evaluation Engineer"
+                    subtitle="4+ years specializing in Full Stack Development and AI Evaluation Engineering — building scalable SaaS platforms and validating frontier LLMs."
                 />
 
                 <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center mt-16">
@@ -100,19 +100,20 @@ export default function About() {
 
                             <div className="space-y-4 text-slate-400 leading-relaxed">
                                 <p>
-                                    With <strong className="text-white">4+ years</strong> of hands-on experience in full-stack development,
-                                    I specialize in building robust, scalable web applications using the{' '}
-                                    <strong className="text-blue-400">MERN stack</strong>.
+                                    With <strong className="text-white">4+ years</strong> of experience, I specialize in{' '}
+                                    <strong className="text-blue-400">Full Stack Development</strong> and{' '}
+                                    <strong className="text-purple-400">AI Evaluation Engineering</strong> — building
+                                    scalable web applications, SaaS platforms, and AI-powered solutions with React.js, Node.js, Python, and MongoDB.
                                 </p>
                                 <p>
-                                    What sets me apart is my passion for integrating <strong className="text-purple-400">Generative AI</strong>{' '}
-                                    into practical products — from intelligent chatbots and smart search systems to
-                                    AI-powered automation tools that genuinely help businesses grow.
+                                    I recently expanded into designing and validating{' '}
+                                    <strong className="text-purple-400">software engineering benchmarks</strong> for frontier LLMs —
+                                    creating reproducible Linux/Docker environments and evaluating AI-generated code across
+                                    complex debugging and repository repair tasks.
                                 </p>
                                 <p>
-                                    I've worked with startups and enterprises to deliver{' '}
-                                    <strong className="text-white">SEO-friendly, high-performance</strong> SaaS platforms
-                                    and custom solutions that drive real results.
+                                    Passionate about <strong className="text-white">software quality</strong>, developer tooling,
+                                    and practical applications of Generative AI — delivering production-ready solutions that drive real results.
                                 </p>
                             </div>
 

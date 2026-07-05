@@ -1,4 +1,3 @@
-import emailjs from '@emailjs/browser'
 import { motion, useInView } from 'framer-motion'
 import { useRef, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -33,10 +32,12 @@ const contactInfo = [
 export default function Contact() {
     const ref = useRef(null)
     const inView = useInView(ref, { once: true, margin: '-50px' })
+    const statusRef = useRef(null)
 
-    const [form, setForm] = useState({ name: '', email: '', message: '' })
+    const [form, setForm] = useState({ name: '', email: '', message: '', botcheck: '' })
     const [errors, setErrors] = useState({})
     const [loading, setLoading] = useState(false)
+    const [statusMessage, setStatusMessage] = useState('')
 
     const validate = () => {
         const err = {}
@@ -56,35 +57,55 @@ export default function Contact() {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+
+        if (form.botcheck) return
+
         const err = validate()
         if (Object.keys(err).length) {
             setErrors(err)
             return
         }
+
+        const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY
+        if (!accessKey) {
+            toast.error('Contact form is not configured. Please email devinpatel2708@gmail.com directly.', { duration: 6000 })
+            return
+        }
+
         try {
-            // Updated with your EmailJS credentials
-            const serviceId = 'service_xx21sgf'
-            const templateId = 'devin_gundaniya'
-            const publicKey = 'oq7mRGgRMv563Aszo'
-
             setLoading(true)
+            setStatusMessage('Sending your message...')
 
-            await emailjs.send(
-                serviceId,
-                templateId,
-                {
-                    from_name: form.name,
-                    from_email: form.email,
-                    message: form.message,
-                },
-                publicKey
-            )
+            const response = await fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                body: JSON.stringify({
+                    access_key: accessKey,
+                    name: form.name.trim(),
+                    email: form.email.trim(),
+                    message: form.message.trim(),
+                    subject: `Portfolio contact from ${form.name.trim()}`,
+                    from_name: 'Devin Gundaniya Portfolio',
+                    botcheck: form.botcheck,
+                }),
+            })
 
-            toast.success('Message sent! I\'ll respond within 24 hours. 🎉', { duration: 4000 })
-            setForm({ name: '', email: '', message: '' })
+            const data = await response.json()
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Failed to send message')
+            }
+
+            const successMsg = "Message sent! I'll respond within 24 hours."
+            setStatusMessage(successMsg)
+            toast.success(successMsg, { duration: 4000 })
+            setForm({ name: '', email: '', message: '', botcheck: '' })
+            setErrors({})
         } catch (error) {
-            console.error('EmailJS Error:', error)
-            toast.error(error.message || 'Failed to send message. Please try again.', { duration: 5000 })
+            console.error('Web3Forms Error:', error)
+            const errorMsg = error.message || 'Failed to send message. Please try again or email directly.'
+            setStatusMessage(errorMsg)
+            toast.error(errorMsg, { duration: 5000 })
         } finally {
             setLoading(false)
         }
@@ -101,11 +122,10 @@ export default function Contact() {
                     badge="Get In Touch"
                     title="Let's Work "
                     titleAccent="Together"
-                    subtitle="Have a project in mind? Let's talk about how I can help you build something amazing."
+                    subtitle="Have a project in mind? Let's talk about full-stack development, AI integration, or evaluation engineering."
                 />
 
                 <div ref={ref} className="grid lg:grid-cols-2 gap-12 mt-12 max-w-6xl mx-auto">
-                    {/* Left: Info */}
                     <motion.div
                         initial={{ opacity: 0, x: -30 }}
                         animate={inView ? { opacity: 1, x: 0 } : {}}
@@ -113,11 +133,10 @@ export default function Contact() {
                     >
                         <h3 className="text-2xl font-bold text-white mb-3">Ready to start your project?</h3>
                         <p className="text-slate-400 leading-relaxed mb-8">
-                            Whether you need a full-stack web application, a SaaS platform, or want to integrate AI into your existing product —
-                            I'm here to help. Let's turn your vision into reality.
+                            Whether you need a production SaaS platform, AI-powered application, or help evaluating
+                            frontier LLMs — I'm here to help. Let's turn your vision into reality.
                         </p>
 
-                        {/* Contact Items */}
                         <div className="space-y-4 mb-8">
                             {contactInfo.map(({ icon: Icon, label, value, href, color }) => (
                                 <motion.div
@@ -133,7 +152,7 @@ export default function Contact() {
                                     <div>
                                         <p className="text-xs text-slate-500 uppercase tracking-wider font-medium">{label}</p>
                                         {href ? (
-                                            <a href={href} className="text-white font-semibold hover:text-blue-400 transition-colors">{value}</a>
+                                            <a href={href} className="text-white font-semibold hover:text-blue-400 transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/50 rounded">{value}</a>
                                         ) : (
                                             <p className="text-white font-semibold">{value}</p>
                                         )}
@@ -142,20 +161,18 @@ export default function Contact() {
                             ))}
                         </div>
 
-                        {/* WhatsApp CTA */}
                         <motion.a
                             href="https://wa.me/918141945589?text=Hi%20Devin%2C%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project."
                             target="_blank"
                             rel="noopener noreferrer"
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
-                            className="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold rounded-xl shadow-lg hover:shadow-green-500/25 transition-all duration-300"
+                            className="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold rounded-xl shadow-lg hover:shadow-green-500/25 transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-500/50"
                         >
                             <FaWhatsapp size={22} />
                             Chat on WhatsApp
                         </motion.a>
 
-                        {/* Response time */}
                         <div className="mt-8 glass-card p-4 flex items-center gap-3">
                             <FiMessageSquare className="text-blue-400 flex-shrink-0" size={20} />
                             <div>
@@ -169,7 +186,6 @@ export default function Contact() {
                         </div>
                     </motion.div>
 
-                    {/* Right: Form */}
                     <motion.div
                         initial={{ opacity: 0, x: 30 }}
                         animate={inView ? { opacity: 1, x: 0 } : {}}
@@ -177,56 +193,82 @@ export default function Contact() {
                     >
                         <form
                             onSubmit={handleSubmit}
+                            noValidate
                             className="glass-card p-8 space-y-5"
+                            aria-label="Contact form"
                         >
                             <div className="text-center mb-6">
                                 <h3 className="text-xl font-bold text-white">Send Me a Message</h3>
                                 <p className="text-slate-400 text-sm mt-1">I'll get back to you as soon as possible.</p>
                             </div>
 
-                            {/* Name */}
-                            <div>
-                                <label className="block text-sm font-medium text-slate-300 mb-2">Your Name *</label>
+                            {/* Honeypot — hidden from users, catches bots */}
+                            <div className="absolute opacity-0 -z-10 h-0 overflow-hidden" aria-hidden="true">
+                                <label htmlFor="botcheck">Do not fill this out</label>
                                 <input
                                     type="text"
+                                    id="botcheck"
+                                    name="botcheck"
+                                    value={form.botcheck}
+                                    onChange={handleChange}
+                                    tabIndex={-1}
+                                    autoComplete="off"
+                                />
+                            </div>
+
+                            <div>
+                                <label htmlFor="contact-name" className="block text-sm font-medium text-slate-300 mb-2">Your Name *</label>
+                                <input
+                                    type="text"
+                                    id="contact-name"
                                     name="name"
                                     value={form.name}
                                     onChange={handleChange}
                                     placeholder="John Doe"
-                                    className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-white placeholder-slate-500 transition-all duration-200 ${errors.name ? 'border-red-500/50' : 'border-white/10 focus:border-blue-500/50'
-                                        }`}
+                                    autoComplete="name"
+                                    aria-invalid={!!errors.name}
+                                    aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                                    className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-white placeholder-slate-500 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-500/50 ${errors.name ? 'border-red-500/50' : 'border-white/10 focus:border-blue-500/50'}`}
                                 />
-                                {errors.name && <p className="text-red-400 text-xs mt-1.5">{errors.name}</p>}
+                                {errors.name && <p id="contact-name-error" className="text-red-400 text-xs mt-1.5" role="alert">{errors.name}</p>}
                             </div>
 
-                            {/* Email */}
                             <div>
-                                <label className="block text-sm font-medium text-slate-300 mb-2">Email Address *</label>
+                                <label htmlFor="contact-email" className="block text-sm font-medium text-slate-300 mb-2">Email Address *</label>
                                 <input
                                     type="email"
+                                    id="contact-email"
                                     name="email"
                                     value={form.email}
                                     onChange={handleChange}
                                     placeholder="john@example.com"
-                                    className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-white placeholder-slate-500 transition-all duration-200 ${errors.email ? 'border-red-500/50' : 'border-white/10 focus:border-blue-500/50'
-                                        }`}
+                                    autoComplete="email"
+                                    aria-invalid={!!errors.email}
+                                    aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                                    className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-white placeholder-slate-500 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-500/50 ${errors.email ? 'border-red-500/50' : 'border-white/10 focus:border-blue-500/50'}`}
                                 />
-                                {errors.email && <p className="text-red-400 text-xs mt-1.5">{errors.email}</p>}
+                                {errors.email && <p id="contact-email-error" className="text-red-400 text-xs mt-1.5" role="alert">{errors.email}</p>}
                             </div>
 
-                            {/* Message */}
                             <div>
-                                <label className="block text-sm font-medium text-slate-300 mb-2">Message *</label>
+                                <label htmlFor="contact-message" className="block text-sm font-medium text-slate-300 mb-2">Message *</label>
                                 <textarea
+                                    id="contact-message"
                                     name="message"
                                     value={form.message}
                                     onChange={handleChange}
                                     placeholder="Tell me about your project..."
                                     rows={5}
-                                    className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-white placeholder-slate-500 transition-all duration-200 resize-none ${errors.message ? 'border-red-500/50' : 'border-white/10 focus:border-blue-500/50'
-                                        }`}
+                                    autoComplete="off"
+                                    aria-invalid={!!errors.message}
+                                    aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                                    className={`w-full px-4 py-3 rounded-xl bg-white/5 border text-white placeholder-slate-500 transition-all duration-200 resize-none focus-visible:ring-2 focus-visible:ring-blue-500/50 ${errors.message ? 'border-red-500/50' : 'border-white/10 focus:border-blue-500/50'}`}
                                 />
-                                {errors.message && <p className="text-red-400 text-xs mt-1.5">{errors.message}</p>}
+                                {errors.message && <p id="contact-message-error" className="text-red-400 text-xs mt-1.5" role="alert">{errors.message}</p>}
+                            </div>
+
+                            <div ref={statusRef} aria-live="polite" aria-atomic="true" className="sr-only">
+                                {statusMessage}
                             </div>
 
                             <motion.button
@@ -234,7 +276,7 @@ export default function Contact() {
                                 disabled={loading}
                                 whileHover={!loading ? { scale: 1.02 } : {}}
                                 whileTap={!loading ? { scale: 0.98 } : {}}
-                                className="btn-primary w-full py-3.5 flex items-center justify-center gap-2 text-base disabled:opacity-70 disabled:cursor-not-allowed"
+                                className="btn-primary w-full py-3.5 flex items-center justify-center gap-2 text-base disabled:opacity-70 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-blue-500/50"
                             >
                                 {loading ? (
                                     <>
@@ -242,6 +284,7 @@ export default function Contact() {
                                             animate={{ rotate: 360 }}
                                             transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
                                             className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
+                                            aria-hidden="true"
                                         />
                                         Sending...
                                     </>

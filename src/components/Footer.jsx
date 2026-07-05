@@ -6,6 +6,7 @@ import { Link } from 'react-scroll'
 const footerLinks = [
     { label: 'Home', to: 'hero' },
     { label: 'About', to: 'about' },
+    { label: 'Experience', to: 'experience' },
     { label: 'Skills', to: 'skills' },
     { label: 'Services', to: 'services' },
     { label: 'Projects', to: 'projects' },
@@ -36,7 +37,7 @@ export default function Footer() {
                             <span className="font-bold text-white text-lg">Devin Gundaniya</span>
                         </div>
                         <p className="text-slate-400 text-sm leading-relaxed mb-4">
-                            AI-Integrated Full Stack Developer building scalable web applications with modern technologies and Generative AI.
+                            Software Engineer & AI Evaluation Engineer building scalable web applications with React, Node.js, Python, and LLM benchmark engineering.
                         </p>
                     </div>
 
