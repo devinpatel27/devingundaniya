@@ -9,6 +9,11 @@ export default defineConfig({
       '@': '/src',
     },
   },
+  server: {
+    watch: {
+      ignored: ['**/hostinger-public/**', '**/dist/**', '**/hostinger-upload.zip'],
+    },
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
