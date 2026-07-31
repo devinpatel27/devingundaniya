@@ -53,10 +53,12 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftp
           local-dir: ./dist/
-          # Hostinger main domain FTP often lands in home; public_html is the web root
-          server-dir: ./public_html/
+          # Hostinger FTP account for this domain already opens inside public_html
+          server-dir: ./
           dangerous-clean-slate: false
           exclude: |
             **/.git*
             **/.git*/**
             ./default.php
+            ./public_html/**
+            ./public_html
