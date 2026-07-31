@@ -1,0 +1,22 @@
+{
+  "name": "Devin Gundaniya",
+  "short_name": "Devin",
+  "description": "Software Engineer & AI Evaluation Engineer portfolio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f5",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

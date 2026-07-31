@@ -1,181 +1,334 @@
-import { motion } from 'framer-motion'
+import { useEffect, useRef } from 'react'
 import { FiArrowDown, FiGithub, FiLinkedin, FiMail } from 'react-icons/fi'
-import { HiSparkles } from 'react-icons/hi2'
-import { Link } from 'react-scroll'
+import ScrollLink from '../ScrollLink'
+import { getGsap } from '../../lib/gsap'
 
 const socialLinks = [
-    { icon: FiGithub, href: 'https://github.com/devinpatel27', label: 'GitHub' },
-    { icon: FiLinkedin, href: 'https://linkedin.com/in/devin-gundaniya', label: 'LinkedIn' },
-    { icon: FiMail, href: 'mailto:devinpatel2708@gmail.com', label: 'Email' },
+  { icon: FiGithub, href: 'https://github.com/devinpatel27', label: 'GitHub' },
+  { icon: FiLinkedin, href: 'https://linkedin.com/in/devin-gundaniya', label: 'LinkedIn' },
+  { icon: FiMail, href: 'mailto:hello@devingundaniya.com', label: 'Email' },
 ]
 
 const stats = [
-    { value: '4+', label: 'Years Experience' },
-    { value: '30+', label: 'Projects Delivered' },
-    { value: '20+', label: 'Happy Clients' },
-    { value: '10+', label: 'AI Benchmarks Designed' },
+  { value: 4, suffix: '+', label: 'Years Experience' },
+  { value: 30, suffix: '+', label: 'Projects Delivered' },
+  { value: 20, suffix: '+', label: 'Happy Clients' },
+  { value: 10, suffix: '+', label: 'AI Benchmarks' },
 ]
 
+const rotatingRoles = [
+  'Software Engineer',
+  'AI Evaluation Engineer',
+  'Full-Stack Developer',
+  'SaaS Builder',
+]
+
+function splitChars(text, className = 'hero-char') {
+  return text.split('').map((char, i) => (
+    <span key={`${char}-${i}`} className={`${className} inline-block`} style={{ whiteSpace: char === ' ' ? 'pre' : undefined }}>
+      {char === ' ' ? '\u00A0' : char}
+    </span>
+  ))
+}
+
+function HireBadge() {
+  return (
+    <div className="relative w-24 h-24 sm:w-28 sm:h-28">
+      <svg viewBox="0 0 120 120" className="hire-ring absolute inset-0 w-full h-full">
+        <defs>
+          <path id="hireCirclePath" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
+        </defs>
+        <text fill="#10211c" fontSize="11" fontFamily="Syne, sans-serif" fontWeight="700" letterSpacing="3">
+          <textPath href="#hireCirclePath">HIRE ME NOW · HIRE ME NOW ·</textPath>
+        </text>
+      </svg>
+      <div className="absolute inset-4 sm:inset-5 rounded-full overflow-hidden border-4 border-white bg-brand">
+        <img src="/logo.png" alt="" className="w-full h-full object-cover" />
+      </div>
+    </div>
+  )
+}
+
 export default function Hero() {
-    return (
-        <section id="hero" className="relative min-h-screen flex items-center hero-bg grid-pattern overflow-hidden">
-            {/* Glowing orbs */}
-            <div className="absolute top-1/4 left-1/4 w-72 h-72 rounded-full bg-blue-600/10 blur-3xl orb-animate pointer-events-none" />
-            <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-purple-600/10 blur-3xl orb-animate pointer-events-none" style={{ animationDelay: '3s' }} />
-            <div className="absolute top-3/4 left-1/2 w-64 h-64 rounded-full bg-cyan-600/5 blur-3xl pointer-events-none" />
+  const sectionRef = useRef(null)
+  const statsRef = useRef([])
+  const roleRef = useRef(null)
 
-            <div className="container-max section-padding relative z-10 w-full">
-                <div className="max-w-4xl mx-auto text-center">
-                    {/* Badge */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6 }}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-blue-500/20 bg-blue-500/5 text-blue-400 text-sm font-medium mb-8"
-                    >
-                        <HiSparkles className="text-yellow-400" />
-                        Available for freelance & full-time roles
-                        <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                    </motion.div>
+  useEffect(() => {
+    const { gsap } = getGsap()
+    let roleInterval
 
-                    {/* Name */}
-                    <motion.h1
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.7, delay: 0.1 }}
-                        className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold text-white mb-6 leading-tight tracking-tight"
-                    >
-                        Hi, I'm{' '}
-                        <span className="text-gradient">Devin</span>
-                        <br />
-                        {/* <span className="text-gradient">Gundaniya</span> */}
-                    </motion.h1>
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
 
-                    {/* Title */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.2 }}
-                        className="flex items-center justify-center gap-2 mb-6"
-                    >
-                        <div className="h-px w-8 bg-gradient-to-r from-transparent to-blue-500" />
-                        <p className="text-blue-400 font-semibold text-base sm:text-lg md:text-xl tracking-wide uppercase">
-                            Software Engineer & AI Evaluation Engineer
-                        </p>
-                        <div className="h-px w-8 bg-gradient-to-l from-transparent to-purple-500" />
-                    </motion.div>
+      gsap.set('.hero-char', { yPercent: 110, opacity: 0, rotateX: -40 })
+      gsap.set('.hero-word', { y: 28, opacity: 0 })
+      gsap.set(['.hero-badge', '.hero-role', '.hero-tagline', '.hero-desc', '.hero-actions', '.hero-socials'], {
+        y: 24,
+        opacity: 0,
+      })
 
-                    {/* Tagline */}
-                    <motion.p
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.3 }}
-                        className="text-2xl md:text-3xl font-bold text-white/90 mb-4"
-                    >
-                        Building scalable SaaS platforms
-                        <br />
-                        & <span className="text-gradient">AI benchmark evaluation</span> for frontier LLMs
-                    </motion.p>
+      tl.to('.hero-badge', { y: 0, opacity: 1, duration: 0.55 })
+        .to(
+          '.hero-char',
+          {
+            yPercent: 0,
+            opacity: 1,
+            rotateX: 0,
+            duration: 0.7,
+            stagger: 0.035,
+            ease: 'back.out(1.4)',
+          },
+          '-=0.15'
+        )
+        .to('.hero-role', { y: 0, opacity: 1, duration: 0.5 }, '-=0.25')
+        .to('.hero-word', { y: 0, opacity: 1, duration: 0.45, stagger: 0.05 }, '-=0.2')
+        .to('.hero-desc', { y: 0, opacity: 1, duration: 0.5 }, '-=0.2')
+        .to('.hero-actions', { y: 0, opacity: 1, duration: 0.45 }, '-=0.25')
+        .to('.hero-socials', { y: 0, opacity: 1, duration: 0.4 }, '-=0.25')
+        .from('.hero-visual', { y: 40, opacity: 0, duration: 0.85 }, '-=0.7')
+        .from('.hero-stat', { y: 24, opacity: 0, duration: 0.5, stagger: 0.07 }, '-=0.35')
 
-                    {/* Description */}
-                    <motion.p
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.4 }}
-                        className="text-slate-400 text-base md:text-lg max-w-2xl mx-auto mb-10 leading-relaxed"
-                    >
-                        I build production-grade web applications with React, Node.js, and Python — and design
-                        software engineering benchmarks to evaluate AI coding agents across Docker, Linux, and Git workflows.
-                    </motion.p>
+      const roleEl = roleRef.current
+      if (roleEl) {
+        let index = 0
+        const cycle = () => {
+          const next = (index + 1) % rotatingRoles.length
+          const tlRole = gsap.timeline({
+            onComplete: () => {
+              index = next
+            },
+          })
+          tlRole
+            .to(roleEl, { y: -14, opacity: 0, duration: 0.35, ease: 'power2.in' })
+            .add(() => {
+              roleEl.textContent = rotatingRoles[next]
+            })
+            .fromTo(
+              roleEl,
+              { y: 14, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.4, ease: 'power2.out' }
+            )
+        }
+        roleInterval = window.setInterval(cycle, 2600)
+      }
 
-                    {/* CTA Buttons */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.5 }}
-                        className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
-                    >
-                        <Link to="contact" smooth duration={600} offset={-80}>
-                            <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                className="btn-primary text-base px-8 py-4 flex items-center gap-2 w-full sm:w-auto justify-center"
-                            >
-                                <span>🚀</span> Hire Me
-                            </motion.button>
-                        </Link>
-                        <Link to="projects" smooth duration={600} offset={-80}>
-                            <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                className="btn-secondary text-base px-8 py-4 flex items-center gap-2 w-full sm:w-auto justify-center"
-                            >
-                                View Projects <span>→</span>
-                            </motion.button>
-                        </Link>
-                    </motion.div>
+      gsap.to('.hero-name-glow', {
+        textShadow: '0 0 24px rgba(15, 118, 110, 0.35)',
+        duration: 1.6,
+        yoyo: true,
+        repeat: -1,
+        ease: 'sine.inOut',
+      })
 
-                    {/* Social Links */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.6 }}
-                        className="flex items-center justify-center gap-4 mb-16"
-                    >
-                        {socialLinks.map(({ icon: Icon, href, label }) => (
-                            <motion.a
-                                key={label}
-                                href={href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={label}
-                                whileHover={{ scale: 1.15, y: -3 }}
-                                whileTap={{ scale: 0.9 }}
-                                className="w-11 h-11 rounded-xl glass-card flex items-center justify-center text-slate-400 hover:text-white hover:border-blue-500/40 transition-all duration-300"
-                            >
-                                <Icon size={20} />
-                            </motion.a>
-                        ))}
-                    </motion.div>
+      gsap.to('.hero-spray-a', {
+        y: 40,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
+      })
 
-                    {/* Stats */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.7 }}
-                        className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto"
-                    >
-                        {stats.map(({ value, label }, i) => (
-                            <motion.div
-                                key={label}
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ delay: 0.8 + i * 0.1 }}
-                                className="glass-card p-4 text-center"
-                            >
-                                <div className="text-2xl font-bold text-gradient">{value}</div>
-                                <div className="text-xs text-slate-400 mt-1">{label}</div>
-                            </motion.div>
-                        ))}
-                    </motion.div>
-                </div>
+      gsap.to('.hero-spray-b', {
+        y: -50,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
+      })
+
+      statsRef.current.forEach((el, i) => {
+        if (!el) return
+        const obj = { val: 0 }
+        gsap.to(obj, {
+          val: stats[i].value,
+          duration: 1.5,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 92%',
+            once: true,
+          },
+          onUpdate: () => {
+            el.textContent = `${Math.round(obj.val)}${stats[i].suffix}`
+          },
+        })
+      })
+    }, sectionRef)
+
+    return () => {
+      if (roleInterval) window.clearInterval(roleInterval)
+      ctx.revert()
+    }
+  }, [])
+
+  const taglineWords = [
+    'Building',
+    'scalable',
+    'SaaS',
+    'platforms',
+    '&',
+    'AI',
+    'benchmark',
+    'evaluation',
+    'for',
+    'frontier',
+    'LLMs',
+  ]
+
+  return (
+    <section
+      id="hero"
+      ref={sectionRef}
+      className="relative min-h-[100svh] flex items-center overflow-hidden pt-20 sm:pt-24 pb-12 sm:pb-16"
+    >
+      <div className="grain-spray hero-spray-a -top-16 -left-20 w-[300px] h-[300px] sm:w-[380px] sm:h-[380px]" data-parallax="-8" />
+      <div className="grain-spray hero-spray-b top-1/3 -right-24 w-[340px] h-[340px] sm:w-[420px] sm:h-[420px] opacity-40" data-parallax="10" />
+
+      <div className="container-max section-padding relative z-10 w-full !pt-0 !pb-0">
+        <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-12 items-center">
+          <div className="hero-copy">
+            <p className="hero-badge inline-flex items-center gap-2 px-3 py-1.5 rounded-full brand-soft text-xs sm:text-sm font-semibold mb-5">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              Available for freelance & full-time roles
+            </p>
+
+            <h1
+              className="hero-brand display-font text-[2.6rem] leading-[1.05] sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-ink mb-4 text-balance"
+              style={{ perspective: '600px' }}
+            >
+              <span className="inline-block overflow-hidden align-bottom mr-2 sm:mr-3">
+                {splitChars("Hi,")}
+              </span>
+              <span className="inline-block overflow-hidden align-bottom mr-2 sm:mr-3">
+                {splitChars("I'm")}
+              </span>
+              <span className="inline-block overflow-hidden align-bottom brand-text hero-name-glow">
+                {splitChars('Devin', 'hero-char brand-text')}
+              </span>
+            </h1>
+
+            <div className="hero-role mb-4 h-6 overflow-hidden">
+              <p
+                ref={roleRef}
+                className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-brand"
+              >
+                {rotatingRoles[0]}
+              </p>
             </div>
 
-            {/* Scroll indicator */}
-            <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1.5 }}
-                className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-slate-500"
-            >
-                <span className="text-xs font-medium tracking-widest uppercase">Scroll</span>
-                <motion.div
-                    animate={{ y: [0, 8, 0] }}
-                    transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+            <p className="hero-tagline text-base sm:text-lg md:text-xl text-ink-soft font-medium mb-3 max-w-xl">
+              {taglineWords.map((word) => (
+                <span
+                  key={word}
+                  className={`hero-word inline-block mr-[0.3em] ${
+                    ['AI', 'benchmark', 'evaluation'].includes(word) ? 'brand-text' : ''
+                  }`}
                 >
-                    <FiArrowDown size={16} />
-                </motion.div>
-            </motion.div>
-        </section>
-    )
+                  {word}
+                </span>
+              ))}
+            </p>
+
+            <p className="hero-desc text-sm sm:text-base text-muted max-w-xl mb-7 leading-relaxed">
+              I ship production-grade apps with React, Node.js, and Python — and design software engineering
+              benchmarks that evaluate AI coding agents across Docker, Linux, and Git workflows.
+            </p>
+
+            <div className="hero-actions flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-7 w-full sm:w-auto">
+              <ScrollLink to="contact" className="w-full sm:w-auto">
+                <span className="btn-primary w-full sm:w-auto px-8 py-3.5">Let&apos;s Talk</span>
+              </ScrollLink>
+              <ScrollLink to="projects" className="w-full sm:w-auto">
+                <span className="btn-secondary w-full sm:w-auto px-8 py-3.5">
+                  View Projects <span aria-hidden="true">→</span>
+                </span>
+              </ScrollLink>
+            </div>
+
+            <div className="hero-socials flex items-center gap-3">
+              {socialLinks.map(({ icon: Icon, href, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="w-11 h-11 rounded-2xl bg-white border border-black/8 flex items-center justify-center text-ink-soft hover:text-brand-deep hover:border-brand/40 transition-all"
+                >
+                  <Icon size={18} />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="hero-visual relative flex justify-center lg:justify-end mt-2 lg:mt-0">
+            <div className="relative w-full max-w-[460px]">
+              <div className="grain-spray absolute -inset-4 sm:-inset-6 opacity-50" />
+
+              <div className="absolute -top-3 -right-2 sm:-top-4 sm:-right-4 z-20">
+                <HireBadge />
+              </div>
+
+              <div className="relative rounded-[1.75rem] sm:rounded-[2.25rem] bg-ink text-white overflow-hidden shadow-soft min-h-[380px] sm:min-h-[460px] flex flex-col justify-between p-6 sm:p-8 md:p-10">
+                <div
+                  className="absolute inset-0 opacity-35 pointer-events-none"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 75% 18%, rgba(45,212,191,0.45), transparent 42%), radial-gradient(circle at 18% 85%, rgba(13,148,136,0.3), transparent 40%)',
+                  }}
+                />
+                <div className="relative z-10 pr-16 sm:pr-20">
+                  <p className="text-white/55 text-xs sm:text-sm uppercase tracking-[0.2em] mb-3">Portfolio 2026</p>
+                  <h2 className="display-font text-2xl sm:text-3xl md:text-4xl font-extrabold leading-tight">
+                    Building systems
+                    <br />
+                    that scale — and
+                    <br />
+                    <span className="text-brand-mist">AI that ships.</span>
+                  </h2>
+                </div>
+
+                <div className="relative z-10 space-y-3 mt-8">
+                  <div className="rounded-2xl bg-white/10 border border-white/10 p-4">
+                    <p className="text-xs uppercase tracking-wider text-white/50 mb-1">Focus</p>
+                    <p className="font-semibold text-sm sm:text-base">SaaS platforms · LLM evaluation · MERN</p>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 border border-white/10 p-4">
+                    <p className="text-xs uppercase tracking-wider text-white/50 mb-1">Based in</p>
+                    <p className="font-semibold text-sm sm:text-base">India · Remote worldwide</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6 mt-12 sm:mt-16 md:mt-20">
+          {stats.map((stat, i) => (
+            <div key={stat.label} className="hero-stat surface-card px-4 py-5 sm:px-5 sm:py-6 text-center">
+              <div
+                ref={(el) => {
+                  statsRef.current[i] = el
+                }}
+                className="display-font text-2xl sm:text-3xl md:text-4xl font-extrabold text-ink"
+              >
+                0{stat.suffix}
+              </div>
+              <div className="text-xs sm:text-sm text-muted mt-1.5">{stat.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 text-muted">
+        <span className="text-[11px] font-semibold tracking-[0.25em] uppercase">Scroll</span>
+        <FiArrowDown size={14} className="animate-bounce" />
+      </div>
+    </section>
+  )
 }
