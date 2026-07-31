@@ -63,10 +63,12 @@ export default function Hero() {
 
       gsap.set('.hero-char', { yPercent: 110, opacity: 0, rotateX: -40 })
       gsap.set('.hero-word', { y: 28, opacity: 0 })
-      gsap.set(['.hero-badge', '.hero-role', '.hero-tagline', '.hero-desc', '.hero-actions', '.hero-socials'], {
+      gsap.set(['.hero-badge', '.hero-role', '.hero-desc', '.hero-actions', '.hero-socials'], {
         y: 24,
         opacity: 0,
       })
+      // Keep tagline container visible so word animation can show
+      gsap.set('.hero-tagline', { opacity: 1, y: 0 })
 
       tl.to('.hero-badge', { y: 0, opacity: 1, duration: 0.55 })
         .to(
@@ -88,6 +90,13 @@ export default function Hero() {
         .to('.hero-socials', { y: 0, opacity: 1, duration: 0.4 }, '-=0.25')
         .from('.hero-visual', { y: 40, opacity: 0, duration: 0.85 }, '-=0.7')
         .from('.hero-stat', { y: 24, opacity: 0, duration: 0.5, stagger: 0.07 }, '-=0.35')
+        .add(() => {
+          // Safety: never leave hero text stuck invisible
+          gsap.set(
+            ['.hero-char', '.hero-word', '.hero-badge', '.hero-role', '.hero-tagline', '.hero-desc', '.hero-actions', '.hero-socials', '.hero-visual'],
+            { clearProps: 'opacity,transform,rotateX,y,yPercent' }
+          )
+        })
 
       const roleEl = roleRef.current
       if (roleEl) {
@@ -198,17 +207,19 @@ export default function Hero() {
             </p>
 
             <h1
-              className="hero-brand display-font text-[2.6rem] leading-[1.05] sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-ink mb-4 text-balance"
+              className="hero-brand display-font text-[2.6rem] leading-[1.1] sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-ink mb-4"
               style={{ perspective: '600px' }}
             >
-              <span className="inline-block overflow-hidden align-bottom mr-2 sm:mr-3">
-                {splitChars("Hi,")}
-              </span>
-              <span className="inline-block overflow-hidden align-bottom mr-2 sm:mr-3">
-                {splitChars("I'm")}
-              </span>
-              <span className="inline-block overflow-hidden align-bottom brand-text hero-name-glow">
-                {splitChars('Devin', 'hero-char brand-text')}
+              <span className="inline-flex flex-wrap items-baseline gap-x-2 sm:gap-x-3">
+                <span className="inline-block overflow-hidden align-bottom">
+                  {splitChars('Hi,')}
+                </span>
+                <span className="inline-block overflow-hidden align-bottom">
+                  {splitChars("I'm")}
+                </span>
+                <span className="inline-block overflow-hidden align-bottom brand-text hero-name-glow">
+                  {splitChars('Devin', 'hero-char brand-text')}
+                </span>
               </span>
             </h1>
 
