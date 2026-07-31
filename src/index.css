@@ -87,7 +87,8 @@
   }
 
   .display-font {
-    font-family: 'Syne', sans-serif;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: -0.03em;
   }
 
   .btn-primary {
@@ -182,37 +183,47 @@
     opacity: 0.28;
   }
 
-  .hire-ring {
-    animation: spin-slow 14s linear infinite;
+  .hero-portfolio-card {
+    --spot-x: 72%;
+    --spot-y: 18%;
   }
 
-  .mobile-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(16, 33, 28, 0.35);
-    backdrop-filter: blur(2px);
-    z-index: 60;
-    opacity: 0;
-    pointer-events: none;
+  .hero-spot {
+    opacity: 0.45;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(
+      320px circle at var(--spot-x) var(--spot-y),
+      rgba(45, 212, 191, 0.22),
+      transparent 55%
+    );
   }
 
-  .mobile-overlay.is-open {
+  .hero-portfolio-card[data-spot='on'] .hero-spot {
     opacity: 1;
-    pointer-events: auto;
+    background: radial-gradient(
+      380px circle at var(--spot-x) var(--spot-y),
+      rgba(45, 212, 191, 0.38),
+      rgba(255, 255, 255, 0.08) 38%,
+      transparent 58%
+    );
   }
 
-  .mobile-drawer {
-    position: fixed;
-    top: 0;
-    right: 0;
-    height: 100dvh;
-    width: min(88vw, 360px);
-    background: #fff;
-    z-index: 70;
-    transform: translateX(105%);
-    box-shadow: -12px 0 40px rgba(16, 33, 28, 0.12);
-    display: flex;
-    flex-direction: column;
+  .hero-spot-rim {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    padding: 1px;
+    background: radial-gradient(
+      220px circle at var(--spot-x) var(--spot-y),
+      rgba(94, 234, 212, 0.7),
+      transparent 55%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  .hero-portfolio-card[data-spot='on'] .hero-spot-rim {
+    opacity: 1;
   }
 }
 

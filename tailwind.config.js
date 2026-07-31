@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['Syne', 'sans-serif'],
+        display: ['Outfit', 'sans-serif'],
         sans: ['Plus Jakarta Sans', 'sans-serif'],
       },
       colors: {

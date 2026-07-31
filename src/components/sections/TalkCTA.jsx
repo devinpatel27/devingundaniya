@@ -21,7 +21,7 @@ export default function TalkCTA() {
 
       <div className="container-max px-4 text-center relative z-10" data-animate-scale>
         <p className="text-sm font-semibold uppercase tracking-[0.22em] text-muted mb-4">Next step</p>
-        <h2 className="display-font text-3xl sm:text-4xl md:text-6xl font-extrabold text-ink tracking-tight mb-10 text-balance">
+        <h2 className="display-font text-3xl sm:text-4xl md:text-5xl font-bold text-ink tracking-tight mb-10 text-balance">
           Anything in mind?
           <br />
           <span className="brand-text">Let&apos;s talk.</span>

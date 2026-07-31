@@ -7,7 +7,7 @@ export default function SectionHeader({ badge, title, titleAccent, subtitle, ali
           {badge}
         </div>
       )}
-      <h2 className="display-font text-4xl md:text-5xl lg:text-[3.4rem] font-extrabold text-ink mb-4 tracking-tight text-balance">
+      <h2 className="display-font text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-ink mb-4 tracking-tight text-balance">
         {title}
         {titleAccent && <span className="brand-text">{titleAccent}</span>}
       </h2>

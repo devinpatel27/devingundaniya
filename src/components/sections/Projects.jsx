@@ -154,6 +154,11 @@ export default function Projects() {
             const showLive = hasLink(project.live)
             const showGithub = hasLink(project.github)
             const reverse = i % 2 === 1
+            const panelStyles = [
+              { bg: '#0f766e', light: false },
+              { bg: '#10211c', light: false },
+              { bg: '#e7f5f3', light: true },
+            ][i % 3]
 
             return (
               <article
@@ -164,20 +169,14 @@ export default function Projects() {
                 }`}
               >
                 <div
-                  className={`relative rounded-[1.5rem] sm:rounded-[2rem] min-h-[220px] sm:min-h-[280px] md:min-h-[320px] overflow-hidden p-6 sm:p-8 flex flex-col justify-between ${
-                    i % 3 === 0
-                      ? 'bg-brand text-white'
-                      : i % 3 === 1
-                        ? 'bg-ink text-white'
-                        : 'bg-brand-mist text-ink'
-                  }`}
+                  className="relative rounded-[1.5rem] sm:rounded-[2rem] min-h-[220px] sm:min-h-[280px] md:min-h-[320px] overflow-hidden p-6 sm:p-8 flex flex-col justify-between"
+                  style={{ backgroundColor: panelStyles.bg, color: panelStyles.light ? '#10211c' : '#ffffff' }}
                 >
-                  <div className="grain-spray absolute -right-10 -bottom-10 w-56 h-56 opacity-40 mix-blend-normal" />
                   <div className="relative z-10 flex flex-wrap gap-2">
                     {project.featured && (
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-bold ${
-                          i % 3 === 2 ? 'bg-brand text-white' : 'bg-white/15 text-white'
+                          panelStyles.light ? 'brand-bg' : 'bg-white/20 text-white'
                         }`}
                       >
                         {project.badge || 'Featured'}
@@ -186,7 +185,7 @@ export default function Projects() {
                     {project.confidential && (
                       <span
                         className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${
-                          i % 3 === 2 ? 'bg-white/70 text-ink' : 'bg-black/20 text-white'
+                          panelStyles.light ? 'bg-white text-ink border border-black/10' : 'bg-black/25 text-white'
                         }`}
                       >
                         <FiLock size={10} /> Confidential
@@ -194,17 +193,20 @@ export default function Projects() {
                     )}
                   </div>
                   <div className="relative z-10">
-                    <p className={`text-sm uppercase tracking-[0.18em] mb-2 ${i % 3 === 2 ? 'text-ink/50' : 'text-white/55'}`}>
+                    <p
+                      className="text-sm uppercase tracking-[0.18em] mb-2"
+                      style={{ opacity: 0.6 }}
+                    >
                       Project {String(i + 1).padStart(2, '0')}
                     </p>
-                    <h3 className="display-font text-3xl md:text-4xl font-extrabold tracking-tight">
+                    <h3 className="display-font text-3xl md:text-4xl font-bold tracking-tight">
                       {project.title}
                     </h3>
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="display-font text-2xl md:text-3xl font-extrabold text-ink mb-4 tracking-tight">
+                  <h3 className="display-font text-2xl md:text-3xl font-bold text-ink mb-4 tracking-tight">
                     {project.title}
                   </h3>
                   <p className="text-muted leading-relaxed mb-5">{project.description}</p>

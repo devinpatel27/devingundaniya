@@ -34,6 +34,9 @@ function App() {
               start: 'top 90%',
               toggleActions: 'play none none none',
             },
+            onComplete: () => {
+              gsap.set(el, { clearProps: 'opacity,transform' })
+            },
           }
         )
       })

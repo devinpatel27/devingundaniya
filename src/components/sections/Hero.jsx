@@ -31,28 +31,28 @@ function splitChars(text, className = 'hero-char') {
   ))
 }
 
-function HireBadge() {
-  return (
-    <div className="relative w-24 h-24 sm:w-28 sm:h-28">
-      <svg viewBox="0 0 120 120" className="hire-ring absolute inset-0 w-full h-full">
-        <defs>
-          <path id="hireCirclePath" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
-        </defs>
-        <text fill="#10211c" fontSize="11" fontFamily="Syne, sans-serif" fontWeight="700" letterSpacing="3">
-          <textPath href="#hireCirclePath">HIRE ME NOW · HIRE ME NOW ·</textPath>
-        </text>
-      </svg>
-      <div className="absolute inset-4 sm:inset-5 rounded-full overflow-hidden border-4 border-white bg-brand">
-        <img src="/logo.png" alt="" className="w-full h-full object-cover" />
-      </div>
-    </div>
-  )
-}
-
 export default function Hero() {
   const sectionRef = useRef(null)
   const statsRef = useRef([])
   const roleRef = useRef(null)
+  const cardRef = useRef(null)
+
+  const handleCardMove = (e) => {
+    const card = cardRef.current
+    if (!card) return
+    const rect = card.getBoundingClientRect()
+    const x = ((e.clientX - rect.left) / rect.width) * 100
+    const y = ((e.clientY - rect.top) / rect.height) * 100
+    card.style.setProperty('--spot-x', `${x}%`)
+    card.style.setProperty('--spot-y', `${y}%`)
+    card.dataset.spot = 'on'
+  }
+
+  const handleCardLeave = () => {
+    const card = cardRef.current
+    if (!card) return
+    card.dataset.spot = 'off'
+  }
 
   useEffect(() => {
     const { gsap } = getGsap()
@@ -121,14 +121,6 @@ export default function Hero() {
         }
         roleInterval = window.setInterval(cycle, 2600)
       }
-
-      gsap.to('.hero-name-glow', {
-        textShadow: '0 0 24px rgba(15, 118, 110, 0.35)',
-        duration: 1.6,
-        yoyo: true,
-        repeat: -1,
-        ease: 'sine.inOut',
-      })
 
       gsap.to('.hero-spray-a', {
         y: 40,
@@ -207,7 +199,7 @@ export default function Hero() {
             </p>
 
             <h1
-              className="hero-brand display-font text-[2.6rem] leading-[1.1] sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-ink mb-4"
+              className="hero-brand display-font text-[2.5rem] leading-[1.12] sm:text-5xl md:text-6xl lg:text-[4.25rem] font-bold tracking-tight text-ink mb-4"
               style={{ perspective: '600px' }}
             >
               <span className="inline-flex flex-wrap items-baseline gap-x-2 sm:gap-x-3">
@@ -217,7 +209,7 @@ export default function Hero() {
                 <span className="inline-block overflow-hidden align-bottom">
                   {splitChars("I'm")}
                 </span>
-                <span className="inline-block overflow-hidden align-bottom brand-text hero-name-glow">
+                <span className="inline-block overflow-hidden align-bottom brand-text">
                   {splitChars('Devin', 'hero-char brand-text')}
                 </span>
               </span>
@@ -281,21 +273,28 @@ export default function Hero() {
             <div className="relative w-full max-w-[460px]">
               <div className="grain-spray absolute -inset-4 sm:-inset-6 opacity-50" />
 
-              <div className="absolute -top-3 -right-2 sm:-top-4 sm:-right-4 z-20">
-                <HireBadge />
-              </div>
-
-              <div className="relative rounded-[1.75rem] sm:rounded-[2.25rem] bg-ink text-white overflow-hidden shadow-soft min-h-[380px] sm:min-h-[460px] flex flex-col justify-between p-6 sm:p-8 md:p-10">
+              <div
+                ref={cardRef}
+                onMouseMove={handleCardMove}
+                onMouseLeave={handleCardLeave}
+                data-spot="off"
+                className="hero-portfolio-card relative rounded-[1.75rem] sm:rounded-[2.25rem] bg-ink text-white overflow-hidden shadow-soft min-h-[380px] sm:min-h-[460px] flex flex-col justify-between p-6 sm:p-8 md:p-10"
+                style={{ '--spot-x': '72%', '--spot-y': '18%' }}
+              >
                 <div
-                  className="absolute inset-0 opacity-35 pointer-events-none"
+                  className="absolute inset-0 opacity-30 pointer-events-none"
                   style={{
                     background:
-                      'radial-gradient(circle at 75% 18%, rgba(45,212,191,0.45), transparent 42%), radial-gradient(circle at 18% 85%, rgba(13,148,136,0.3), transparent 40%)',
+                      'radial-gradient(circle at 75% 18%, rgba(45,212,191,0.35), transparent 42%), radial-gradient(circle at 18% 85%, rgba(13,148,136,0.22), transparent 40%)',
                   }}
+                  aria-hidden
                 />
-                <div className="relative z-10 pr-16 sm:pr-20">
+                <div className="hero-spot absolute inset-0 pointer-events-none" aria-hidden />
+                <div className="hero-spot-rim absolute inset-0 pointer-events-none rounded-[inherit]" aria-hidden />
+
+                <div className="relative z-10">
                   <p className="text-white/55 text-xs sm:text-sm uppercase tracking-[0.2em] mb-3">Portfolio 2026</p>
-                  <h2 className="display-font text-2xl sm:text-3xl md:text-4xl font-extrabold leading-tight">
+                  <h2 className="display-font text-2xl sm:text-3xl md:text-[2.15rem] font-bold leading-tight">
                     Building systems
                     <br />
                     that scale — and
@@ -305,13 +304,17 @@ export default function Hero() {
                 </div>
 
                 <div className="relative z-10 space-y-3 mt-8">
-                  <div className="rounded-2xl bg-white/10 border border-white/10 p-4">
-                    <p className="text-xs uppercase tracking-wider text-white/50 mb-1">Focus</p>
-                    <p className="font-semibold text-sm sm:text-base">SaaS platforms · LLM evaluation · MERN</p>
+                  <div className="rounded-2xl bg-white/10 border border-white/10 p-4 backdrop-blur-[2px]">
+                    <p className="inline-flex mb-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider brand-bg">
+                      Focus
+                    </p>
+                    <p className="font-semibold text-sm sm:text-base text-white">SaaS platforms · LLM evaluation · MERN</p>
                   </div>
-                  <div className="rounded-2xl bg-white/10 border border-white/10 p-4">
-                    <p className="text-xs uppercase tracking-wider text-white/50 mb-1">Based in</p>
-                    <p className="font-semibold text-sm sm:text-base">India · Remote worldwide</p>
+                  <div className="rounded-2xl bg-white/10 border border-white/10 p-4 backdrop-blur-[2px]">
+                    <p className="inline-flex mb-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/20 text-white">
+                      Based in
+                    </p>
+                    <p className="font-semibold text-sm sm:text-base text-white">India · Remote worldwide</p>
                   </div>
                 </div>
               </div>
@@ -326,7 +329,7 @@ export default function Hero() {
                 ref={(el) => {
                   statsRef.current[i] = el
                 }}
-                className="display-font text-2xl sm:text-3xl md:text-4xl font-extrabold text-ink"
+                className="display-font text-2xl sm:text-3xl md:text-4xl font-bold text-ink"
               >
                 0{stat.suffix}
               </div>

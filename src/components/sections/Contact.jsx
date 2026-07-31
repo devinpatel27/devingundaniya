@@ -104,28 +104,32 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="section-padding relative overflow-hidden bg-ink text-white">
+    <section id="contact" className="section-padding relative overflow-hidden bg-mist">
       <div className="grain-spray absolute -left-20 top-10 w-80 h-80 opacity-40" />
       <div className="grain-spray absolute -right-16 bottom-0 w-96 h-96 opacity-30" />
 
       <div className="container-max relative z-10">
         <div data-animate className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-brand-mist text-sm font-semibold mb-5">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full brand-soft text-sm font-semibold mb-5">
+            <span className="w-2 h-2 rounded-full brand-bg" />
             Get In Touch
           </div>
-          <h2 className="display-font text-4xl md:text-5xl font-extrabold mb-4 tracking-tight">
+          <h2 className="display-font text-4xl md:text-5xl font-bold mb-4 tracking-tight text-ink">
             Let&apos;s work together
           </h2>
-          <p className="text-white/75 text-base md:text-lg max-w-2xl mx-auto">
+          <p className="text-muted text-base md:text-lg max-w-2xl mx-auto">
             Have a project in mind? Let&apos;s talk about full-stack development, AI integration, or evaluation
             engineering.
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-10 mt-4 max-w-6xl mx-auto">
-          <div data-animate>
+        <div className="grid lg:grid-cols-2 gap-6 lg:gap-8 mt-4 max-w-6xl mx-auto">
+          <div
+            data-animate
+            className="rounded-[2rem] bg-ink text-white p-7 sm:p-8 flex flex-col shadow-soft"
+          >
             <h3 className="display-font text-2xl font-bold mb-3">Ready to start your project?</h3>
-            <p className="text-white/75 leading-relaxed mb-8">
+            <p className="text-white/70 leading-relaxed mb-8">
               Whether you need a production SaaS platform, AI-powered application, or help evaluating frontier LLMs —
               I&apos;m here to help.
             </p>
@@ -133,12 +137,12 @@ export default function Contact() {
             <div className="space-y-4 mb-8">
               {contactInfo.map(({ icon: Icon, label, value, href }) => (
                 <div key={label} className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center flex-shrink-0">
-                    <Icon size={20} />
+                  <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center flex-shrink-0">
+                    <Icon size={20} className="text-white" />
                   </div>
                   <div>
-                    <p className="text-xs text-white/55 uppercase tracking-wider font-medium">{label}</p>
-                    <a href={href} className="font-semibold hover:underline">
+                    <p className="text-xs text-white/50 uppercase tracking-wider font-medium">{label}</p>
+                    <a href={href} className="font-semibold text-white hover:text-brand-mist transition-colors">
                       {value}
                     </a>
                   </div>
@@ -150,21 +154,26 @@ export default function Contact() {
               href="https://wa.me/918141945589?text=Hi%20Devin%2C%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project."
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 px-6 py-3 bg-white text-brand-deep font-bold rounded-full hover:-translate-y-0.5 transition-transform"
+              className="inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-full font-bold text-white transition-transform hover:-translate-y-0.5"
+              style={{ background: '#25D366' }}
             >
-              <FaWhatsapp size={22} />
-              Chat on WhatsApp
+              <FaWhatsapp size={22} color="#fff" />
+              <span>Chat on WhatsApp</span>
             </a>
 
-            <div className="mt-8 rounded-2xl bg-white/10 border border-white/15 p-4 flex items-center gap-3">
-              <FiMessageSquare size={20} className="flex-shrink-0" />
-              <div>
-                <p className="text-sm font-semibold">Average response time</p>
-                <p className="text-xs text-white/70">Within 24 hours on business days</p>
-              </div>
-              <div className="ml-auto flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
-                <span className="text-xs text-emerald-200 font-medium">Available</span>
+            <div className="mt-auto pt-8">
+              <div className="rounded-2xl bg-white/8 border border-white/12 p-4 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0">
+                  <FiMessageSquare size={18} className="text-white" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-white">Average response time</p>
+                  <p className="text-xs text-white/60">Within 24 hours on business days</p>
+                </div>
+                <div className="ml-auto flex items-center gap-1.5 flex-shrink-0">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-xs text-emerald-300 font-medium">Available</span>
+                </div>
               </div>
             </div>
           </div>
@@ -173,7 +182,7 @@ export default function Contact() {
             data-animate
             onSubmit={handleSubmit}
             noValidate
-            className="bg-white text-ink rounded-[2rem] p-7 sm:p-8 space-y-5 shadow-soft"
+            className="bg-white text-ink rounded-[2rem] p-7 sm:p-8 space-y-5 shadow-soft border border-black/5"
             aria-label="Contact form"
           >
             <div className="text-center mb-2">

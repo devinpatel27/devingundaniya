@@ -57,7 +57,7 @@ export default function About() {
               AI-Powered Development
             </p>
 
-            <h3 className="display-font text-3xl md:text-4xl font-extrabold text-ink mb-6 leading-snug tracking-tight">
+            <h3 className="display-font text-3xl md:text-4xl font-bold text-ink mb-6 leading-snug tracking-tight">
               I craft digital experiences that are{' '}
               <span className="brand-text">fast, intelligent</span> and{' '}
               <span className="brand-text">scalable</span>
