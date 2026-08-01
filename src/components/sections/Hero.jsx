@@ -174,7 +174,7 @@ export default function Hero() {
           className="hero-stage relative grid lg:grid-cols-[1.05fr_0.95fr] gap-6 lg:gap-10 xl:gap-12 items-center"
         >
           <div className="hero-copy order-2 lg:order-1 relative z-10">
-            <div className="hero-copy-inner max-w-xl will-change-transform opacity-0">
+            <div className="hero-copy-inner will-change-transform opacity-0">
               <p className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full brand-soft text-xs sm:text-sm font-semibold mb-4">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 Available for freelance & full-time roles
