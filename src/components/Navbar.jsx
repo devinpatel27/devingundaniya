@@ -53,30 +53,61 @@ export default function Navbar() {
     const { gsap } = getGsap()
     const drawer = drawerRef.current
     const overlay = overlayRef.current
-    const links = linksRef.current?.children
+    const linkEls = linksRef.current ? Array.from(linksRef.current.children) : []
     const lenis = getLenis()
 
     if (!drawer || !overlay) return
 
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+
     if (isOpen) {
       hasOpened.current = true
       document.body.classList.add('menu-open')
-      lenis?.stop()
+      try {
+        lenis?.stop()
+      } catch {
+        /* ignore */
+      }
 
-      gsap.set(drawer, { xPercent: 0, clearProps: false })
+      overlay.style.pointerEvents = 'auto'
+      drawer.style.pointerEvents = 'auto'
+
       gsap.set(overlay, { autoAlpha: 0 })
-      if (links) gsap.set(links, { opacity: 0, x: 24 })
+      if (linkEls.length) gsap.set(linkEls, { opacity: 0, x: 24 })
 
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-      tl.to(overlay, { autoAlpha: 1, duration: 0.25 }, 0)
-        .fromTo(drawer, { x: '100%' }, { x: '0%', duration: 0.45 }, 0)
-        .to(links, { opacity: 1, x: 0, duration: 0.35, stagger: 0.05 }, 0.15)
+      tl.to(overlay, { autoAlpha: 1, duration: 0.25 }, 0).fromTo(
+        drawer,
+        { x: '100%' },
+        { x: '0%', duration: 0.45 },
+        0
+      )
+      if (linkEls.length) {
+        tl.to(linkEls, { opacity: 1, x: 0, duration: 0.35, stagger: 0.05 }, 0.15)
+      }
     } else if (hasOpened.current) {
       document.body.classList.remove('menu-open')
-      lenis?.start()
+      try {
+        lenis?.start()
+      } catch {
+        /* ignore */
+      }
 
-      gsap.to(overlay, { autoAlpha: 0, duration: 0.2, ease: 'power2.in' })
-      gsap.to(drawer, { x: '100%', duration: 0.35, ease: 'power2.in' })
+      tl.to(overlay, { autoAlpha: 0, duration: 0.2, ease: 'power2.in' }, 0).to(
+        drawer,
+        {
+          x: '100%',
+          duration: 0.35,
+          ease: 'power2.in',
+          onComplete: () => {
+            overlay.style.pointerEvents = 'none'
+            drawer.style.pointerEvents = 'none'
+          },
+        },
+        0
+      )
+    } else {
+      overlay.style.pointerEvents = 'none'
+      drawer.style.pointerEvents = 'none'
     }
 
     const onKey = (e) => {
@@ -85,9 +116,14 @@ export default function Navbar() {
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
+      tl.kill()
       if (!isOpen) {
         document.body.classList.remove('menu-open')
-        lenis?.start()
+        try {
+          lenis?.start()
+        } catch {
+          /* ignore */
+        }
       }
     }
   }, [isOpen])
@@ -149,7 +185,7 @@ export default function Navbar() {
       <div
         ref={overlayRef}
         className="lg:hidden fixed inset-0 z-[60] bg-ink/40 backdrop-blur-[2px]"
-        style={{ visibility: 'hidden', opacity: 0 }}
+        style={{ visibility: 'hidden', opacity: 0, pointerEvents: 'none' }}
         onClick={closeMenu}
         aria-hidden={!isOpen}
       />
@@ -157,7 +193,7 @@ export default function Navbar() {
       <aside
         ref={drawerRef}
         className="lg:hidden fixed top-0 right-0 z-[70] h-[100dvh] w-[min(88vw,360px)] bg-white shadow-soft flex flex-col"
-        style={{ transform: 'translateX(100%)' }}
+        style={{ transform: 'translateX(100%)', pointerEvents: 'none' }}
         aria-hidden={!isOpen}
       >
         <div className="flex items-center justify-between px-5 h-16 border-b border-black/5">

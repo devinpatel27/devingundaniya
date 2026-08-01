@@ -3,11 +3,17 @@ import SectionHeader from '../SectionHeader'
 
 const services = [
   {
-    icon: FiGlobe,
-    title: 'Static Website Development',
-    description: 'Beautiful, lightning-fast static websites optimized for performance and SEO.',
-    features: ['Pixel-perfect designs', 'Mobile-first responsive', 'SEO optimized', 'Ultra-fast loading'],
-    tech: ['React.js', 'Next.js', 'Tailwind CSS'],
+    icon: FiCpu,
+    title: 'AI-Powered Web Solutions',
+    description: 'Cutting-edge AI integrations that make your product smarter, faster, and more user-friendly.',
+    features: [
+      'AI chatbot integration',
+      'LLM benchmark design & evaluation',
+      'AI content generation tools',
+      'Workflow automation with AI',
+    ],
+    tech: ['OpenAI API', 'LangChain', 'Node.js', 'React.js'],
+    featured: true,
   },
   {
     icon: FiDatabase,
@@ -15,6 +21,13 @@ const services = [
     description: 'Custom CRM systems tailored to streamline your business operations and customer management.',
     features: ['Customer management', 'Sales pipeline', 'Analytics dashboard', 'Role-based access'],
     tech: ['React.js', 'Node.js', 'MongoDB'],
+  },
+  {
+    icon: FiGlobe,
+    title: 'Website Development',
+    description: 'Beautiful, lightning-fast websites optimized for performance and SEO.',
+    features: ['Pixel-perfect designs', 'Mobile-first responsive', 'SEO optimized', 'Ultra-fast loading'],
+    tech: ['React.js', 'Next.js', 'Tailwind CSS'],
   },
   {
     icon: FiLayers,
@@ -37,19 +50,6 @@ const services = [
     features: ['RESTful API design', 'Third-party integration', 'API documentation', 'Rate limiting & caching'],
     tech: ['Node.js', 'Express.js', 'MongoDB'],
   },
-  {
-    icon: FiCpu,
-    title: 'AI-Powered Web Solutions',
-    description: 'Cutting-edge AI integrations that make your product smarter, faster, and more user-friendly.',
-    features: [
-      'AI chatbot integration',
-      'LLM benchmark design & evaluation',
-      'AI content generation tools',
-      'Workflow automation with AI',
-    ],
-    tech: ['OpenAI API', 'LangChain', 'Node.js', 'React.js'],
-    featured: true,
-  },
 ]
 
 export default function Services() {
@@ -60,7 +60,7 @@ export default function Services() {
           badge="What I Do"
           title="All kinds of "
           titleAccent="coding solutions."
-          subtitle="From static websites to AI-powered platforms — solutions that drive growth and delight users."
+          subtitle="From websites to AI-powered platforms — solutions that drive growth and delight users."
         />
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-12">
