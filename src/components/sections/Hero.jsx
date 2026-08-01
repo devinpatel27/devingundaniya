@@ -157,13 +157,13 @@ export default function Hero() {
       ref={sectionRef}
       className="relative min-h-[100svh] flex flex-col justify-center overflow-hidden pt-20 sm:pt-24 pb-10 sm:pb-14"
     >
-      {/* Right-side photo — full height, centered, with right spacing */}
-      <div className="hero-media pointer-events-none absolute left-4 right-4 top-16 h-[42vh] sm:left-6 sm:right-6 sm:top-20 sm:h-[46vh] lg:top-20 lg:bottom-10 lg:left-[36%] lg:right-6 xl:left-[38%] xl:right-10 2xl:right-14 flex items-center justify-center overflow-hidden">
+      {/* Right-side photo — inset from edges, not flush */}
+      <div className="hero-media pointer-events-none absolute left-5 right-5 top-[4.75rem] h-[40vh] sm:left-8 sm:right-8 sm:top-24 sm:h-[44vh] lg:top-24 lg:bottom-12 lg:left-[38%] lg:right-10 lg:h-auto xl:left-[40%] xl:right-14 2xl:right-20 flex items-center justify-center overflow-hidden">
         <img
           src="/hero-devin.png"
           alt=""
           aria-hidden="true"
-          className="hero-media-img h-full w-full max-h-full object-contain object-center"
+          className="hero-media-img h-full w-auto max-h-full max-w-full object-contain object-center"
           loading="eager"
           decoding="async"
         />
