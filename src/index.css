@@ -276,3 +276,8 @@ textarea:focus {
   border-color: rgba(15, 118, 110, 0.5) !important;
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
 }
+
+.contact-field:focus {
+  box-shadow: none !important;
+  border-color: var(--brand) !important;
+}

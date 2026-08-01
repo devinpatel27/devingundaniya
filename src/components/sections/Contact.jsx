@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { FaWhatsapp } from 'react-icons/fa'
-import { FiLinkedin, FiMail, FiMessageSquare, FiPhone, FiSend } from 'react-icons/fi'
+import { FiArrowUpRight, FiLinkedin, FiMail, FiPhone } from 'react-icons/fi'
 
-const contactInfo = [
+const contactLinks = [
   {
     icon: FiMail,
     label: 'Email',
@@ -23,6 +23,9 @@ const contactInfo = [
     href: 'https://www.linkedin.com/in/devin-gundaniya/',
   },
 ]
+
+const fieldClass =
+  'contact-field w-full bg-transparent border-0 border-b border-black/15 px-0 py-3.5 text-base text-ink placeholder:text-muted/60 focus:outline-none focus:border-brand transition-colors duration-300'
 
 export default function Contact() {
   const statusRef = useRef(null)
@@ -104,196 +107,207 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="section-padding relative overflow-hidden bg-mist">
-      <div className="grain-spray absolute -left-20 top-10 w-80 h-80 opacity-40" />
-      <div className="grain-spray absolute -right-16 bottom-0 w-96 h-96 opacity-30" />
+    <section id="contact" className="relative overflow-hidden bg-white">
+      <div className="absolute inset-0 pointer-events-none" aria-hidden>
+        <div
+          className="absolute -top-32 right-0 w-[55%] h-[70%] opacity-70"
+          style={{
+            background:
+              'radial-gradient(ellipse at 80% 20%, rgba(15,118,110,0.08), transparent 58%)',
+          }}
+        />
+        <div
+          className="absolute bottom-0 left-0 w-[45%] h-[50%] opacity-60"
+          style={{
+            background:
+              'radial-gradient(ellipse at 10% 90%, rgba(45,212,191,0.07), transparent 55%)',
+          }}
+        />
+      </div>
 
-      <div className="container-max relative z-10">
-        <div data-animate className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full brand-soft text-sm font-semibold mb-5">
-            <span className="w-2 h-2 rounded-full brand-bg" />
-            Get In Touch
-          </div>
-          <h2 className="display-font text-4xl md:text-5xl font-bold mb-4 tracking-tight text-ink">
-            Let&apos;s work together
-          </h2>
-          <p className="text-muted text-base md:text-lg max-w-2xl mx-auto">
-            Have a project in mind? Let&apos;s talk about full-stack development, AI integration, or evaluation
-            engineering.
-          </p>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-6 lg:gap-8 mt-4 max-w-6xl mx-auto">
-          <div
-            data-animate
-            className="rounded-[2rem] bg-ink text-white p-7 sm:p-8 flex flex-col shadow-soft"
-          >
-            <h3 className="display-font text-2xl font-bold mb-3">Ready to start your project?</h3>
-            <p className="text-white/70 leading-relaxed mb-8">
-              Whether you need a production SaaS platform, AI-powered application, or help evaluating frontier LLMs —
-              I&apos;m here to help.
+      <div className="container-max relative z-10 section-padding">
+        <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 xl:gap-24 items-start">
+          <div data-animate className="max-w-xl">
+            <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-brand mb-5">
+              Contact
+            </p>
+            <h2 className="display-font text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-bold tracking-tight text-ink leading-[1.05] mb-6">
+              Let&apos;s build
+              <br />
+              something
+              <br />
+              <span className="brand-text">remarkable.</span>
+            </h2>
+            <p className="text-muted text-base sm:text-lg leading-relaxed mb-10 max-w-md">
+              Tell me about your SaaS idea, AI product, or evaluation challenge — I usually reply within a day.
             </p>
 
-            <div className="space-y-4 mb-8">
-              {contactInfo.map(({ icon: Icon, label, value, href }) => (
-                <div key={label} className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center flex-shrink-0">
-                    <Icon size={20} className="text-white" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-white/50 uppercase tracking-wider font-medium">{label}</p>
-                    <a href={href} className="font-semibold text-white hover:text-brand-mist transition-colors">
+            <div className="space-y-1 mb-10">
+              {contactLinks.map(({ icon: Icon, label, value, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target={href.startsWith('http') ? '_blank' : undefined}
+                  rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  className="group flex items-center gap-4 py-4 border-b border-black/8 hover:border-brand/40 transition-colors"
+                >
+                  <span className="w-10 h-10 rounded-full bg-mist flex items-center justify-center text-brand flex-shrink-0 group-hover:bg-brand-soft transition-colors">
+                    <Icon size={18} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[11px] uppercase tracking-[0.18em] text-muted mb-0.5">
+                      {label}
+                    </span>
+                    <span className="block font-semibold text-ink truncate group-hover:text-brand-deep transition-colors">
                       {value}
-                    </a>
-                  </div>
-                </div>
+                    </span>
+                  </span>
+                  <FiArrowUpRight
+                    size={18}
+                    className="text-muted/50 group-hover:text-brand group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0"
+                  />
+                </a>
               ))}
             </div>
 
-            <a
-              href="https://wa.me/918141945589?text=Hi%20Devin%2C%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-full font-bold text-white transition-transform hover:-translate-y-0.5"
-              style={{ background: '#25D366' }}
-            >
-              <FaWhatsapp size={22} color="#fff" />
-              <span>Chat on WhatsApp</span>
-            </a>
-
-            <div className="mt-auto pt-8">
-              <div className="rounded-2xl bg-white/8 border border-white/12 p-4 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0">
-                  <FiMessageSquare size={18} className="text-white" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-white">Average response time</p>
-                  <p className="text-xs text-white/60">Within 24 hours on business days</p>
-                </div>
-                <div className="ml-auto flex items-center gap-1.5 flex-shrink-0">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-xs text-emerald-300 font-medium">Available</span>
-                </div>
-              </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href="https://wa.me/918141945589?text=Hi%20Devin%2C%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
+                style={{ background: '#25D366' }}
+              >
+                <FaWhatsapp size={18} />
+                WhatsApp
+              </a>
+              <p className="text-sm text-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Available · replies in 24h
+                </span>
+              </p>
             </div>
           </div>
 
-          <form
-            data-animate
-            onSubmit={handleSubmit}
-            noValidate
-            className="bg-white text-ink rounded-[2rem] p-7 sm:p-8 space-y-5 shadow-soft border border-black/5"
-            aria-label="Contact form"
-          >
-            <div className="text-center mb-2">
-              <h3 className="display-font text-xl font-bold">Send Me a Message</h3>
-              <p className="text-muted text-sm mt-1">I&apos;ll get back to you as soon as possible.</p>
-            </div>
-
-            <div className="absolute opacity-0 -z-10 h-0 overflow-hidden" aria-hidden="true">
-              <label htmlFor="botcheck">Do not fill this out</label>
-              <input
-                type="text"
-                id="botcheck"
-                name="botcheck"
-                value={form.botcheck}
-                onChange={handleChange}
-                tabIndex={-1}
-                autoComplete="off"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="contact-name" className="block text-sm font-medium text-ink-soft mb-2">
-                Your Name *
-              </label>
-              <input
-                type="text"
-                id="contact-name"
-                name="name"
-                value={form.name}
-                onChange={handleChange}
-                placeholder="John Doe"
-                autoComplete="name"
-                aria-invalid={!!errors.name}
-                className={`w-full px-4 py-3 rounded-2xl bg-mist border text-ink placeholder:text-muted/70 transition-all ${
-                  errors.name ? 'border-red-400' : 'border-black/8'
-                }`}
-              />
-              {errors.name && (
-                <p className="text-red-500 text-xs mt-1.5" role="alert">
-                  {errors.name}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="contact-email" className="block text-sm font-medium text-ink-soft mb-2">
-                Email Address *
-              </label>
-              <input
-                type="email"
-                id="contact-email"
-                name="email"
-                value={form.email}
-                onChange={handleChange}
-                placeholder="john@example.com"
-                autoComplete="email"
-                aria-invalid={!!errors.email}
-                className={`w-full px-4 py-3 rounded-2xl bg-mist border text-ink placeholder:text-muted/70 transition-all ${
-                  errors.email ? 'border-red-400' : 'border-black/8'
-                }`}
-              />
-              {errors.email && (
-                <p className="text-red-500 text-xs mt-1.5" role="alert">
-                  {errors.email}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="contact-message" className="block text-sm font-medium text-ink-soft mb-2">
-                Message *
-              </label>
-              <textarea
-                id="contact-message"
-                name="message"
-                value={form.message}
-                onChange={handleChange}
-                placeholder="Tell me about your project..."
-                rows={5}
-                autoComplete="off"
-                aria-invalid={!!errors.message}
-                className={`w-full px-4 py-3 rounded-2xl bg-mist border text-ink placeholder:text-muted/70 transition-all resize-none ${
-                  errors.message ? 'border-red-400' : 'border-black/8'
-                }`}
-              />
-              {errors.message && (
-                <p className="text-red-500 text-xs mt-1.5" role="alert">
-                  {errors.message}
-                </p>
-              )}
-            </div>
-
-            <div ref={statusRef} aria-live="polite" aria-atomic="true" className="sr-only">
-              {statusMessage}
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn-primary w-full py-3.5 disabled:opacity-70 disabled:cursor-not-allowed"
+          <div data-animate className="w-full">
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="relative rounded-[1.75rem] sm:rounded-[2rem] bg-mist/70 border border-black/5 p-6 sm:p-8 md:p-10"
+              aria-label="Contact form"
             >
-              {loading ? (
-                'Sending...'
-              ) : (
-                <>
-                  <FiSend size={18} />
-                  Send Message
-                </>
-              )}
-            </button>
-          </form>
+              <div className="mb-8">
+                <h3 className="display-font text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+                  Send a message
+                </h3>
+                <p className="text-muted text-sm mt-2">A few details is all I need to get started.</p>
+              </div>
+
+              <div className="absolute opacity-0 -z-10 h-0 overflow-hidden" aria-hidden="true">
+                <label htmlFor="botcheck">Do not fill this out</label>
+                <input
+                  type="text"
+                  id="botcheck"
+                  name="botcheck"
+                  value={form.botcheck}
+                  onChange={handleChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
+
+              <div className="space-y-7">
+                <div>
+                  <label htmlFor="contact-name" className="block text-[11px] uppercase tracking-[0.16em] text-muted font-semibold mb-1">
+                    Name
+                  </label>
+                  <input
+                    type="text"
+                    id="contact-name"
+                    name="name"
+                    value={form.name}
+                    onChange={handleChange}
+                    placeholder="Your full name"
+                    autoComplete="name"
+                    aria-invalid={!!errors.name}
+                    className={`${fieldClass} ${errors.name ? 'border-red-400' : ''}`}
+                  />
+                  {errors.name && (
+                    <p className="text-red-500 text-xs mt-2" role="alert">
+                      {errors.name}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="contact-email" className="block text-[11px] uppercase tracking-[0.16em] text-muted font-semibold mb-1">
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    id="contact-email"
+                    name="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    placeholder="you@company.com"
+                    autoComplete="email"
+                    aria-invalid={!!errors.email}
+                    className={`${fieldClass} ${errors.email ? 'border-red-400' : ''}`}
+                  />
+                  {errors.email && (
+                    <p className="text-red-500 text-xs mt-2" role="alert">
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="contact-message" className="block text-[11px] uppercase tracking-[0.16em] text-muted font-semibold mb-1">
+                    Project details
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    value={form.message}
+                    onChange={handleChange}
+                    placeholder="What are you building? Goals, timeline, links…"
+                    rows={4}
+                    autoComplete="off"
+                    aria-invalid={!!errors.message}
+                    className={`${fieldClass} resize-none min-h-[120px] ${errors.message ? 'border-red-400' : ''}`}
+                  />
+                  {errors.message && (
+                    <p className="text-red-500 text-xs mt-2" role="alert">
+                      {errors.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div ref={statusRef} aria-live="polite" aria-atomic="true" className="sr-only">
+                {statusMessage}
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="group mt-9 w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full brand-bg font-semibold text-white shadow-brand hover:opacity-95 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+              >
+                {loading ? (
+                  'Sending…'
+                ) : (
+                  <>
+                    Send message
+                    <FiArrowUpRight
+                      size={18}
+                      className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     </section>

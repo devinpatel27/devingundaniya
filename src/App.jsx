@@ -10,7 +10,6 @@ import Hero from './components/sections/Hero'
 import Projects from './components/sections/Projects'
 import Services from './components/sections/Services'
 import Skills from './components/sections/Skills'
-import TalkCTA from './components/sections/TalkCTA'
 import { getGsap } from './lib/gsap'
 import { destroySmoothScroll, initSmoothScroll } from './lib/smoothScroll'
 
@@ -121,7 +120,6 @@ function App() {
         <Services />
         <Projects />
         <Certificates />
-        <TalkCTA />
         <Contact />
       </main>
       <Footer />
