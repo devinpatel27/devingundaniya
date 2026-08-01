@@ -35,24 +35,6 @@ export default function Hero() {
   const sectionRef = useRef(null)
   const statsRef = useRef([])
   const roleRef = useRef(null)
-  const cardRef = useRef(null)
-
-  const handleCardMove = (e) => {
-    const card = cardRef.current
-    if (!card) return
-    const rect = card.getBoundingClientRect()
-    const x = ((e.clientX - rect.left) / rect.width) * 100
-    const y = ((e.clientY - rect.top) / rect.height) * 100
-    card.style.setProperty('--spot-x', `${x}%`)
-    card.style.setProperty('--spot-y', `${y}%`)
-    card.dataset.spot = 'on'
-  }
-
-  const handleCardLeave = () => {
-    const card = cardRef.current
-    if (!card) return
-    card.dataset.spot = 'off'
-  }
 
   useEffect(() => {
     const { gsap } = getGsap()
@@ -67,7 +49,6 @@ export default function Hero() {
         y: 24,
         opacity: 0,
       })
-      // Keep tagline container visible so word animation can show
       gsap.set('.hero-tagline', { opacity: 1, y: 0 })
 
       tl.to('.hero-badge', { y: 0, opacity: 1, duration: 0.55 })
@@ -88,13 +69,22 @@ export default function Hero() {
         .to('.hero-desc', { y: 0, opacity: 1, duration: 0.5 }, '-=0.2')
         .to('.hero-actions', { y: 0, opacity: 1, duration: 0.45 }, '-=0.25')
         .to('.hero-socials', { y: 0, opacity: 1, duration: 0.4 }, '-=0.25')
-        .from('.hero-visual', { y: 40, opacity: 0, duration: 0.85 }, '-=0.7')
+        .from('.hero-media', { opacity: 0, scale: 1.04, duration: 1.1, ease: 'power2.out' }, 0)
         .from('.hero-stat', { y: 24, opacity: 0, duration: 0.5, stagger: 0.07 }, '-=0.35')
         .add(() => {
-          // Safety: never leave hero text stuck invisible
           gsap.set(
-            ['.hero-char', '.hero-word', '.hero-badge', '.hero-role', '.hero-tagline', '.hero-desc', '.hero-actions', '.hero-socials', '.hero-visual'],
-            { clearProps: 'opacity,transform,rotateX,y,yPercent' }
+            [
+              '.hero-char',
+              '.hero-word',
+              '.hero-badge',
+              '.hero-role',
+              '.hero-tagline',
+              '.hero-desc',
+              '.hero-actions',
+              '.hero-socials',
+              '.hero-media',
+            ],
+            { clearProps: 'opacity,transform,rotateX,y,yPercent,scale' }
           )
         })
 
@@ -122,18 +112,9 @@ export default function Hero() {
         roleInterval = window.setInterval(cycle, 2600)
       }
 
-      gsap.to('.hero-spray-a', {
-        y: 40,
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      })
-
-      gsap.to('.hero-spray-b', {
-        y: -50,
+      gsap.to('.hero-media-img', {
+        yPercent: 6,
+        ease: 'none',
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top top',
@@ -185,13 +166,58 @@ export default function Hero() {
     <section
       id="hero"
       ref={sectionRef}
-      className="relative min-h-[100svh] flex items-center overflow-hidden pt-20 sm:pt-24 pb-12 sm:pb-16"
+      className="relative min-h-[100svh] flex flex-col justify-center overflow-hidden pt-20 sm:pt-24 pb-10 sm:pb-14"
     >
-      <div className="grain-spray hero-spray-a -top-16 -left-20 w-[300px] h-[300px] sm:w-[380px] sm:h-[380px]" data-parallax="-8" />
-      <div className="grain-spray hero-spray-b top-1/3 -right-24 w-[340px] h-[340px] sm:w-[420px] sm:h-[420px] opacity-40" data-parallax="10" />
+      {/* Right-side photo background */}
+      <div className="hero-media pointer-events-none absolute inset-x-0 top-0 h-[42vh] sm:h-[46vh] lg:inset-y-0 lg:left-[36%] lg:right-0 lg:h-auto xl:left-[38%]">
+        <img
+          src="/hero-devin.png"
+          alt=""
+          aria-hidden="true"
+          className="hero-media-img absolute inset-0 h-[115%] w-full object-cover object-[center_12%] sm:object-[center_10%] lg:object-[62%_18%]"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+
+      {/* White → image fades */}
+      <div
+        className="pointer-events-none absolute inset-0 z-[1] lg:hidden"
+        style={{
+          background: `
+            linear-gradient(
+              180deg,
+              rgba(244,246,245,0.2) 0%,
+              rgba(244,246,245,0.55) 38%,
+              rgba(244,246,245,0.92) 68%,
+              #f4f6f5 86%,
+              #f4f6f5 100%
+            )
+          `,
+        }}
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute inset-0 z-[1] hidden lg:block"
+        style={{
+          background: `
+            linear-gradient(
+              90deg,
+              #f4f6f5 0%,
+              #f4f6f5 32%,
+              rgba(244,246,245,0.96) 44%,
+              rgba(244,246,245,0.7) 56%,
+              rgba(244,246,245,0.28) 70%,
+              rgba(244,246,245,0.06) 84%,
+              transparent 100%
+            )
+          `,
+        }}
+        aria-hidden
+      />
 
       <div className="container-max section-padding relative z-10 w-full !pt-0 !pb-0">
-        <div className="grid lg:grid-cols-[1fr_1.05fr] gap-8 lg:gap-10 xl:gap-14 items-center">
+        <div className="max-w-xl lg:max-w-[34rem] xl:max-w-[38rem] pt-[38vh] sm:pt-[40vh] lg:pt-0">
           <div className="hero-copy">
             <p className="hero-badge inline-flex items-center gap-2 px-3 py-1.5 rounded-full brand-soft text-xs sm:text-sm font-semibold mb-5">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -203,12 +229,8 @@ export default function Hero() {
               style={{ perspective: '600px' }}
             >
               <span className="inline-flex flex-wrap items-baseline gap-x-2 sm:gap-x-3">
-                <span className="inline-block overflow-hidden align-bottom">
-                  {splitChars('Hi,')}
-                </span>
-                <span className="inline-block overflow-hidden align-bottom">
-                  {splitChars("I'm")}
-                </span>
+                <span className="inline-block overflow-hidden align-bottom">{splitChars('Hi,')}</span>
+                <span className="inline-block overflow-hidden align-bottom">{splitChars("I'm")}</span>
                 <span className="inline-block overflow-hidden align-bottom brand-text">
                   {splitChars('Devin', 'hero-char brand-text')}
                 </span>
@@ -224,7 +246,7 @@ export default function Hero() {
               </p>
             </div>
 
-            <p className="hero-tagline text-base sm:text-lg md:text-xl text-ink-soft font-medium mb-3 max-w-xl">
+            <p className="hero-tagline text-base sm:text-lg md:text-xl text-ink-soft font-medium mb-3">
               {taglineWords.map((word) => (
                 <span
                   key={word}
@@ -237,7 +259,7 @@ export default function Hero() {
               ))}
             </p>
 
-            <p className="hero-desc text-sm sm:text-base text-muted max-w-xl mb-7 leading-relaxed">
+            <p className="hero-desc text-sm sm:text-base text-muted mb-7 leading-relaxed">
               I ship production-grade apps with React, Node.js, and Python — and design software engineering
               benchmarks that evaluate AI coding agents across Docker, Linux, and Git workflows.
             </p>
@@ -247,7 +269,7 @@ export default function Hero() {
                 <span className="btn-primary w-full sm:w-auto px-8 py-3.5">Let&apos;s Talk</span>
               </ScrollLink>
               <ScrollLink to="projects" className="w-full sm:w-auto">
-                <span className="btn-secondary w-full sm:w-auto px-8 py-3.5">
+                <span className="btn-secondary w-full sm:w-auto px-8 py-3.5 bg-white/80 backdrop-blur-sm">
                   View Projects <span aria-hidden="true">→</span>
                 </span>
               </ScrollLink>
@@ -261,81 +283,18 @@ export default function Hero() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="w-11 h-11 rounded-2xl bg-white border border-black/8 flex items-center justify-center text-ink-soft hover:text-brand-deep hover:border-brand/40 transition-all"
+                  className="w-11 h-11 rounded-2xl bg-white/90 border border-black/8 flex items-center justify-center text-ink-soft hover:text-brand-deep hover:border-brand/40 transition-all shadow-sm"
                 >
                   <Icon size={18} />
                 </a>
               ))}
             </div>
           </div>
-
-          <div className="hero-visual relative flex justify-center lg:justify-end mt-2 lg:mt-0">
-            <div className="relative w-full max-w-[420px] sm:max-w-[480px] lg:max-w-none">
-              <div className="grain-spray absolute -inset-4 sm:-inset-6 opacity-40" />
-
-              <div
-                ref={cardRef}
-                onMouseMove={handleCardMove}
-                onMouseLeave={handleCardLeave}
-                data-spot="off"
-                className="hero-portfolio-card relative rounded-[1.75rem] sm:rounded-[2.25rem] overflow-hidden shadow-soft aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5] xl:min-h-[560px] xl:aspect-auto"
-                style={{ '--spot-x': '72%', '--spot-y': '18%' }}
-              >
-                <img
-                  src="/hero-devin.png"
-                  alt="Devin Gundaniya working at a multi-monitor developer setup"
-                  className="absolute inset-0 h-full w-full object-cover object-[center_18%] sm:object-[center_15%] lg:object-[58%_20%]"
-                  loading="eager"
-                  decoding="async"
-                />
-
-                {/* Soft brand + readability gradients */}
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, rgba(16,33,28,0.15) 0%, rgba(16,33,28,0.35) 42%, rgba(16,33,28,0.88) 100%), linear-gradient(90deg, rgba(16,33,28,0.45) 0%, rgba(16,33,28,0.12) 38%, transparent 65%), linear-gradient(135deg, rgba(15,118,110,0.28) 0%, transparent 45%)',
-                  }}
-                  aria-hidden
-                />
-                <div className="hero-spot absolute inset-0 pointer-events-none mix-blend-soft-light" aria-hidden />
-                <div className="hero-spot-rim absolute inset-0 pointer-events-none rounded-[inherit]" aria-hidden />
-
-                <div className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-7 md:p-9 text-white">
-                  <div>
-                    <p className="text-white/70 text-xs sm:text-sm uppercase tracking-[0.2em] mb-3">Portfolio 2026</p>
-                    <h2 className="display-font text-2xl sm:text-3xl md:text-[2.15rem] font-bold leading-tight drop-shadow-sm">
-                      Building systems
-                      <br />
-                      that scale — and
-                      <br />
-                      <span className="text-brand-mist">AI that ships.</span>
-                    </h2>
-                  </div>
-
-                  <div className="space-y-3 mt-8">
-                    <div className="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur-md">
-                      <p className="inline-flex mb-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider brand-bg">
-                        Focus
-                      </p>
-                      <p className="font-semibold text-sm sm:text-base text-white">SaaS platforms · LLM evaluation · MERN</p>
-                    </div>
-                    <div className="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur-md">
-                      <p className="inline-flex mb-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/20 text-white">
-                        Based in
-                      </p>
-                      <p className="font-semibold text-sm sm:text-base text-white">India · Remote worldwide</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6 mt-12 sm:mt-16 md:mt-20">
           {stats.map((stat, i) => (
-            <div key={stat.label} className="hero-stat surface-card px-4 py-5 sm:px-5 sm:py-6 text-center">
+            <div key={stat.label} className="hero-stat surface-card px-4 py-5 sm:px-5 sm:py-6 text-center bg-white/90 backdrop-blur-sm">
               <div
                 ref={(el) => {
                   statsRef.current[i] = el
@@ -350,7 +309,7 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 text-muted">
+      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 hidden sm:flex flex-col items-center gap-2 text-muted">
         <span className="text-[11px] font-semibold tracking-[0.25em] uppercase">Scroll</span>
         <FiArrowDown size={14} className="animate-bounce" />
       </div>
