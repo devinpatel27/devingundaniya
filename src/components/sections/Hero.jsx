@@ -23,73 +23,47 @@ const rotatingRoles = [
   'SaaS Builder',
 ]
 
-function splitChars(text, className = 'hero-char') {
-  return text.split('').map((char, i) => (
-    <span key={`${char}-${i}`} className={`${className} inline-block`} style={{ whiteSpace: char === ' ' ? 'pre' : undefined }}>
-      {char === ' ' ? '\u00A0' : char}
-    </span>
-  ))
-}
-
 export default function Hero() {
   const sectionRef = useRef(null)
+  const stageRef = useRef(null)
   const statsRef = useRef([])
   const roleRef = useRef(null)
+  const photoRef = useRef(null)
+  const slotRef = useRef(null)
 
   useEffect(() => {
     const { gsap } = getGsap()
     let roleInterval
+    let resizeHandler
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+      const photo = photoRef.current
+      const slot = slotRef.current
+      const stage = stageRef.current
+      if (!photo || !slot || !stage) return
 
-      gsap.set('.hero-char', { yPercent: 110, opacity: 0, rotateX: -40 })
-      gsap.set('.hero-word', { y: 28, opacity: 0 })
-      gsap.set(['.hero-badge', '.hero-role', '.hero-desc', '.hero-actions', '.hero-socials'], {
-        y: 24,
-        opacity: 0,
-      })
-      gsap.set('.hero-tagline', { opacity: 1, y: 0 })
-
-      tl.to('.hero-badge', { y: 0, opacity: 1, duration: 0.55 })
-        .to(
-          '.hero-char',
-          {
-            yPercent: 0,
-            opacity: 1,
-            rotateX: 0,
-            duration: 0.7,
-            stagger: 0.035,
-            ease: 'back.out(1.4)',
-          },
-          '-=0.15'
-        )
-        .to('.hero-role', { y: 0, opacity: 1, duration: 0.5 }, '-=0.25')
-        .to('.hero-word', { y: 0, opacity: 1, duration: 0.45, stagger: 0.05 }, '-=0.2')
-        .to('.hero-desc', { y: 0, opacity: 1, duration: 0.5 }, '-=0.2')
-        .to('.hero-actions', { y: 0, opacity: 1, duration: 0.45 }, '-=0.25')
-        .to('.hero-socials', { y: 0, opacity: 1, duration: 0.4 }, '-=0.25')
-        .from('.hero-media', { opacity: 0, scale: 1.04, duration: 1.1, ease: 'power2.out' }, 0)
-        .from('.hero-stat', { y: 24, opacity: 0, duration: 0.5, stagger: 0.07 }, '-=0.35')
-        .add(() => {
-          gsap.set(
-            [
-              '.hero-char',
-              '.hero-word',
-              '.hero-badge',
-              '.hero-role',
-              '.hero-tagline',
-              '.hero-desc',
-              '.hero-actions',
-              '.hero-socials',
-              '.hero-media',
-            ],
-            { clearProps: 'opacity,transform,rotateX,y,yPercent,scale' }
-          )
+      const settlePhoto = () => {
+        slot.appendChild(photo)
+        gsap.set(photo, {
+          clearProps: 'all',
+          position: 'relative',
+          left: 'auto',
+          top: 'auto',
+          x: 0,
+          y: 0,
+          xPercent: 0,
+          yPercent: 0,
+          scale: 1,
+          rotate: 0,
+          autoAlpha: 1,
         })
+        photo.classList.add('hero-photo-settled')
+      }
 
-      const roleEl = roleRef.current
-      if (roleEl) {
+      const startRoleCycle = () => {
+        const roleEl = roleRef.current
+        if (!roleEl) return
         let index = 0
         const cycle = () => {
           const next = (index + 1) % rotatingRoles.length
@@ -129,10 +103,108 @@ export default function Hero() {
           },
         })
       })
+
+      if (reduceMotion) {
+        settlePhoto()
+        gsap.set('.hero-copy-inner', { clearProps: 'all' })
+        gsap.set('.hero-stat', { clearProps: 'all' })
+        startRoleCycle()
+        return
+      }
+
+      gsap.set('.hero-copy-inner', { autoAlpha: 0, x: -80 })
+      gsap.set('.hero-stat', { autoAlpha: 0, y: 28 })
+      gsap.set(photo, {
+        position: 'absolute',
+        left: '50%',
+        top: '50%',
+        xPercent: -50,
+        yPercent: -50,
+        x: 0,
+        y: 0,
+        scale: 0.9,
+        autoAlpha: 0,
+        rotate: -1.25,
+      })
+
+      const intro = gsap.timeline({ defaults: { ease: 'power3.out' } })
+
+      intro.to(photo, {
+        autoAlpha: 1,
+        scale: 1,
+        rotate: 0,
+        duration: 1.05,
+        ease: 'power3.out',
+      })
+
+      // Pause ~1s with photo centered
+      intro.to({}, { duration: 1 })
+
+      intro.add(() => {
+        const stageRect = stage.getBoundingClientRect()
+        const slotRect = slot.getBoundingClientRect()
+        const photoRect = photo.getBoundingClientRect()
+
+        // Current center relative to stage
+        const currentCenterX = photoRect.left + photoRect.width / 2 - stageRect.left
+        const currentCenterY = photoRect.top + photoRect.height / 2 - stageRect.top
+        // Target center relative to stage
+        const targetCenterX = slotRect.left + slotRect.width / 2 - stageRect.left
+        const targetCenterY = slotRect.top + slotRect.height / 2 - stageRect.top
+
+        const dx = targetCenterX - currentCenterX
+        const dy = targetCenterY - currentCenterY
+
+        gsap.to(photo, {
+          x: dx,
+          y: dy,
+          duration: 1.2,
+          ease: 'power3.inOut',
+          onComplete: settlePhoto,
+        })
+      })
+
+      intro.to(
+        '.hero-copy-inner',
+        {
+          autoAlpha: 1,
+          x: 0,
+          duration: 1.05,
+          ease: 'power3.out',
+        },
+        '-=1.05'
+      )
+
+      intro.to(
+        '.hero-stat',
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: 'power2.out',
+          onComplete: startRoleCycle,
+        },
+        '-=0.4'
+      )
+
+      resizeHandler = () => {
+        if (photo.classList.contains('hero-photo-settled')) return
+        gsap.set(photo, {
+          left: '50%',
+          top: '50%',
+          xPercent: -50,
+          yPercent: -50,
+          x: 0,
+          y: 0,
+        })
+      }
+      window.addEventListener('resize', resizeHandler)
     }, sectionRef)
 
     return () => {
       if (roleInterval) window.clearInterval(roleInterval)
+      if (resizeHandler) window.removeEventListener('resize', resizeHandler)
       ctx.revert()
     }
   }, [])
@@ -157,133 +229,104 @@ export default function Hero() {
       ref={sectionRef}
       className="relative min-h-[100svh] flex flex-col justify-center overflow-hidden pt-20 sm:pt-24 pb-10 sm:pb-14"
     >
-      {/* Right-side photo — inset from edges, not flush */}
-      <div className="hero-media pointer-events-none absolute left-5 right-5 top-[4.75rem] h-[40vh] sm:left-8 sm:right-8 sm:top-24 sm:h-[44vh] lg:top-24 lg:bottom-12 lg:left-[38%] lg:right-10 lg:h-auto xl:left-[40%] xl:right-14 2xl:right-20 flex items-center justify-center overflow-hidden">
-        <img
-          src="/hero-devin.png"
-          alt=""
-          aria-hidden="true"
-          className="hero-media-img h-full w-auto max-h-full max-w-full object-contain object-center"
-          loading="eager"
-          decoding="async"
-        />
-      </div>
-
-      {/* White → image fades */}
-      <div
-        className="pointer-events-none absolute inset-0 z-[1] lg:hidden"
-        style={{
-          background: `
-            linear-gradient(
-              180deg,
-              rgba(244,246,245,0.2) 0%,
-              rgba(244,246,245,0.55) 38%,
-              rgba(244,246,245,0.92) 68%,
-              #f4f6f5 86%,
-              #f4f6f5 100%
-            )
-          `,
-        }}
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute inset-0 z-[1] hidden lg:block"
-        style={{
-          background: `
-            linear-gradient(
-              90deg,
-              #f4f6f5 0%,
-              #f4f6f5 32%,
-              rgba(244,246,245,0.96) 44%,
-              rgba(244,246,245,0.7) 56%,
-              rgba(244,246,245,0.28) 70%,
-              rgba(244,246,245,0.06) 84%,
-              transparent 100%
-            )
-          `,
-        }}
-        aria-hidden
-      />
-
       <div className="container-max section-padding relative z-10 w-full !pt-0 !pb-0">
-        <div className="max-w-xl lg:max-w-[34rem] xl:max-w-[38rem] pt-[44vh] sm:pt-[48vh] lg:pt-0">
-          <div className="hero-copy">
-            <p className="hero-badge inline-flex items-center gap-2 px-3 py-1.5 rounded-full brand-soft text-xs sm:text-sm font-semibold mb-5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              Available for freelance & full-time roles
-            </p>
-
-            <h1
-              className="hero-brand display-font text-[2.5rem] leading-[1.12] sm:text-5xl md:text-6xl lg:text-[4.25rem] font-bold tracking-tight text-ink mb-4"
-              style={{ perspective: '600px' }}
-            >
-              <span className="inline-flex flex-wrap items-baseline gap-x-2 sm:gap-x-3">
-                <span className="inline-block overflow-hidden align-bottom">{splitChars('Hi,')}</span>
-                <span className="inline-block overflow-hidden align-bottom">{splitChars("I'm")}</span>
-                <span className="inline-block overflow-hidden align-bottom brand-text">
-                  {splitChars('Devin', 'hero-char brand-text')}
-                </span>
-              </span>
-            </h1>
-
-            <div className="hero-role mb-4 h-6 overflow-hidden">
-              <p
-                ref={roleRef}
-                className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-brand"
-              >
-                {rotatingRoles[0]}
+        <div
+          ref={stageRef}
+          className="hero-stage relative grid lg:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-center min-h-[min(70vh,640px)]"
+        >
+          <div className="hero-copy order-2 lg:order-1">
+            <div className="hero-copy-inner max-w-xl">
+              <p className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full brand-soft text-xs sm:text-sm font-semibold mb-5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                Available for freelance & full-time roles
               </p>
-            </div>
 
-            <p className="hero-tagline text-base sm:text-lg md:text-xl text-ink-soft font-medium mb-3">
-              {taglineWords.map((word) => (
-                <span
-                  key={word}
-                  className={`hero-word inline-block mr-[0.3em] ${
-                    ['AI', 'benchmark', 'evaluation'].includes(word) ? 'brand-text' : ''
-                  }`}
+              <h1 className="display-font text-[2.5rem] leading-[1.12] sm:text-5xl md:text-6xl lg:text-[4.1rem] font-bold tracking-tight text-ink mb-4">
+                Hi, I&apos;m <span className="brand-text">Devin</span>
+              </h1>
+
+              <div className="mb-4 h-6 overflow-hidden">
+                <p
+                  ref={roleRef}
+                  className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-brand"
                 >
-                  {word}
-                </span>
-              ))}
-            </p>
+                  {rotatingRoles[0]}
+                </p>
+              </div>
 
-            <p className="hero-desc text-sm sm:text-base text-muted mb-7 leading-relaxed">
-              I ship production-grade apps with React, Node.js, and Python — and design software engineering
-              benchmarks that evaluate AI coding agents across Docker, Linux, and Git workflows.
-            </p>
+              <p className="text-base sm:text-lg md:text-xl text-ink-soft font-medium mb-3">
+                {taglineWords.map((word) => (
+                  <span
+                    key={word}
+                    className={`inline-block mr-[0.3em] ${
+                      ['AI', 'benchmark', 'evaluation'].includes(word) ? 'brand-text' : ''
+                    }`}
+                  >
+                    {word}
+                  </span>
+                ))}
+              </p>
 
-            <div className="hero-actions flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-7 w-full sm:w-auto">
-              <ScrollLink to="contact" className="w-full sm:w-auto">
-                <span className="btn-primary w-full sm:w-auto px-8 py-3.5">Let&apos;s Talk</span>
-              </ScrollLink>
-              <ScrollLink to="projects" className="w-full sm:w-auto">
-                <span className="btn-secondary w-full sm:w-auto px-8 py-3.5 bg-white/80 backdrop-blur-sm">
-                  View Projects <span aria-hidden="true">→</span>
-                </span>
-              </ScrollLink>
+              <p className="text-sm sm:text-base text-muted mb-7 leading-relaxed">
+                I ship production-grade apps with React, Node.js, and Python — and design software engineering
+                benchmarks that evaluate AI coding agents across Docker, Linux, and Git workflows.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-7 w-full sm:w-auto">
+                <ScrollLink to="contact" className="w-full sm:w-auto">
+                  <span className="btn-primary w-full sm:w-auto px-8 py-3.5">Let&apos;s Talk</span>
+                </ScrollLink>
+                <ScrollLink to="projects" className="w-full sm:w-auto">
+                  <span className="btn-secondary w-full sm:w-auto px-8 py-3.5">
+                    View Projects <span aria-hidden="true">→</span>
+                  </span>
+                </ScrollLink>
+              </div>
+
+              <div className="flex items-center gap-3">
+                {socialLinks.map(({ icon: Icon, href, label }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="w-11 h-11 rounded-2xl bg-white border border-black/8 flex items-center justify-center text-ink-soft hover:text-brand-deep hover:border-brand/40 transition-all shadow-sm"
+                  >
+                    <Icon size={18} />
+                  </a>
+                ))}
+              </div>
             </div>
+          </div>
 
-            <div className="hero-socials flex items-center gap-3">
-              {socialLinks.map(({ icon: Icon, href, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="w-11 h-11 rounded-2xl bg-white/90 border border-black/8 flex items-center justify-center text-ink-soft hover:text-brand-deep hover:border-brand/40 transition-all shadow-sm"
-                >
-                  <Icon size={18} />
-                </a>
-              ))}
-            </div>
+          <div className="order-1 lg:order-2 relative flex justify-center lg:justify-end min-h-[min(68vh,560px)]">
+            <div
+              ref={slotRef}
+              className="hero-photo-slot relative flex items-center justify-center lg:justify-end w-full"
+              style={{ height: 'min(68vh, 560px)' }}
+            />
+          </div>
+
+          {/* Starts centered in stage, then slides into slot */}
+          <div
+            ref={photoRef}
+            className="hero-photo-card absolute z-20 will-change-transform rounded-[1.5rem] sm:rounded-[1.75rem] overflow-hidden shadow-soft border border-black/5 bg-mist"
+            style={{ height: 'min(68vh, 560px)' }}
+          >
+            <img
+              src="/hero-devin.png"
+              alt="Devin Gundaniya at his developer workspace"
+              className="h-full w-auto max-w-[min(86vw,400px)] sm:max-w-[440px] object-cover object-center block"
+              loading="eager"
+              decoding="async"
+            />
           </div>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6 mt-12 sm:mt-16 md:mt-20">
           {stats.map((stat, i) => (
-            <div key={stat.label} className="hero-stat surface-card px-4 py-5 sm:px-5 sm:py-6 text-center bg-white/90 backdrop-blur-sm">
+            <div key={stat.label} className="hero-stat surface-card px-4 py-5 sm:px-5 sm:py-6 text-center">
               <div
                 ref={(el) => {
                   statsRef.current[i] = el
