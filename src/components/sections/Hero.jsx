@@ -23,57 +23,63 @@ const rotatingRoles = [
   'SaaS Builder',
 ]
 
+function waitForImage(img) {
+  if (!img) return Promise.resolve()
+  if (img.complete && img.naturalWidth > 0) return Promise.resolve()
+  return new Promise((resolve) => {
+    img.addEventListener('load', resolve, { once: true })
+    img.addEventListener('error', resolve, { once: true })
+  })
+}
+
 export default function Hero() {
   const sectionRef = useRef(null)
   const stageRef = useRef(null)
   const photoRef = useRef(null)
+  const imgRef = useRef(null)
   const statsRef = useRef([])
   const roleRef = useRef(null)
 
-  // Hide copy immediately before paint so it never flashes
   useLayoutEffect(() => {
     const { gsap } = getGsap()
-    gsap.set('.hero-copy-inner', { autoAlpha: 0, x: -56 })
-    gsap.set('.hero-stat', { autoAlpha: 0, y: 24 })
+    gsap.set('.hero-copy-inner', { autoAlpha: 0, x: -36 })
+    gsap.set('.hero-stat', { autoAlpha: 0, y: 16 })
+    if (photoRef.current) gsap.set(photoRef.current, { autoAlpha: 0 })
   }, [])
 
   useEffect(() => {
     const { gsap } = getGsap()
     let roleInterval
+    let cancelled = false
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const isDesktop = window.matchMedia('(min-width: 1024px)').matches
 
-    const ctx = gsap.context(() => {
-      const photo = photoRef.current
-      const stage = stageRef.current
-      if (!photo || !stage) return
-
-      const startRoleCycle = () => {
-        const roleEl = roleRef.current
-        if (!roleEl || roleInterval) return
-        let index = 0
-        roleInterval = window.setInterval(() => {
-          const next = (index + 1) % rotatingRoles.length
-          const tlRole = gsap.timeline({
+    const startRoleCycle = () => {
+      const roleEl = roleRef.current
+      if (!roleEl || roleInterval) return
+      let index = 0
+      roleInterval = window.setInterval(() => {
+        const next = (index + 1) % rotatingRoles.length
+        gsap
+          .timeline({
             onComplete: () => {
               index = next
             },
           })
-          tlRole
-            .to(roleEl, { y: -12, opacity: 0, duration: 0.3, ease: 'power2.in' })
-            .add(() => {
-              roleEl.textContent = rotatingRoles[next]
-            })
-            .fromTo(roleEl, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out' })
-        }, 2600)
-      }
+          .to(roleEl, { y: -10, opacity: 0, duration: 0.22, ease: 'power2.in' })
+          .add(() => {
+            roleEl.textContent = rotatingRoles[next]
+          })
+          .fromTo(roleEl, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, ease: 'power2.out' })
+      }, 2600)
+    }
 
+    const ctx = gsap.context(() => {
       statsRef.current.forEach((el, i) => {
         if (!el) return
         const obj = { val: 0 }
         gsap.to(obj, {
           val: stats[i].value,
-          duration: 1.4,
+          duration: 1.15,
           ease: 'power2.out',
           scrollTrigger: { trigger: el, start: 'top 92%', once: true },
           onUpdate: () => {
@@ -81,122 +87,62 @@ export default function Hero() {
           },
         })
       })
+    }, sectionRef)
 
-      const revealCopyAt = (tl, position) => {
-        tl.to(
-          '.hero-copy-inner',
-          { autoAlpha: 1, x: 0, duration: 0.95, ease: 'power3.out' },
-          position
-        ).to(
-          '.hero-stat',
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.55,
-            stagger: 0.07,
-            ease: 'power2.out',
-            onComplete: startRoleCycle,
-          },
-          typeof position === 'string' ? undefined : position + 0.25
-        )
-        if (typeof position === 'string') {
-          tl.to(
-            '.hero-stat',
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.55,
-              stagger: 0.07,
-              ease: 'power2.out',
-              onComplete: startRoleCycle,
-            },
-            `${position}+=0.28`
-          )
-        }
-      }
+    const runIntro = async () => {
+      const photo = photoRef.current
+      const stage = stageRef.current
+      if (!photo || !stage) return
+
+      await waitForImage(imgRef.current)
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      if (cancelled) return
 
       if (reduceMotion) {
-        gsap.set(['.hero-copy-inner', '.hero-stat', photo], { clearProps: 'all' })
+        gsap.set(['.hero-copy-inner', '.hero-stat', photo], {
+          clearProps: 'all',
+          autoAlpha: 1,
+          x: 0,
+          y: 0,
+        })
         startRoleCycle()
         return
       }
 
-      // Keep photo in the right column — offset it to stage center with transform only
+      const isDesktop = window.matchMedia('(min-width: 1024px)').matches
+      const tl = gsap.timeline({ defaults: { force3D: true }, onComplete: startRoleCycle })
+
+      if (!isDesktop) {
+        gsap.set(photo, { y: 18, autoAlpha: 0, scale: 0.98 })
+        tl.to(photo, { autoAlpha: 1, y: 0, scale: 1, duration: 0.5, ease: 'power3.out' })
+          .to('.hero-copy-inner', { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power3.out' }, '-=0.18')
+          .to('.hero-stat', { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.04, ease: 'power2.out' }, '-=0.18')
+        return
+      }
+
       const stageRect = stage.getBoundingClientRect()
       const photoRect = photo.getBoundingClientRect()
       const offsetX = stageRect.left + stageRect.width / 2 - (photoRect.left + photoRect.width / 2)
       const offsetY = stageRect.top + stageRect.height / 2 - (photoRect.top + photoRect.height / 2)
 
-      if (isDesktop) {
-        gsap.set(photo, {
-          x: offsetX,
-          y: offsetY,
-          scale: 0.94,
-          autoAlpha: 0,
-          force3D: true,
-        })
+      gsap.set(photo, {
+        x: offsetX,
+        y: offsetY,
+        scale: 0.97,
+        autoAlpha: 0,
+      })
 
-        const intro = gsap.timeline({ defaults: { force3D: true } })
+      tl.to(photo, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'power3.out' })
+        .to({}, { duration: 0.4 })
+        .to(photo, { x: 0, y: 0, duration: 0.7, ease: 'power3.inOut' }, 'move')
+        .to('.hero-copy-inner', { autoAlpha: 1, x: 0, duration: 0.5, ease: 'power3.out' }, 'move+=0.05')
+        .to('.hero-stat', { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.04, ease: 'power2.out' }, 'move+=0.2')
+    }
 
-        intro.to(photo, {
-          autoAlpha: 1,
-          scale: 1,
-          duration: 1,
-          ease: 'power3.out',
-        })
-
-        intro.to({}, { duration: 1 })
-
-        intro.to(
-          photo,
-          {
-            x: 0,
-            y: 0,
-            duration: 1.25,
-            ease: 'power3.inOut',
-          },
-          'slide'
-        )
-
-        intro.to(
-          '.hero-copy-inner',
-          { autoAlpha: 1, x: 0, duration: 1, ease: 'power3.out' },
-          'slide+=0.1'
-        )
-
-        intro.to(
-          '.hero-stat',
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.55,
-            stagger: 0.07,
-            ease: 'power2.out',
-            onComplete: startRoleCycle,
-          },
-          'slide+=0.4'
-        )
-      } else {
-        gsap.set(photo, { y: 28, scale: 0.97, autoAlpha: 0, force3D: true })
-        const intro = gsap.timeline({ defaults: { force3D: true } })
-        intro.to(photo, { autoAlpha: 1, y: 0, scale: 1, duration: 0.9, ease: 'power3.out' })
-        intro.to('.hero-copy-inner', { autoAlpha: 1, x: 0, duration: 0.9, ease: 'power3.out' }, '-=0.2')
-        intro.to(
-          '.hero-stat',
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.5,
-            stagger: 0.07,
-            ease: 'power2.out',
-            onComplete: startRoleCycle,
-          },
-          '-=0.35'
-        )
-      }
-    }, sectionRef)
+    runIntro()
 
     return () => {
+      cancelled = true
       if (roleInterval) window.clearInterval(roleInterval)
       ctx.revert()
     }
@@ -300,11 +246,13 @@ export default function Hero() {
               style={{ height: 'min(58vh, 520px)' }}
             >
               <img
+                ref={imgRef}
                 src="/hero-devin.png"
                 alt="Devin Gundaniya at his developer workspace"
                 className="h-full w-auto max-w-[min(88vw,380px)] sm:max-w-[420px] object-cover object-center block"
                 loading="eager"
                 decoding="async"
+                fetchPriority="high"
               />
             </div>
           </div>
