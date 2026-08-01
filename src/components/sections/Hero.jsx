@@ -112,17 +112,6 @@ export default function Hero() {
         roleInterval = window.setInterval(cycle, 2600)
       }
 
-      gsap.to('.hero-media-img', {
-        yPercent: 6,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      })
-
       statsRef.current.forEach((el, i) => {
         if (!el) return
         const obj = { val: 0 }
@@ -168,13 +157,13 @@ export default function Hero() {
       ref={sectionRef}
       className="relative min-h-[100svh] flex flex-col justify-center overflow-hidden pt-20 sm:pt-24 pb-10 sm:pb-14"
     >
-      {/* Right-side photo background */}
-      <div className="hero-media pointer-events-none absolute inset-x-0 top-0 h-[42vh] sm:h-[46vh] lg:inset-y-0 lg:left-[36%] lg:right-0 lg:h-auto xl:left-[38%]">
+      {/* Right-side photo — full height, centered, no crop */}
+      <div className="hero-media pointer-events-none absolute inset-x-0 top-0 h-[46vh] sm:h-[50vh] lg:inset-y-0 lg:left-[34%] lg:right-0 lg:h-auto xl:left-[36%] flex items-center justify-center overflow-hidden bg-mist">
         <img
           src="/hero-devin.png"
           alt=""
           aria-hidden="true"
-          className="hero-media-img absolute inset-0 h-[115%] w-full object-cover object-[center_12%] sm:object-[center_10%] lg:object-[62%_18%]"
+          className="hero-media-img h-full w-full max-h-full object-contain object-center"
           loading="eager"
           decoding="async"
         />
@@ -217,7 +206,7 @@ export default function Hero() {
       />
 
       <div className="container-max section-padding relative z-10 w-full !pt-0 !pb-0">
-        <div className="max-w-xl lg:max-w-[34rem] xl:max-w-[38rem] pt-[38vh] sm:pt-[40vh] lg:pt-0">
+        <div className="max-w-xl lg:max-w-[34rem] xl:max-w-[38rem] pt-[44vh] sm:pt-[48vh] lg:pt-0">
           <div className="hero-copy">
             <p className="hero-badge inline-flex items-center gap-2 px-3 py-1.5 rounded-full brand-soft text-xs sm:text-sm font-semibold mb-5">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
