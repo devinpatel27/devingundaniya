@@ -157,8 +157,8 @@ export default function Hero() {
       ref={sectionRef}
       className="relative min-h-[100svh] flex flex-col justify-center overflow-hidden pt-20 sm:pt-24 pb-10 sm:pb-14"
     >
-      {/* Right-side photo — full height, centered, no crop */}
-      <div className="hero-media pointer-events-none absolute inset-x-0 top-0 h-[46vh] sm:h-[50vh] lg:inset-y-0 lg:left-[34%] lg:right-0 lg:h-auto xl:left-[36%] flex items-center justify-center overflow-hidden bg-mist">
+      {/* Right-side photo — full height, centered, with right spacing */}
+      <div className="hero-media pointer-events-none absolute left-4 right-4 top-16 h-[42vh] sm:left-6 sm:right-6 sm:top-20 sm:h-[46vh] lg:top-20 lg:bottom-10 lg:left-[36%] lg:right-6 xl:left-[38%] xl:right-10 2xl:right-14 flex items-center justify-center overflow-hidden">
         <img
           src="/hero-devin.png"
           alt=""
