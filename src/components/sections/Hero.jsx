@@ -191,7 +191,7 @@ export default function Hero() {
       <div className="grain-spray hero-spray-b top-1/3 -right-24 w-[340px] h-[340px] sm:w-[420px] sm:h-[420px] opacity-40" data-parallax="10" />
 
       <div className="container-max section-padding relative z-10 w-full !pt-0 !pb-0">
-        <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-12 items-center">
+        <div className="grid lg:grid-cols-[1fr_1.05fr] gap-8 lg:gap-10 xl:gap-14 items-center">
           <div className="hero-copy">
             <p className="hero-badge inline-flex items-center gap-2 px-3 py-1.5 rounded-full brand-soft text-xs sm:text-sm font-semibold mb-5">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -270,51 +270,62 @@ export default function Hero() {
           </div>
 
           <div className="hero-visual relative flex justify-center lg:justify-end mt-2 lg:mt-0">
-            <div className="relative w-full max-w-[460px]">
-              <div className="grain-spray absolute -inset-4 sm:-inset-6 opacity-50" />
+            <div className="relative w-full max-w-[420px] sm:max-w-[480px] lg:max-w-none">
+              <div className="grain-spray absolute -inset-4 sm:-inset-6 opacity-40" />
 
               <div
                 ref={cardRef}
                 onMouseMove={handleCardMove}
                 onMouseLeave={handleCardLeave}
                 data-spot="off"
-                className="hero-portfolio-card relative rounded-[1.75rem] sm:rounded-[2.25rem] bg-ink text-white overflow-hidden shadow-soft min-h-[380px] sm:min-h-[460px] flex flex-col justify-between p-6 sm:p-8 md:p-10"
+                className="hero-portfolio-card relative rounded-[1.75rem] sm:rounded-[2.25rem] overflow-hidden shadow-soft aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5] xl:min-h-[560px] xl:aspect-auto"
                 style={{ '--spot-x': '72%', '--spot-y': '18%' }}
               >
+                <img
+                  src="/hero-devin.png"
+                  alt="Devin Gundaniya working at a multi-monitor developer setup"
+                  className="absolute inset-0 h-full w-full object-cover object-[center_18%] sm:object-[center_15%] lg:object-[58%_20%]"
+                  loading="eager"
+                  decoding="async"
+                />
+
+                {/* Soft brand + readability gradients */}
                 <div
-                  className="absolute inset-0 opacity-30 pointer-events-none"
+                  className="absolute inset-0 pointer-events-none"
                   style={{
                     background:
-                      'radial-gradient(circle at 75% 18%, rgba(45,212,191,0.35), transparent 42%), radial-gradient(circle at 18% 85%, rgba(13,148,136,0.22), transparent 40%)',
+                      'linear-gradient(180deg, rgba(16,33,28,0.15) 0%, rgba(16,33,28,0.35) 42%, rgba(16,33,28,0.88) 100%), linear-gradient(90deg, rgba(16,33,28,0.45) 0%, rgba(16,33,28,0.12) 38%, transparent 65%), linear-gradient(135deg, rgba(15,118,110,0.28) 0%, transparent 45%)',
                   }}
                   aria-hidden
                 />
-                <div className="hero-spot absolute inset-0 pointer-events-none" aria-hidden />
+                <div className="hero-spot absolute inset-0 pointer-events-none mix-blend-soft-light" aria-hidden />
                 <div className="hero-spot-rim absolute inset-0 pointer-events-none rounded-[inherit]" aria-hidden />
 
-                <div className="relative z-10">
-                  <p className="text-white/55 text-xs sm:text-sm uppercase tracking-[0.2em] mb-3">Portfolio 2026</p>
-                  <h2 className="display-font text-2xl sm:text-3xl md:text-[2.15rem] font-bold leading-tight">
-                    Building systems
-                    <br />
-                    that scale — and
-                    <br />
-                    <span className="text-brand-mist">AI that ships.</span>
-                  </h2>
-                </div>
-
-                <div className="relative z-10 space-y-3 mt-8">
-                  <div className="rounded-2xl bg-white/10 border border-white/10 p-4 backdrop-blur-[2px]">
-                    <p className="inline-flex mb-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider brand-bg">
-                      Focus
-                    </p>
-                    <p className="font-semibold text-sm sm:text-base text-white">SaaS platforms · LLM evaluation · MERN</p>
+                <div className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-7 md:p-9 text-white">
+                  <div>
+                    <p className="text-white/70 text-xs sm:text-sm uppercase tracking-[0.2em] mb-3">Portfolio 2026</p>
+                    <h2 className="display-font text-2xl sm:text-3xl md:text-[2.15rem] font-bold leading-tight drop-shadow-sm">
+                      Building systems
+                      <br />
+                      that scale — and
+                      <br />
+                      <span className="text-brand-mist">AI that ships.</span>
+                    </h2>
                   </div>
-                  <div className="rounded-2xl bg-white/10 border border-white/10 p-4 backdrop-blur-[2px]">
-                    <p className="inline-flex mb-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/20 text-white">
-                      Based in
-                    </p>
-                    <p className="font-semibold text-sm sm:text-base text-white">India · Remote worldwide</p>
+
+                  <div className="space-y-3 mt-8">
+                    <div className="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur-md">
+                      <p className="inline-flex mb-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider brand-bg">
+                        Focus
+                      </p>
+                      <p className="font-semibold text-sm sm:text-base text-white">SaaS platforms · LLM evaluation · MERN</p>
+                    </div>
+                    <div className="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur-md">
+                      <p className="inline-flex mb-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/20 text-white">
+                        Based in
+                      </p>
+                      <p className="font-semibold text-sm sm:text-base text-white">India · Remote worldwide</p>
+                    </div>
                   </div>
                 </div>
               </div>
