@@ -171,7 +171,7 @@ export default function Hero() {
       <div className="container-max section-padding relative z-10 w-full !pt-0 !pb-0">
         <div
           ref={stageRef}
-          className="hero-stage relative grid lg:grid-cols-[1.05fr_0.95fr] gap-6 lg:gap-10 xl:gap-12 items-center"
+          className="hero-stage relative grid lg:grid-cols-[1.45fr_0.65fr] gap-6 lg:gap-10 xl:gap-12 items-center"
         >
           <div className="hero-copy order-2 lg:order-1 relative z-10">
             <div className="hero-copy-inner will-change-transform opacity-0">
