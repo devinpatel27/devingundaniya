@@ -2,8 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import {
   FiArrowDown,
+  FiArrowUpRight,
   FiCheck,
-  FiCode,
   FiCopy,
   FiCpu,
   FiDownload,
@@ -11,8 +11,8 @@ import {
   FiGithub,
   FiLinkedin,
   FiMail,
-  FiPlay,
 } from 'react-icons/fi'
+import Marquee from '../Marquee'
 import ScrollLink from '../ScrollLink'
 import { getGsap } from '../../lib/gsap'
 
@@ -36,54 +36,31 @@ const rotatingRoles = [
   'LLM Benchmark Architect',
 ]
 
-const terminalScenarios = [
-  {
-    id: 'terminal-bench',
-    label: 'TerminalBench.eval()',
-    icon: FiCpu,
-    command: 'python -m benchmark.eval --agent=frontier-llm --env=docker-linux',
-    output: [
-      { text: '[INIT] Initializing isolated Docker container (Ubuntu 22.04 LTS)...', type: 'info' },
-      { text: '[MOUNT] Mounting target repository codebase with synthetic bug injection', type: 'info' },
-      { text: '[AGENT] Coding Agent spawned · Analyzing AST and git diff history...', type: 'agent' },
-      { text: '[EXEC] Running test suites: pytest -q --timeout=30', type: 'code' },
-      { text: '✓ test_auth_middleware.py::test_jwt_revocation PASSED [34ms]', type: 'pass' },
-      { text: '✓ test_redis_cache.py::test_distributed_lock PASSED [18ms]', type: 'pass' },
-      { text: '✓ test_api_stream.py::test_llm_token_chunking PASSED [52ms]', type: 'pass' },
-      { text: '[EVAL SCORE] 100% Deterministic Pass · Task Solved in 1.4s · Score: 98.8%', type: 'success' },
-    ],
-  },
-  {
-    id: 'saas-arch',
-    label: 'Production SaaS',
-    icon: FiCode,
-    command: 'curl -s https://api.devingundaniya.dev/v1/system/health',
-    output: [
-      { text: 'HTTP/2 200 OK · Content-Type: application/json', type: 'info' },
-      { text: '{', type: 'code' },
-      { text: '  "status": "operational",', type: 'pass' },
-      { text: '  "frontend": "React 18 + Tailwind CSS + GSAP Engine",', type: 'code' },
-      { text: '  "backend": "Node.js (Nest/Express) & FastAPI Microservices",', type: 'code' },
-      { text: '  "database": "MongoDB Atlas + PostgreSQL + Redis Cache",', type: 'code' },
-      { text: '  "cloud_uptime": "99.98% High Availability"', type: 'success' },
-      { text: '}', type: 'code' },
-    ],
-  },
+const marqueeItems = [
+  'Software Engineer',
+  'AI Evaluation Engineer',
+  'TerminalBench Tasks',
+  'Full-Stack SaaS',
+  'React.js & Next.js',
+  'Python 3 & FastAPI',
+  'Docker Sandboxes',
+  'Node.js & MongoDB',
+  'Deterministic Testing',
+  'PostgreSQL & Redis',
 ]
 
 export default function Hero() {
   const sectionRef = useRef(null)
   const statsRef = useRef([])
   const roleRef = useRef(null)
-  const [activeTab, setActiveTab] = useState(0)
-  const [isRunning, setIsRunning] = useState(false)
+  const photoCardRef = useRef(null)
   const [copied, setCopied] = useState(false)
 
   useLayoutEffect(() => {
     const { gsap } = getGsap()
     gsap.set('.hero-fade', { autoAlpha: 0, y: 30 })
     gsap.set('.hero-stat-card', { autoAlpha: 0, y: 24 })
-    gsap.set('.hero-terminal', { autoAlpha: 0, scale: 0.96 })
+    if (photoCardRef.current) gsap.set(photoCardRef.current, { autoAlpha: 0, scale: 0.95 })
   }, [])
 
   useEffect(() => {
@@ -112,7 +89,6 @@ export default function Hero() {
     }
 
     const ctx = gsap.context(() => {
-      // Intro timeline
       const tl = gsap.timeline({
         defaults: { ease: 'power3.out' },
         onComplete: startRoleCycle,
@@ -120,10 +96,10 @@ export default function Hero() {
 
       if (!reduceMotion) {
         tl.to('.hero-fade', { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08 })
-          .to('.hero-terminal', { autoAlpha: 1, scale: 1, duration: 0.8, ease: 'back.out(1.4)' }, '-=0.4')
+          .to(photoCardRef.current, { autoAlpha: 1, scale: 1, duration: 0.8, ease: 'power2.out' }, '-=0.4')
           .to('.hero-stat-card', { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.06 }, '-=0.3')
       } else {
-        gsap.set(['.hero-fade', '.hero-terminal', '.hero-stat-card'], { clearProps: 'all', autoAlpha: 1 })
+        gsap.set(['.hero-fade', '.hero-stat-card', photoCardRef.current], { clearProps: 'all', autoAlpha: 1 })
         startRoleCycle()
       }
 
@@ -163,24 +139,19 @@ export default function Hero() {
     setTimeout(() => setCopied(false), 3000)
   }
 
-  const triggerRun = () => {
-    setIsRunning(true)
-    setTimeout(() => setIsRunning(false), 800)
-  }
-
   return (
     <section
       id="hero"
       ref={sectionRef}
-      className="relative min-h-[100svh] flex flex-col justify-center overflow-hidden pt-28 sm:pt-32 pb-16 bg-grid-pattern"
+      className="relative min-h-[100svh] flex flex-col justify-center overflow-hidden pt-28 sm:pt-32 pb-12 bg-grid-pattern"
     >
       {/* Ambient background glow orbs */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-emerald-500/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-1/3 right-10 w-[380px] h-[280px] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/4 left-1/3 -translate-x-1/2 w-[500px] h-[300px] bg-emerald-500/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/3 right-10 w-[350px] h-[250px] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none" />
 
-      <div className="container-max relative z-10 w-full">
-        <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-14 items-center">
-          {/* Left Column: Bio & Headline */}
+      <div className="container-max relative z-10 w-full mb-12">
+        <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-14 items-center">
+          {/* Left Column: Editorial Headline & Actions */}
           <div className="space-y-6">
             {/* Live Availability Status */}
             <div className="hero-fade inline-flex items-center gap-3 px-4 py-2 rounded-full glass-panel border border-emerald-500/30">
@@ -195,9 +166,8 @@ export default function Hero() {
 
             {/* Main Headline */}
             <div className="hero-fade space-y-2">
-              <h1 className="display-font text-4xl sm:text-6xl md:text-7xl font-extrabold text-slate-100 tracking-tight leading-[1.08]">
-                Hi, I&apos;m{' '}
-                <span className="gradient-text-emerald">Devin</span>
+              <h1 className="display-font text-4xl sm:text-6xl md:text-7xl font-extrabold text-white tracking-tight leading-[1.06]">
+                Devin Gundaniya
               </h1>
               <div className="h-8 overflow-hidden">
                 <p
@@ -211,20 +181,20 @@ export default function Hero() {
 
             {/* Sub-headline description */}
             <p className="hero-fade text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl font-normal">
-              Software Engineer & AI Evaluation Engineer with <strong className="text-white font-semibold">4+ years</strong> of experience building scalable SaaS applications with <span className="text-emerald-400 font-medium">React, Node.js, and Python</span> — and authoring deterministic <span className="text-cyan-400 font-medium">LLM benchmarks</span> for frontier AI coding agents across Linux & Docker environments.
+              Specialized in engineering full-stack production SaaS with <span className="text-white font-semibold">React, Node.js, and Python</span> — and authoring deterministic <span className="text-emerald-400 font-medium">TerminalBench & LLM benchmarks</span> to evaluate frontier AI coding agents across Linux & Docker environments.
             </p>
 
             {/* Primary Action Buttons */}
             <div className="hero-fade flex flex-wrap items-center gap-3.5 pt-2">
               <ScrollLink to="projects">
                 <span className="btn-primary text-sm !px-7 !py-3.5 shadow-glow cursor-pointer">
-                  Explore Work <FiExternalLink size={15} />
+                  Explore Projects <FiExternalLink size={15} />
                 </span>
               </ScrollLink>
 
               <ScrollLink to="contact">
                 <span className="btn-secondary text-sm !px-7 !py-3.5 cursor-pointer">
-                  Get in Touch
+                  Let&apos;s Talk <FiArrowUpRight size={15} />
                 </span>
               </ScrollLink>
 
@@ -267,100 +237,51 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Right Column: Interactive AI Evaluation Terminal / Console */}
-          <div className="hero-terminal relative">
-            {/* Background halo */}
-            <div className="absolute -inset-1 bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 rounded-3xl blur-xl" />
+          {/* Right Column: Devin's Photo with Editorial Framing */}
+          <div className="relative flex justify-center lg:justify-end">
+            <div
+              ref={photoCardRef}
+              className="relative w-full max-w-[380px] sm:max-w-[420px] rounded-3xl p-3 bg-gradient-to-b from-white/15 via-white/5 to-transparent border border-white/15 shadow-2xl backdrop-blur-xl group"
+            >
+              {/* Glowing halo behind photo */}
+              <div className="absolute -inset-1 bg-gradient-to-r from-emerald-500/25 to-cyan-500/25 rounded-3xl blur-xl opacity-75 group-hover:opacity-100 transition-opacity" />
 
-            <div className="relative rounded-2xl bg-dark-900/90 border border-white/15 shadow-2xl overflow-hidden backdrop-blur-xl">
-              {/* Terminal Window Header */}
-              <div className="flex items-center justify-between px-4 py-3 bg-dark-950/80 border-b border-white/10">
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-red-500/80 inline-block" />
-                  <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
-                  <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
-                  <span className="text-xs font-mono text-slate-400 ml-2 font-medium">
-                    devin-gundaniya ~ /workspace/eval
+              <div className="relative rounded-2xl overflow-hidden bg-dark-900 border border-white/10 aspect-[4/5] flex items-end">
+                <img
+                  src="/hero-devin.png"
+                  alt="Devin Gundaniya - Software Engineer & AI Evaluation Engineer"
+                  className="w-full h-full object-cover object-center block transform group-hover:scale-[1.02] transition-transform duration-500"
+                  loading="eager"
+                  fetchPriority="high"
+                />
+
+                {/* Floating Overlay Badge on Photo */}
+                <div className="absolute bottom-4 left-4 right-4 p-3.5 rounded-2xl bg-dark-950/85 border border-white/15 backdrop-blur-md flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] font-mono uppercase text-emerald-400 font-semibold block">
+                      AI & Full-Stack Engineer
+                    </span>
+                    <span className="text-xs font-bold text-white block">
+                      Devin Gundaniya
+                    </span>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-mono border border-emerald-500/30">
+                    4+ Years Exp
                   </span>
                 </div>
-
-                {/* Scenario Toggle Tabs */}
-                <div className="flex items-center gap-1 bg-white/5 p-1 rounded-lg border border-white/10">
-                  {terminalScenarios.map((sc, idx) => {
-                    const Icon = sc.icon
-                    return (
-                      <button
-                        key={sc.id}
-                        type="button"
-                        onClick={() => setActiveTab(idx)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-mono transition-all ${
-                          activeTab === idx
-                            ? 'bg-emerald-500 text-dark-950 font-bold'
-                            : 'text-slate-400 hover:text-slate-200'
-                        }`}
-                      >
-                        <Icon size={12} />
-                        {sc.id === 'terminal-bench' ? 'AI Eval' : 'SaaS API'}
-                      </button>
-                    )
-                  })}
-                </div>
               </div>
 
-              {/* Terminal Body */}
-              <div className="p-5 font-mono text-xs space-y-3 min-h-[300px] overflow-x-auto select-none">
-                {/* Simulated Command Line */}
-                <div className="flex items-center justify-between pb-2 border-b border-white/5">
-                  <div className="flex items-center gap-2 text-slate-300">
-                    <span className="text-emerald-400 font-bold">$</span>
-                    <span className="text-slate-200">{terminalScenarios[activeTab].command}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={triggerRun}
-                    title="Re-run simulation"
-                    className="p-1 rounded text-slate-400 hover:text-emerald-400 hover:bg-white/10 transition-colors"
-                  >
-                    <FiPlay size={13} className={isRunning ? 'animate-spin' : ''} />
-                  </button>
-                </div>
-
-                {/* Output Lines */}
-                <div className={`space-y-1.5 transition-opacity duration-300 ${isRunning ? 'opacity-40' : 'opacity-100'}`}>
-                  {terminalScenarios[activeTab].output.map((line, idx) => {
-                    let color = 'text-slate-300'
-                    if (line.type === 'info') color = 'text-cyan-400'
-                    if (line.type === 'agent') color = 'text-amber-300'
-                    if (line.type === 'pass') color = 'text-emerald-400'
-                    if (line.type === 'success') color = 'text-emerald-300 font-bold bg-emerald-950/40 px-2 py-1 rounded border border-emerald-500/30 inline-block w-full'
-                    if (line.type === 'code') color = 'text-slate-400'
-
-                    return (
-                      <div key={idx} className={`${color} leading-relaxed flex items-start gap-2`}>
-                        <span className="text-slate-600 text-[10px] select-none">{String(idx + 1).padStart(2, '0')}</span>
-                        <span className="flex-1">{line.text}</span>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-
-              {/* Terminal Bottom Footer Status */}
-              <div className="px-4 py-2.5 bg-dark-950/90 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-slate-400">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>Interactive Engine · Ready</span>
-                </div>
-                <div className="text-slate-500 hidden sm:block">
-                  Python 3.11 · Docker · React 18 · Node.js
-                </div>
+              {/* Floating Top-Right Mini Badge */}
+              <div className="absolute -top-3 -right-3 px-3 py-1.5 rounded-xl bg-dark-900 border border-emerald-500/40 text-emerald-400 text-[11px] font-mono font-semibold shadow-lg flex items-center gap-1.5">
+                <FiCpu size={13} />
+                <span>AI Benchmarks</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Highlight Stats Counters Row */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-16 sm:mt-20">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-14 sm:mt-16">
           {stats.map((stat, i) => (
             <div
               key={stat.label}
@@ -381,12 +302,15 @@ export default function Hero() {
         </div>
       </div>
 
+      {/* Kinetic Infinite Marquee Strip */}
+      <Marquee items={marqueeItems} />
+
       {/* Scroll Down Indicator */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 hidden sm:flex flex-col items-center gap-1.5 text-slate-500">
-        <span className="text-[10px] font-mono font-semibold tracking-[0.25em] uppercase text-slate-400">
-          Scroll to explore
-        </span>
-        <FiArrowDown size={14} className="animate-bounce text-emerald-400" />
+      <div className="flex justify-center mt-6 text-slate-500">
+        <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-slate-400">
+          <span>Scroll to explore</span>
+          <FiArrowDown size={13} className="animate-bounce text-emerald-400" />
+        </div>
       </div>
     </section>
   )

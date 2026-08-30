@@ -3,14 +3,14 @@ import { Toaster } from 'react-hot-toast'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 import ScrollToTop from './components/ScrollToTop'
-import About from './components/sections/About'
+import AboutScrolly from './components/sections/AboutScrolly'
 import AiEvaluation from './components/sections/AiEvaluation'
 import Certificates from './components/sections/Certificates'
 import Contact from './components/sections/Contact'
 import Experience from './components/sections/Experience'
 import Hero from './components/sections/Hero'
 import Process from './components/sections/Process'
-import Projects from './components/sections/Projects'
+import ProjectsStack from './components/sections/ProjectsStack'
 import Services from './components/sections/Services'
 import Skills from './components/sections/Skills'
 import Testimonials from './components/sections/Testimonials'
@@ -27,7 +27,7 @@ function App() {
       gsap.utils.toArray('[data-animate]').forEach((el) => {
         gsap.fromTo(
           el,
-          { opacity: 0, y: 36 },
+          { opacity: 0, y: 32 },
           {
             opacity: 1,
             y: 0,
@@ -35,7 +35,7 @@ function App() {
             ease: 'power3.out',
             scrollTrigger: {
               trigger: el,
-              start: 'top 88%',
+              start: 'top 90%',
               toggleActions: 'play none none none',
             },
             onComplete: () => {
@@ -43,20 +43,6 @@ function App() {
             },
           }
         )
-      })
-
-      // Parallax layers
-      gsap.utils.toArray('[data-parallax]').forEach((el) => {
-        gsap.to(el, {
-          yPercent: Number(el.dataset.parallax) || -10,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: el.parentElement || el,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          },
-        })
       })
     })
 
@@ -84,9 +70,9 @@ function App() {
       <Navbar />
       <main>
         <Hero />
+        <AboutScrolly />
+        <ProjectsStack />
         <AiEvaluation />
-        <About />
-        <Projects />
         <Skills />
         <Experience />
         <Process />
