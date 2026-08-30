@@ -33,15 +33,12 @@ const testimonials = [
 
 export default function Testimonials() {
   return (
-    <section id="testimonials" className="section-padding relative overflow-hidden bg-dark-900/60 border-t border-white/5">
-      {/* Background ambient orbs */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-emerald-500/5 rounded-full blur-[140px] pointer-events-none" />
-
+    <section id="testimonials" className="section-padding relative overflow-hidden bg-slate-50 border-t border-slate-200/80">
       <div className="container-max relative z-10">
         <SectionHeader
-          badge="Client Endorsements"
-          title="What Collaborators "
-          titleAccent="Say"
+          badge="Collaborator Feedback"
+          title="What Founders & "
+          titleAccent="Leaders Say"
           subtitle="Feedback from product managers, research leads, and founders on code reliability, AI evaluation precision, and speed."
         />
 
@@ -50,27 +47,27 @@ export default function Testimonials() {
             <div
               key={t.name}
               data-animate
-              className="glass-card p-6 sm:p-7 flex flex-col justify-between group hover:border-emerald-500/40"
+              className="surface-card p-6 sm:p-7 flex flex-col justify-between"
             >
               <div>
                 {/* Rating Stars */}
                 <div className="flex items-center gap-1 text-amber-400 mb-4">
                   {[...Array(t.rating)].map((_, i) => (
-                    <FiStar key={i} size={15} className="fill-amber-400 text-amber-400" />
+                    <FiStar key={i} size={16} className="fill-amber-400 text-amber-400" />
                   ))}
                 </div>
 
-                <p className="text-slate-300 text-sm leading-relaxed mb-6 italic">
+                <p className="text-slate-700 text-sm leading-relaxed mb-6 italic font-medium">
                   &ldquo;{t.quote}&rdquo;
                 </p>
               </div>
 
               <div>
-                <div className="flex flex-wrap gap-1.5 mb-4 pt-4 border-t border-white/5">
+                <div className="flex flex-wrap gap-1.5 mb-4 pt-4 border-t border-slate-100">
                   {t.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="px-2.5 py-0.5 rounded-md text-[10px] font-mono bg-white/5 text-slate-300 border border-white/5"
+                      className="px-2.5 py-0.5 rounded-md text-[10px] font-mono bg-slate-100 text-slate-700 border border-slate-200 font-semibold"
                     >
                       {tag}
                     </span>
@@ -78,13 +75,13 @@ export default function Testimonials() {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-sm">
+                  <div className="w-10 h-10 rounded-full bg-brand-soft border border-brand-border flex items-center justify-center text-brand font-bold text-sm">
                     {t.name.charAt(0)}
                   </div>
                   <div>
-                    <h4 className="font-semibold text-white text-sm">{t.name}</h4>
-                    <p className="text-xs text-slate-400">
-                      {t.role} · <span className="text-emerald-400">{t.company}</span>
+                    <h4 className="font-bold text-slate-900 text-sm">{t.name}</h4>
+                    <p className="text-xs text-slate-500">
+                      {t.role} · <span className="text-brand font-semibold">{t.company}</span>
                     </p>
                   </div>
                 </div>

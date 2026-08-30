@@ -18,33 +18,33 @@ export default function CertificateLightbox({ cert, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-dark-950/90 backdrop-blur-md animate-fadeIn"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-sm animate-fadeIn"
       onClick={onClose}
     >
       <div
-        className="relative max-w-4xl w-full bg-dark-900 border border-white/15 rounded-3xl overflow-hidden shadow-2xl p-6 text-slate-200"
+        className="relative max-w-4xl w-full bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-2xl p-6 text-slate-800"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 z-10 p-2 rounded-full bg-dark-950/80 hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+          className="absolute top-4 right-4 z-10 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors"
           aria-label="Close image"
         >
           <FiX size={20} />
         </button>
 
         <div className="flex items-center gap-2 mb-3">
-          <span className="badge-emerald text-xs">
-            <FiAward size={12} /> {cert.issuer} Verified Credential
+          <span className="badge-brand text-xs">
+            <FiAward size={13} /> {cert.issuer} Verified Credential
           </span>
         </div>
 
-        <h3 className="display-font text-xl sm:text-2xl font-bold text-white mb-4">
+        <h3 className="display-font text-xl sm:text-2xl font-bold text-slate-900 mb-4">
           {cert.title}
         </h3>
 
-        <div className="rounded-2xl overflow-hidden border border-white/10 bg-dark-950 flex items-center justify-center max-h-[65vh]">
+        <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center max-h-[65vh]">
           <img
             src={cert.image}
             alt={cert.title}

@@ -39,7 +39,7 @@ export default function ScrollToTop() {
       type="button"
       onClick={scrollToTop}
       aria-label="Scroll to top"
-      className={`fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full glass-panel flex items-center justify-center text-emerald-400 hover:text-emerald-300 hover:border-emerald-500/50 shadow-glow transition-all duration-300 ${
+      className={`fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:text-brand shadow-card transition-all duration-300 ${
         visible ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'
       }`}
     >
@@ -49,7 +49,7 @@ export default function ScrollToTop() {
           cy="22"
           r={radius}
           fill="none"
-          stroke="rgba(255, 255, 255, 0.1)"
+          stroke="#f1f5f9"
           strokeWidth="2.5"
         />
         <circle
@@ -57,7 +57,7 @@ export default function ScrollToTop() {
           cy="22"
           r={radius}
           fill="none"
-          stroke="#10b981"
+          stroke="#0f766e"
           strokeWidth="2.5"
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}

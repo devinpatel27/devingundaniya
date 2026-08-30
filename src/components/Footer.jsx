@@ -6,9 +6,9 @@ import { getLenis } from '../lib/smoothScroll'
 
 const footerLinks = [
   { label: 'Home', to: 'hero' },
-  { label: 'AI Evaluation', to: 'ai-eval' },
   { label: 'About', to: 'about' },
   { label: 'Projects', to: 'projects' },
+  { label: 'AI Evaluation', to: 'ai-eval' },
   { label: 'Skills', to: 'skills' },
   { label: 'Experience', to: 'experience' },
   { label: 'Process', to: 'process' },
@@ -33,10 +33,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="bg-dark-950 text-slate-300 relative overflow-hidden border-t border-white/10 pt-16 pb-12">
-      {/* Subtle ambient light */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent" />
-
+    <footer className="bg-slate-900 text-slate-300 relative overflow-hidden pt-16 pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-14">
           {/* Col 1: Brand Info */}
@@ -47,7 +44,7 @@ export default function Footer() {
                 <span className="display-font font-bold text-white text-xl block">
                   Devin Gundaniya
                 </span>
-                <span className="text-xs font-mono text-emerald-400">
+                <span className="text-xs font-mono text-emerald-400 font-semibold">
                   Software Engineer & AI Evaluation Engineer
                 </span>
               </div>
@@ -56,7 +53,7 @@ export default function Footer() {
               Specialized in building full-stack SaaS applications with React, Node.js, and Python — and designing reproducible Linux/Docker benchmark testbeds that evaluate frontier AI coding agents.
             </p>
             <div className="pt-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-mono text-emerald-400">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-xs font-mono text-emerald-400">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 Available for high-impact projects & full-time roles
               </div>
@@ -65,7 +62,7 @@ export default function Footer() {
 
           {/* Col 2: Navigation Links */}
           <div>
-            <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-400 mb-4">
+            <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
               Navigation
             </h4>
             <ul className="grid grid-cols-2 gap-2 text-xs">
@@ -73,7 +70,7 @@ export default function Footer() {
                 <li key={link.to}>
                   <ScrollLink
                     to={link.to}
-                    className="text-slate-400 hover:text-emerald-400 transition-colors cursor-pointer"
+                    className="text-slate-400 hover:text-white transition-colors cursor-pointer"
                   >
                     {link.label}
                   </ScrollLink>
@@ -84,7 +81,7 @@ export default function Footer() {
 
           {/* Col 3: Social & Connect */}
           <div>
-            <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-400 mb-4">
+            <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
               Connect Directly
             </h4>
             <div className="flex gap-2.5 mb-4">
@@ -95,7 +92,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 hover:text-emerald-400 hover:border-emerald-500/40 hover:bg-emerald-500/10 transition-all"
+                  className="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-700 transition-all"
                 >
                   <Icon size={16} />
                 </a>
@@ -103,13 +100,13 @@ export default function Footer() {
             </div>
             <a
               href="mailto:hello@devingundaniya.com"
-              className="text-slate-400 hover:text-emerald-400 text-xs font-mono block transition-colors mb-1"
+              className="text-slate-400 hover:text-white text-xs font-mono block transition-colors mb-1"
             >
               hello@devingundaniya.com
             </a>
             <a
               href="tel:+918141945589"
-              className="text-slate-400 hover:text-emerald-400 text-xs font-mono block transition-colors"
+              className="text-slate-400 hover:text-white text-xs font-mono block transition-colors"
             >
               +91 81419 45589
             </a>
@@ -117,7 +114,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom Copyright & Back to Top */}
-        <div className="border-t border-white/5 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-500">
+        <div className="border-t border-slate-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-500">
           <p>© {new Date().getFullYear()} Devin Gundaniya. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <span className="flex items-center gap-1.5">
@@ -126,7 +123,7 @@ export default function Footer() {
             <button
               type="button"
               onClick={scrollToTop}
-              className="hover:text-emerald-400 transition-colors flex items-center gap-1"
+              className="hover:text-white transition-colors flex items-center gap-1"
             >
               Top <FiArrowUp size={12} />
             </button>

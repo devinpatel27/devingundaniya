@@ -27,11 +27,11 @@ function App() {
       gsap.utils.toArray('[data-animate]').forEach((el) => {
         gsap.fromTo(
           el,
-          { opacity: 0, y: 32 },
+          { opacity: 0, y: 24 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.8,
+            duration: 0.75,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: el,
@@ -54,16 +54,15 @@ function App() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-dark-950 text-slate-100 overflow-x-hidden selection:bg-emerald-500/30 selection:text-emerald-300">
-      <div className="page-noise" aria-hidden="true" />
+    <div className="min-h-screen bg-slate-50 text-slate-900 overflow-x-hidden selection:bg-brand-border selection:text-brand">
       <Toaster
         position="top-right"
         toastOptions={{
           style: {
-            background: '#0c1216',
-            color: '#f1f5f9',
-            border: '1px solid rgba(16, 185, 129, 0.25)',
-            boxShadow: '0 12px 32px rgba(0, 0, 0, 0.6)',
+            background: '#ffffff',
+            color: '#0f172a',
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.08)',
           },
         }}
       />

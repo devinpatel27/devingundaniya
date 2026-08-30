@@ -94,10 +94,7 @@ const services = [
 
 export default function Services() {
   return (
-    <section id="services" className="section-padding relative overflow-hidden bg-dark-900/40">
-      {/* Background ambient light */}
-      <div className="absolute bottom-0 left-10 w-96 h-96 bg-cyan-500/5 rounded-full blur-[140px] pointer-events-none" />
-
+    <section id="services" className="section-padding relative overflow-hidden bg-slate-50 border-t border-slate-200/80">
       <div className="container-max relative z-10">
         <SectionHeader
           badge="Services & Solutions"
@@ -113,42 +110,42 @@ export default function Services() {
               <article
                 key={service.title}
                 data-animate
-                className="glass-card p-7 flex flex-col justify-between group hover:border-emerald-500/40"
+                className="surface-card p-7 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-5">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+                    <div className="w-12 h-12 rounded-2xl bg-brand-soft border border-brand-border flex items-center justify-center text-brand">
                       <Icon size={22} />
                     </div>
                     {service.featured && (
-                      <span className="badge-emerald text-[11px] !py-0.5">
+                      <span className="badge-brand text-[11px] !py-0.5">
                         High Demand
                       </span>
                     )}
                   </div>
 
-                  <h3 className="display-font text-xl font-bold text-white mb-2.5 group-hover:text-emerald-400 transition-colors">
+                  <h3 className="display-font text-xl font-bold text-slate-900 mb-2.5">
                     {service.title}
                   </h3>
-                  <p className="text-slate-400 text-xs sm:text-sm leading-relaxed mb-5">
+                  <p className="text-slate-500 text-xs sm:text-sm leading-relaxed mb-5">
                     {service.description}
                   </p>
 
                   <ul className="space-y-2 mb-6">
                     {service.features.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2 text-xs text-slate-300">
-                        <FiCheck size={14} className="text-emerald-400 flex-shrink-0 mt-0.5" />
+                      <li key={feat} className="flex items-start gap-2 text-xs text-slate-700">
+                        <FiCheck size={14} className="text-brand flex-shrink-0 mt-0.5" />
                         <span>{feat}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 pt-4 border-t border-white/5">
+                <div className="flex flex-wrap gap-1.5 pt-4 border-t border-slate-100">
                   {service.tech.map((t) => (
                     <span
                       key={t}
-                      className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-white/5 border border-white/5 text-slate-300"
+                      className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-50 border border-slate-200 text-slate-700 font-medium"
                     >
                       {t}
                     </span>

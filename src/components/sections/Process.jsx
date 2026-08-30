@@ -48,10 +48,7 @@ const steps = [
 
 export default function Process() {
   return (
-    <section id="process" className="section-padding relative overflow-hidden bg-dark-950/80">
-      {/* Background glow orb */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-emerald-500/5 rounded-full blur-[140px] pointer-events-none" />
-
+    <section id="process" className="section-padding relative overflow-hidden bg-white border-t border-slate-200/80">
       <div className="container-max relative z-10">
         <SectionHeader
           badge="Engineering Methodology"
@@ -67,35 +64,35 @@ export default function Process() {
               <div
                 key={s.step}
                 data-animate
-                className="glass-card p-6 sm:p-7 flex flex-col justify-between group hover:border-emerald-500/40 relative"
+                className="surface-card p-6 sm:p-7 flex flex-col justify-between"
               >
                 {/* Step Number Top Badge */}
                 <div>
                   <div className="flex items-center justify-between mb-5">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+                    <div className="w-12 h-12 rounded-2xl bg-brand-soft border border-brand-border flex items-center justify-center text-brand">
                       <Icon size={22} />
                     </div>
-                    <span className="font-mono text-xs font-bold px-3 py-1 rounded-full bg-white/5 border border-white/10 text-emerald-400">
+                    <span className="font-mono text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                       PHASE {s.step}
                     </span>
                   </div>
 
-                  <h3 className="display-font text-xl font-bold text-white mb-1.5 group-hover:text-emerald-400 transition-colors">
+                  <h3 className="display-font text-xl font-bold text-slate-900 mb-1.5">
                     {s.title}
                   </h3>
-                  <p className="text-emerald-400/80 text-xs font-mono mb-3">
+                  <p className="text-brand text-xs font-mono mb-3 font-semibold">
                     {s.subtitle}
                   </p>
-                  <p className="text-slate-400 text-xs sm:text-sm leading-relaxed mb-6">
+                  <p className="text-slate-500 text-xs sm:text-sm leading-relaxed mb-6">
                     {s.description}
                   </p>
                 </div>
 
                 {/* Bullets */}
-                <div className="pt-4 border-t border-white/5 space-y-2">
+                <div className="pt-4 border-t border-slate-100 space-y-2">
                   {s.bullets.map((b) => (
-                    <div key={b} className="flex items-center gap-2 text-xs text-slate-300 font-mono">
-                      <FiCheckCircle size={13} className="text-emerald-400 flex-shrink-0" />
+                    <div key={b} className="flex items-center gap-2 text-xs text-slate-700 font-mono">
+                      <FiCheckCircle size={13} className="text-brand flex-shrink-0" />
                       <span>{b}</span>
                     </div>
                   ))}

@@ -161,13 +161,10 @@ export default function ProjectsStack() {
       : projects.filter((p) => p.category === activeCategory)
 
   return (
-    <section id="projects" className="section-padding relative overflow-hidden bg-dark-900/60 border-t border-white/5">
-      {/* Background ambient light */}
-      <div className="absolute top-1/4 right-1/4 w-[600px] h-[350px] bg-emerald-500/5 rounded-full blur-[160px] pointer-events-none" />
-
+    <section id="projects" className="section-padding relative overflow-hidden bg-white border-t border-slate-200/80">
       <div className="container-max relative z-10">
         <SectionHeader
-          badge="Awwwards Stacking Showcase"
+          badge="Featured Portfolio"
           title="Featured Projects & "
           titleAccent="System Architecture"
           subtitle="Scroll down to explore each production system and AI evaluation benchmark stacked in view."
@@ -176,7 +173,7 @@ export default function ProjectsStack() {
         {/* Category Tabs */}
         <div
           data-animate
-          className="flex flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-2 mb-16 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none"
+          className="flex flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-2 mb-14 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none"
         >
           {categories.map((cat) => (
             <button
@@ -200,23 +197,23 @@ export default function ProjectsStack() {
               <article
                 key={project.id}
                 style={{
-                  top: `calc(90px + ${idx * 16}px)`,
+                  top: `calc(85px + ${idx * 16}px)`,
                   zIndex: 10 + idx,
                 }}
-                className="sticky rounded-3xl p-6 sm:p-10 glass-panel border border-white/15 shadow-2xl transition-all duration-300 backdrop-blur-2xl"
+                className="sticky rounded-3xl p-6 sm:p-10 bg-white border border-slate-200 shadow-elevated transition-all duration-300"
               >
                 <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-8 lg:gap-12 items-center">
                   {/* Left Column: Details */}
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-3">
                       {project.badge && (
-                        <span className="badge-emerald text-xs">
+                        <span className="badge-brand text-xs">
                           {project.badge}
                         </span>
                       )}
                       {project.confidential && (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono bg-white/5 text-slate-300 border border-white/10">
-                          <FiLock size={12} className="text-amber-400" /> Confidential NDA
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+                          <FiLock size={12} className="text-amber-700" /> Confidential NDA
                         </span>
                       )}
                       <span className="text-xs font-mono text-slate-400 ml-auto font-bold">
@@ -224,30 +221,30 @@ export default function ProjectsStack() {
                       </span>
                     </div>
 
-                    <h3 className="display-font text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3">
+                    <h3 className="display-font text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-3">
                       {project.title}
                     </h3>
 
-                    <p className="text-slate-300 text-xs sm:text-sm leading-relaxed mb-6">
+                    <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mb-6">
                       {project.description}
                     </p>
 
                     {/* Key features bullets */}
                     <div className="space-y-2 mb-6">
                       {project.features.map((feat) => (
-                        <div key={feat} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300">
-                          <FiCheck size={16} className="text-emerald-400 flex-shrink-0 mt-0.5" />
+                        <div key={feat} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                          <FiCheck size={16} className="text-brand flex-shrink-0 mt-0.5" />
                           <span>{feat}</span>
                         </div>
                       ))}
                     </div>
 
                     {/* Tags */}
-                    <div className="flex flex-wrap gap-1.5 pt-4 border-t border-white/10">
+                    <div className="flex flex-wrap gap-1.5 pt-4 border-t border-slate-100">
                       {project.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-white/5 border border-white/5 text-slate-300"
+                          className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 border border-slate-200 text-slate-700 font-medium"
                         >
                           {tag}
                         </span>
@@ -255,13 +252,13 @@ export default function ProjectsStack() {
                     </div>
                   </div>
 
-                  {/* Right Column: Interactive Card Widget & Actions */}
-                  <div className="p-6 sm:p-8 rounded-2xl bg-dark-950/70 border border-white/10 flex flex-col justify-between h-full space-y-6">
+                  {/* Right Column: Card Deliverables & Actions */}
+                  <div className="p-6 sm:p-8 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between h-full space-y-6">
                     <div>
-                      <div className="text-[11px] font-mono uppercase text-emerald-400 tracking-wider mb-2 font-semibold">
+                      <div className="text-[11px] font-mono uppercase text-brand tracking-wider mb-2 font-bold">
                         Architecture & Deliverables
                       </div>
-                      <div className="text-sm font-semibold text-slate-200">
+                      <div className="text-sm font-semibold text-slate-800">
                         {project.metrics || 'Production Full-Stack Architecture'}
                       </div>
                     </div>
@@ -270,7 +267,7 @@ export default function ProjectsStack() {
                       <button
                         type="button"
                         onClick={() => setSelectedProject(project)}
-                        className="w-full py-3 rounded-xl bg-emerald-500 text-dark-950 font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-emerald-400 transition-colors shadow-glow"
+                        className="w-full py-3 rounded-full bg-brand text-white font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-brand-deep transition-colors shadow-sm"
                       >
                         Deep-Dive Case Study <FiArrowUpRight size={16} />
                       </button>
@@ -281,7 +278,7 @@ export default function ProjectsStack() {
                             href={project.live}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-200 hover:text-emerald-400 hover:border-emerald-500/40 flex items-center justify-center gap-1.5 transition-colors"
+                            className="flex-1 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:text-brand hover:border-brand flex items-center justify-center gap-1.5 transition-colors shadow-sm"
                           >
                             <FiExternalLink size={14} /> Live Demo
                           </a>
@@ -291,14 +288,14 @@ export default function ProjectsStack() {
                             href={project.github}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center justify-center gap-1.5 transition-colors"
+                            className="flex-1 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:text-slate-950 flex items-center justify-center gap-1.5 transition-colors shadow-sm"
                           >
                             <FiGithub size={14} /> GitHub
                           </a>
                         )}
                         {project.confidential && (
-                          <div className="w-full py-2.5 rounded-xl bg-white/5 border border-white/5 text-[11px] font-mono text-slate-400 text-center flex items-center justify-center gap-1.5">
-                            <FiLock size={12} className="text-amber-400" /> Internal Codebase
+                          <div className="w-full py-2.5 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-mono text-slate-500 text-center flex items-center justify-center gap-1.5">
+                            <FiLock size={12} className="text-amber-600" /> Internal Codebase
                           </div>
                         )}
                       </div>

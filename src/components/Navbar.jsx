@@ -151,7 +151,7 @@ export default function Navbar() {
       <nav
         className={`site-nav fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'bg-dark-950/85 backdrop-blur-xl border-b border-white/10 shadow-glass py-3.5'
+            ? 'bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-subtle py-3.5'
             : 'bg-transparent py-5'
         }`}
       >
@@ -160,31 +160,30 @@ export default function Navbar() {
             {/* Brand Logo */}
             <ScrollLink to="hero" className="cursor-pointer group flex items-center gap-3" onClick={closeMenu}>
               <div className="relative">
-                <div className="absolute -inset-1 bg-emerald-500/30 rounded-xl blur-sm group-hover:bg-emerald-400/50 transition-all duration-300" />
                 <Logo className="w-10 h-10 relative z-10" />
               </div>
               <div className="flex flex-col">
-                <span className="display-font font-bold text-slate-100 text-lg tracking-tight group-hover:text-emerald-400 transition-colors">
+                <span className="display-font font-bold text-slate-900 text-lg tracking-tight group-hover:text-brand transition-colors">
                   Devin Gundaniya
                 </span>
-                <span className="text-[11px] font-mono text-emerald-400 tracking-wider hidden sm:block">
+                <span className="text-[11px] font-mono text-brand font-semibold tracking-wider hidden sm:block">
                   AI & FULL STACK ENG
                 </span>
               </div>
             </ScrollLink>
 
             {/* Desktop Navigation Links */}
-            <div className="hidden xl:flex items-center gap-1 bg-dark-900/60 p-1.5 rounded-full border border-white/10 backdrop-blur-md">
+            <div className="hidden xl:flex items-center gap-1 bg-white/90 p-1.5 rounded-full border border-slate-200 shadow-sm backdrop-blur-md">
               {navLinks.map((link) => {
                 const isActive = activeSection === link.to
                 return (
                   <ScrollLink
                     key={link.to}
                     to={link.to}
-                    className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${
+                    className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
                       isActive
-                        ? 'bg-emerald-500 text-dark-950 font-semibold shadow-glow'
-                        : 'text-slate-300 hover:text-white hover:bg-white/5'
+                        ? 'bg-brand text-white shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                     }`}
                   >
                     {link.label}
@@ -199,13 +198,13 @@ export default function Navbar() {
                 href="/Devin_Gundaniya.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-slate-300 border border-white/15 hover:border-emerald-500/50 hover:text-emerald-400 transition-all duration-200"
+                className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:border-brand hover:text-brand transition-all duration-200 shadow-sm"
               >
-                Resume
+                Resume PDF
               </a>
 
               <ScrollLink to="contact" className="hidden md:block">
-                <span className="btn-primary text-xs !py-2.5 !px-5 shadow-glow">
+                <span className="btn-primary text-xs !py-2.5 !px-5">
                   Let&apos;s Talk <FiArrowUpRight size={14} />
                 </span>
               </ScrollLink>
@@ -214,7 +213,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setIsOpen((v) => !v)}
-                className="xl:hidden p-2.5 rounded-xl text-slate-200 bg-white/5 border border-white/10 hover:bg-white/10 hover:text-emerald-400 transition-colors"
+                className="xl:hidden p-2.5 rounded-xl text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors shadow-sm"
                 aria-label={isOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={isOpen}
               >
@@ -228,7 +227,7 @@ export default function Navbar() {
       {/* Mobile Backdrop Overlay */}
       <div
         ref={overlayRef}
-        className="xl:hidden fixed inset-0 z-[60] bg-dark-950/80 backdrop-blur-md"
+        className="xl:hidden fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-sm"
         style={{ visibility: 'hidden', opacity: 0, pointerEvents: 'none' }}
         onClick={closeMenu}
         aria-hidden={!isOpen}
@@ -237,26 +236,26 @@ export default function Navbar() {
       {/* Mobile Drawer */}
       <aside
         ref={drawerRef}
-        className="xl:hidden fixed top-0 right-0 z-[70] h-[100dvh] w-[min(90vw,380px)] bg-dark-900 border-l border-white/10 shadow-2xl flex flex-col justify-between"
+        className="xl:hidden fixed top-0 right-0 z-[70] h-[100dvh] w-[min(90vw,360px)] bg-white border-l border-slate-200 shadow-2xl flex flex-col justify-between"
         style={{ transform: 'translateX(100%)', pointerEvents: 'none' }}
         aria-hidden={!isOpen}
       >
         <div>
           {/* Drawer Header */}
-          <div className="flex items-center justify-between px-6 h-20 border-b border-white/10">
+          <div className="flex items-center justify-between px-6 h-20 border-b border-slate-100">
             <div className="flex items-center gap-3">
               <Logo className="w-9 h-9" />
               <div>
-                <span className="display-font font-bold text-slate-100 block text-base">
+                <span className="display-font font-bold text-slate-900 block text-base">
                   Devin Gundaniya
                 </span>
-                <span className="text-[10px] font-mono text-emerald-400">Navigation</span>
+                <span className="text-[10px] font-mono text-brand font-semibold">Navigation</span>
               </div>
             </div>
             <button
               type="button"
               onClick={closeMenu}
-              className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+              className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
               aria-label="Close menu"
             >
               <HiX size={22} />
@@ -274,13 +273,13 @@ export default function Navbar() {
                   onClick={closeMenu}
                   className={`block w-full text-left px-4 py-3.5 rounded-xl font-medium transition-all duration-200 ${
                     isActive
-                      ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-semibold'
-                      : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                      ? 'bg-brand-soft border border-brand-border text-brand font-bold'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span>{link.label}</span>
-                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />}
+                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />}
                   </div>
                 </ScrollLink>
               )
@@ -289,13 +288,13 @@ export default function Navbar() {
         </div>
 
         {/* Drawer Footer Actions */}
-        <div className="p-6 border-t border-white/10 space-y-3 bg-dark-950/50">
+        <div className="p-6 border-t border-slate-100 space-y-3 bg-slate-50">
           <div className="flex gap-2">
             <a
               href="https://github.com/devinpatel27"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 hover:text-emerald-400 transition-colors text-xs font-semibold gap-1.5"
+              className="flex-1 py-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:text-brand transition-colors text-xs font-semibold gap-1.5 shadow-sm"
             >
               <FiGithub size={15} /> GitHub
             </a>
@@ -303,7 +302,7 @@ export default function Navbar() {
               href="https://linkedin.com/in/devin-gundaniya"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 py-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 hover:text-emerald-400 transition-colors text-xs font-semibold gap-1.5"
+              className="flex-1 py-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:text-brand transition-colors text-xs font-semibold gap-1.5 shadow-sm"
             >
               <FiLinkedin size={15} /> LinkedIn
             </a>

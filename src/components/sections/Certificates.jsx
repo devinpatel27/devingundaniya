@@ -38,10 +38,7 @@ export default function Certificates() {
   const [selectedCert, setSelectedCert] = useState(null)
 
   return (
-    <section id="certificates" className="section-padding relative overflow-hidden bg-dark-950/80">
-      {/* Background ambient light */}
-      <div className="absolute top-1/2 right-10 w-80 h-80 bg-emerald-500/5 rounded-full blur-[140px] pointer-events-none" />
-
+    <section id="certificates" className="section-padding relative overflow-hidden bg-white border-t border-slate-200/80">
       <div className="container-max relative z-10">
         <SectionHeader
           badge="Verified Credentials"
@@ -55,36 +52,36 @@ export default function Certificates() {
             <article
               key={cert.id}
               data-animate
-              className="glass-card p-4.5 flex flex-col justify-between group hover:border-emerald-500/40 cursor-pointer"
+              className="surface-card p-4 flex flex-col justify-between group cursor-pointer hover:border-brand/40"
               onClick={() => setSelectedCert(cert)}
             >
               <div>
-                {/* Certificate Image Frame with Hover Zoom overlay */}
-                <div className="relative aspect-[4/3] rounded-2xl overflow-hidden mb-4 bg-dark-950 border border-white/10">
+                {/* Certificate Image Frame with Natural Light Framing */}
+                <div className="relative aspect-[4/3] rounded-2xl overflow-hidden mb-4 bg-slate-50 border border-slate-200">
                   <img
                     src={cert.image}
                     alt={cert.title}
-                    className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-300"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-dark-950/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                    <span className="p-2.5 rounded-full bg-emerald-500 text-dark-950 font-bold shadow-glow">
+                  <div className="absolute inset-0 bg-slate-900/20 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+                    <span className="p-2.5 rounded-full bg-white text-brand font-bold shadow-md">
                       <FiMaximize2 size={16} />
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-[11px] font-mono text-emerald-400 mb-1.5">
-                  <FiAward size={13} />
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-brand mb-1.5">
+                  <FiAward size={14} />
                   <span>{cert.issuer} Certified</span>
                 </div>
 
-                <h3 className="display-font text-base font-bold text-white mb-2 line-clamp-2 group-hover:text-emerald-400 transition-colors">
+                <h3 className="display-font text-base font-bold text-slate-900 mb-2 line-clamp-2">
                   {cert.title}
                 </h3>
               </div>
 
-              <p className="text-slate-400 text-xs mt-2 pt-3 border-t border-white/5 line-clamp-2">
+              <p className="text-slate-500 text-xs mt-2 pt-3 border-t border-slate-100 line-clamp-2">
                 {cert.topics}
               </p>
             </article>

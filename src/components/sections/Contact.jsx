@@ -71,9 +71,10 @@ export default function Contact() {
     toast.success('Email copied: hello@devingundaniya.com', {
       duration: 3000,
       style: {
-        background: '#0c1216',
-        color: '#34d399',
-        border: '1px solid rgba(16, 185, 129, 0.3)',
+        background: '#ffffff',
+        color: '#0f766e',
+        border: '1px solid #ccfbf1',
+        boxShadow: '0 10px 25px rgba(0,0,0,0.08)',
       },
     })
     setTimeout(() => setCopiedEmail(false), 3000)
@@ -140,25 +141,22 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="section-padding relative overflow-hidden bg-dark-950">
-      {/* Background ambient light */}
-      <div className="absolute top-1/4 left-1/4 w-[600px] h-[300px] bg-emerald-500/10 rounded-full blur-[160px] pointer-events-none" />
-
+    <section id="contact" className="section-padding relative overflow-hidden bg-white border-t border-slate-200/80">
       <div className="container-max relative z-10">
         <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 xl:gap-20 items-start">
           {/* Left Column: Direct Links & Value Proposition */}
           <div data-animate className="space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full badge-emerald">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full badge-brand">
+              <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
               Let&apos;s Connect
             </div>
 
-            <h2 className="display-font text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-[1.08]">
+            <h2 className="display-font text-4xl sm:text-5xl md:text-6xl font-bold text-slate-900 tracking-tight leading-[1.08]">
               Let&apos;s engineer <br />
-              something <span className="gradient-text-emerald">extraordinary.</span>
+              something <span className="brand-text">remarkable.</span>
             </h2>
 
-            <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-lg">
+            <p className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-lg">
               Have a SaaS product in mind, need software engineering benchmarks for your AI models, or looking for a talented engineer? Let&apos;s talk.
             </p>
 
@@ -170,24 +168,24 @@ export default function Contact() {
                   href={href}
                   target={href.startsWith('http') ? '_blank' : undefined}
                   rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="glass-card p-4 flex items-center justify-between group hover:border-emerald-500/40"
+                  className="surface-card p-4 flex items-center justify-between group hover:border-brand/40"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+                    <div className="w-10 h-10 rounded-xl bg-brand-soft border border-brand-border flex items-center justify-center text-brand">
                       <Icon size={18} />
                     </div>
                     <div>
-                      <span className="block text-[11px] font-mono uppercase text-slate-400">
+                      <span className="block text-[11px] font-mono uppercase text-slate-400 font-bold">
                         {label}
                       </span>
-                      <span className="block font-medium text-sm sm:text-base text-slate-100 group-hover:text-emerald-400 transition-colors">
+                      <span className="block font-semibold text-sm sm:text-base text-slate-900 group-hover:text-brand transition-colors">
                         {value}
                       </span>
                     </div>
                   </div>
                   <FiArrowUpRight
                     size={18}
-                    className="text-slate-500 group-hover:text-emerald-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                    className="text-slate-400 group-hover:text-brand group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
                   />
                 </a>
               ))}
@@ -199,8 +197,8 @@ export default function Contact() {
                 href="https://wa.me/918141945589?text=Hi%20Devin%2C%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs font-semibold text-white transition-all duration-300 hover:scale-105"
-                style={{ background: 'linear-gradient(135deg, #25D366, #128C7E)' }}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 shadow-sm"
+                style={{ background: '#25D366' }}
               >
                 <FaWhatsapp size={16} /> WhatsApp Direct
               </a>
@@ -208,9 +206,9 @@ export default function Contact() {
               <button
                 type="button"
                 onClick={copyEmail}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs font-mono font-medium text-slate-300 bg-white/5 border border-white/10 hover:border-emerald-500/40 hover:text-emerald-400 transition-all"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs font-mono font-medium text-slate-700 bg-white border border-slate-200 hover:border-brand hover:text-brand transition-all shadow-sm"
               >
-                {copiedEmail ? <FiCheck size={14} className="text-emerald-400" /> : <FiCopy size={14} />}
+                {copiedEmail ? <FiCheck size={14} className="text-brand font-bold" /> : <FiCopy size={14} />}
                 <span>{copiedEmail ? 'Copied!' : 'Copy Email'}</span>
               </button>
             </div>
@@ -221,14 +219,14 @@ export default function Contact() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="glass-card p-6 sm:p-8 md:p-10 border border-white/10 relative"
+              className="surface-card p-6 sm:p-8 md:p-10 relative"
               aria-label="Contact form"
             >
               <div className="mb-6">
-                <h3 className="display-font text-2xl font-bold text-white mb-1.5">
+                <h3 className="display-font text-2xl font-bold text-slate-900 mb-1.5">
                   Send a Direct Message
                 </h3>
-                <p className="text-slate-400 text-xs sm:text-sm">
+                <p className="text-slate-500 text-xs sm:text-sm">
                   Fill in a few details and I will reply within 24 hours.
                 </p>
               </div>
@@ -247,7 +245,7 @@ export default function Contact() {
 
               {/* Project Type Selector */}
               <div className="mb-6">
-                <label className="block text-xs font-mono uppercase text-slate-400 mb-2.5">
+                <label className="block text-xs font-mono uppercase text-slate-500 font-bold mb-2.5">
                   Project Interest
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -258,8 +256,8 @@ export default function Contact() {
                       onClick={() => setSelectedType(type)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all ${
                         selectedType === type
-                          ? 'bg-emerald-500 text-dark-950 font-bold shadow-glow'
-                          : 'bg-white/5 text-slate-300 border border-white/5 hover:bg-white/10'
+                          ? 'bg-brand text-white font-bold shadow-sm'
+                          : 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200'
                       }`}
                     >
                       {type}
@@ -271,7 +269,7 @@ export default function Contact() {
               {/* Form Fields */}
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="contact-name" className="block text-xs font-mono uppercase text-slate-400 mb-1">
+                  <label htmlFor="contact-name" className="block text-xs font-mono uppercase text-slate-500 font-bold mb-1">
                     Your Name
                   </label>
                   <input
@@ -285,11 +283,11 @@ export default function Contact() {
                     aria-invalid={Boolean(errors.name)}
                     className={`contact-input ${errors.name ? '!border-red-400' : ''}`}
                   />
-                  {errors.name && <p className="text-red-400 text-xs mt-1.5">{errors.name}</p>}
+                  {errors.name && <p className="text-red-500 text-xs mt-1.5">{errors.name}</p>}
                 </div>
 
                 <div>
-                  <label htmlFor="contact-email" className="block text-xs font-mono uppercase text-slate-400 mb-1">
+                  <label htmlFor="contact-email" className="block text-xs font-mono uppercase text-slate-500 font-bold mb-1">
                     Email Address
                   </label>
                   <input
@@ -303,11 +301,11 @@ export default function Contact() {
                     aria-invalid={Boolean(errors.email)}
                     className={`contact-input ${errors.email ? '!border-red-400' : ''}`}
                   />
-                  {errors.email && <p className="text-red-400 text-xs mt-1.5">{errors.email}</p>}
+                  {errors.email && <p className="text-red-500 text-xs mt-1.5">{errors.email}</p>}
                 </div>
 
                 <div>
-                  <label htmlFor="contact-message" className="block text-xs font-mono uppercase text-slate-400 mb-1">
+                  <label htmlFor="contact-message" className="block text-xs font-mono uppercase text-slate-500 font-bold mb-1">
                     Project / Message Details
                   </label>
                   <textarea
@@ -320,7 +318,7 @@ export default function Contact() {
                     aria-invalid={Boolean(errors.message)}
                     className={`contact-input resize-none min-h-[120px] ${errors.message ? '!border-red-400' : ''}`}
                   />
-                  {errors.message && <p className="text-red-400 text-xs mt-1.5">{errors.message}</p>}
+                  {errors.message && <p className="text-red-500 text-xs mt-1.5">{errors.message}</p>}
                 </div>
               </div>
 
@@ -331,7 +329,7 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-primary w-full mt-6 !py-4 justify-center shadow-glow disabled:opacity-60 disabled:cursor-not-allowed"
+                className="btn-primary w-full mt-6 !py-3.5 justify-center shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   'Delivering Message...'

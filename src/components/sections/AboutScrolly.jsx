@@ -81,10 +81,10 @@ export default function AboutScrolly() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         words,
-        { opacity: 0.15, color: '#64748b' },
+        { opacity: 0.25, color: '#94a3b8' },
         {
           opacity: 1,
-          color: '#ffffff',
+          color: '#0f172a',
           stagger: 0.1,
           scrollTrigger: {
             trigger: textEl,
@@ -103,24 +103,21 @@ export default function AboutScrolly() {
     <section
       id="about"
       ref={containerRef}
-      className="section-padding relative overflow-hidden bg-dark-950/90 border-t border-white/5"
+      className="section-padding relative overflow-hidden bg-slate-50 border-t border-slate-200/80"
     >
-      {/* Background ambient glow */}
-      <div className="absolute top-1/3 left-10 w-96 h-96 bg-emerald-500/5 rounded-full blur-[140px] pointer-events-none" />
-
       <div className="container-max relative z-10">
         <SectionHeader
-          badge="Scrollytelling & Philosophy"
+          badge="Philosophy & Approach"
           title="Engineering with "
           titleAccent="Precision & Intelligence"
           subtitle="A peek into my technical philosophy, dual engineering specializations, and production principles."
         />
 
         {/* Scroll-Driven Text Reveal (Scrollytelling) Box */}
-        <div className="max-w-4xl mx-auto my-12 p-8 sm:p-12 rounded-3xl glass-panel border border-white/10 relative shadow-2xl">
-          <div className="flex items-center gap-2 mb-6 text-xs font-mono text-emerald-400">
+        <div className="max-w-4xl mx-auto my-10 p-8 sm:p-12 rounded-3xl bg-white border border-slate-200/90 relative shadow-card">
+          <div className="flex items-center gap-2 mb-6 text-xs font-mono text-brand">
             <FiShield size={14} />
-            <span className="uppercase tracking-wider font-semibold">Core Engineering Creed</span>
+            <span className="uppercase tracking-wider font-bold">Core Engineering Creed</span>
           </div>
 
           <p
@@ -133,7 +130,7 @@ export default function AboutScrolly() {
                 <span
                   key={idx}
                   className={`scrolly-word transition-colors duration-200 ${
-                    isHighlight ? 'font-extrabold' : 'font-medium'
+                    isHighlight ? 'font-extrabold' : 'font-semibold'
                   }`}
                 >
                   {word}
@@ -142,44 +139,44 @@ export default function AboutScrolly() {
             })}
           </p>
 
-          <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-slate-400">
+          <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-slate-500">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-brand animate-pulse" />
               <span>Full-Stack SaaS + Deterministic AI Evaluation</span>
             </div>
-            <span className="text-emerald-400 font-semibold">4+ Years Active Experience</span>
+            <span className="text-brand font-bold">4+ Years Active Experience</span>
           </div>
         </div>
 
         {/* 4 Bento Highlight Cards */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 my-12">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 my-10">
           {highlights.map((item) => {
             const Icon = item.icon
             return (
               <div
                 key={item.title}
                 data-animate
-                className="glass-card p-6 flex flex-col justify-between group hover:border-emerald-500/40"
+                className="surface-card p-6 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+                    <div className="w-12 h-12 rounded-2xl bg-brand-soft border border-brand-border flex items-center justify-center text-brand">
                       <Icon size={22} />
                     </div>
-                    <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10">
+                    <span className="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
                       {item.tag}
                     </span>
                   </div>
 
-                  <h3 className="display-font text-lg font-bold text-white mb-2 group-hover:text-emerald-400 transition-colors">
+                  <h3 className="display-font text-lg font-bold text-slate-900 mb-2">
                     {item.title}
                   </h3>
-                  <p className="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
+                  <p className="text-slate-500 text-xs sm:text-sm leading-relaxed mb-4">
                     {item.description}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-white/5 flex items-center gap-1.5 text-[11px] font-mono text-emerald-400">
+                <div className="pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-mono text-brand font-semibold">
                   <FiCheckCircle size={13} />
                   <span>Production Verified</span>
                 </div>
@@ -189,16 +186,16 @@ export default function AboutScrolly() {
         </div>
 
         {/* Tech Cloud Bar & CTAs */}
-        <div data-animate className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-6">
+        <div data-animate className="surface-card p-6 sm:p-8 flex flex-col lg:flex-row items-center justify-between gap-6">
           <div>
-            <span className="text-xs font-mono uppercase text-slate-400 tracking-wider block mb-2">
+            <span className="text-xs font-mono uppercase text-slate-500 font-bold tracking-wider block mb-2">
               Primary Architecture Stack:
             </span>
             <div className="flex flex-wrap gap-1.5">
               {coreTech.map((tech) => (
                 <span
                   key={tech}
-                  className="px-2.5 py-1 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-300 hover:border-emerald-500/40 hover:text-emerald-400 transition-colors"
+                  className="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 border border-slate-200 text-slate-700 font-medium hover:border-brand hover:text-brand transition-colors"
                 >
                   {tech}
                 </span>
