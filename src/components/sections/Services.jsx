@@ -1,100 +1,154 @@
-import { FiCode, FiCpu, FiDatabase, FiGlobe, FiLayers, FiLink } from 'react-icons/fi'
+import {
+  FiCheck,
+  FiCode,
+  FiCpu,
+  FiDatabase,
+  FiGlobe,
+  FiLayers,
+  FiLink,
+} from 'react-icons/fi'
 import SectionHeader from '../SectionHeader'
 
 const services = [
   {
     icon: FiCpu,
-    title: 'AI-Powered Web Solutions',
-    description: 'Cutting-edge AI integrations that make your product smarter, faster, and more user-friendly.',
+    title: 'AI Evaluation & LLM Benchmarks',
+    description:
+      'Designing hermetic software engineering benchmarks, TerminalBench tasks, and deterministic evaluation testbeds for frontier AI coding agents.',
     features: [
-      'AI chatbot integration',
-      'LLM benchmark design & evaluation',
-      'AI content generation tools',
-      'Workflow automation with AI',
+      'TerminalBench task engineering',
+      'Docker/Linux sandbox isolation',
+      'Deterministic pytest assertion suites',
+      'Coding agent failure mode analysis',
     ],
-    tech: ['OpenAI API', 'LangChain', 'Node.js', 'React.js'],
+    tech: ['Python 3.11', 'Docker', 'Linux', 'Pytest', 'LLM Eval'],
     featured: true,
   },
   {
-    icon: FiDatabase,
-    title: 'CRM Development',
-    description: 'Custom CRM systems tailored to streamline your business operations and customer management.',
-    features: ['Customer management', 'Sales pipeline', 'Analytics dashboard', 'Role-based access'],
-    tech: ['React.js', 'Node.js', 'MongoDB'],
+    icon: FiLayers,
+    title: 'Full-Stack SaaS Platform Engineering',
+    description:
+      'End-to-end SaaS architecture with multi-tenant authentication, Stripe recurring billing, WebSocket live feeds, and AWS cloud storage.',
+    features: [
+      'Multi-tenant architecture',
+      'Stripe subscription & checkout pipelines',
+      'Live streaming & real-time chat',
+      'Admin telemetry dashboards',
+    ],
+    tech: ['React.js', 'Node.js', 'MongoDB', 'Stripe', 'AWS S3'],
+    featured: true,
   },
   {
     icon: FiGlobe,
-    title: 'Website Development',
-    description: 'Beautiful, lightning-fast websites optimized for performance and SEO.',
-    features: ['Pixel-perfect designs', 'Mobile-first responsive', 'SEO optimized', 'Ultra-fast loading'],
-    tech: ['React.js', 'Next.js', 'Tailwind CSS'],
+    title: 'Modern Web Applications & Portals',
+    description:
+      'Ultra-fast, responsive web applications engineered with Next.js / React, Tailwind CSS, and smooth GSAP micro-interactions.',
+    features: [
+      'High-performance Lighthouse scores',
+      'Mobile-first responsive UX',
+      'SEO optimization & meta architecture',
+      'Accessible & intuitive user interfaces',
+    ],
+    tech: ['Next.js', 'React.js', 'Tailwind CSS', 'GSAP'],
   },
   {
-    icon: FiLayers,
-    title: 'SaaS Platform Development',
-    description: 'End-to-end SaaS product development with subscriptions, multi-tenancy, and scaling built in.',
-    features: ['Multi-tenant architecture', 'Stripe integration', 'Admin dashboard', 'Cloud deployment'],
-    tech: ['Next.js', 'Node.js', 'MongoDB', 'Stripe'],
+    icon: FiDatabase,
+    title: 'AI-Powered CRM & Intelligence Platforms',
+    description:
+      'Custom CRM and workflow automation engines integrating OpenAI LLMs for lead scoring, automated email generation, and AI assistants.',
+    features: [
+      'Automated LLM lead scoring',
+      'Contextual email generation',
+      'Real-time customer service chatbot',
+      'Role-based permissions & audit trails',
+    ],
+    tech: ['React.js', 'FastAPI', 'PostgreSQL', 'OpenAI API'],
   },
   {
     icon: FiCode,
-    title: 'Full Stack Web Applications',
-    description: 'Robust, scalable full-stack applications from concept to production-ready deployment.',
-    features: ['REST/GraphQL APIs', 'Authentication & security', 'Real-time features', 'Performance optimization'],
-    tech: ['MERN Stack', 'JWT', 'Socket.io'],
+    title: 'Scalable REST & Microservice APIs',
+    description:
+      'High-throughput backend APIs with robust authentication, Redis distributed caching, rate-limiting, and async worker queues.',
+    features: [
+      'Clean RESTful & WebSocket APIs',
+      'JWT security & session management',
+      'Redis distributed caching layer',
+      'Thorough OpenAPI / Swagger docs',
+    ],
+    tech: ['Node.js', 'FastAPI', 'Express', 'Redis'],
   },
   {
     icon: FiLink,
-    title: 'API Development & Integration',
-    description: 'Scalable REST APIs and seamless third-party integrations to connect your digital ecosystem.',
-    features: ['RESTful API design', 'Third-party integration', 'API documentation', 'Rate limiting & caching'],
-    tech: ['Node.js', 'Express.js', 'MongoDB'],
+    title: 'Enterprise ERP & Trade Portals',
+    description:
+      'Comprehensive enterprise management solutions for inventory tracking, international customs documentation, and logistics pipelines.',
+    features: [
+      'Inventory synchronization',
+      'Customs & export document generation',
+      'Financial ledger & invoices',
+      'Multi-user operational workflows',
+    ],
+    tech: ['React.js', 'Node.js', 'MongoDB', 'Laravel'],
   },
 ]
 
 export default function Services() {
   return (
-    <section id="services" className="section-padding relative overflow-hidden bg-mist">
+    <section id="services" className="section-padding relative overflow-hidden bg-dark-900/40">
+      {/* Background ambient light */}
+      <div className="absolute bottom-0 left-10 w-96 h-96 bg-cyan-500/5 rounded-full blur-[140px] pointer-events-none" />
+
       <div className="container-max relative z-10">
         <SectionHeader
-          badge="What I Do"
-          title="All kinds of "
-          titleAccent="coding solutions."
-          subtitle="From websites to AI-powered platforms — solutions that drive growth and delight users."
+          badge="Services & Solutions"
+          title="Specialized "
+          titleAccent="Engineering Services"
+          subtitle="From evaluating frontier AI coding models to architecting production SaaS platforms and high-throughput APIs."
         />
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-12">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
           {services.map((service) => {
             const Icon = service.icon
             return (
               <article
                 key={service.title}
                 data-animate
-                className="surface-card p-7 flex flex-col h-full shadow-sm transition-transform duration-300 hover:-translate-y-1.5"
+                className="glass-card p-7 flex flex-col justify-between group hover:border-emerald-500/40"
               >
-                {service.featured && (
-                  <span className="self-start mb-4 px-3 py-1 rounded-full text-xs font-bold brand-bg">
-                    Featured
-                  </span>
-                )}
-                <div className="icon-tile mb-5">
-                  <Icon size={22} />
+                <div>
+                  <div className="flex items-center justify-between mb-5">
+                    <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+                      <Icon size={22} />
+                    </div>
+                    {service.featured && (
+                      <span className="badge-emerald text-[11px] !py-0.5">
+                        High Demand
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="display-font text-xl font-bold text-white mb-2.5 group-hover:text-emerald-400 transition-colors">
+                    {service.title}
+                  </h3>
+                  <p className="text-slate-400 text-xs sm:text-sm leading-relaxed mb-5">
+                    {service.description}
+                  </p>
+
+                  <ul className="space-y-2 mb-6">
+                    {service.features.map((feat) => (
+                      <li key={feat} className="flex items-start gap-2 text-xs text-slate-300">
+                        <FiCheck size={14} className="text-emerald-400 flex-shrink-0 mt-0.5" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <h3 className="display-font text-xl font-bold text-ink mb-3">{service.title}</h3>
-                <p className="text-sm leading-relaxed mb-5 text-muted">{service.description}</p>
-                <ul className="space-y-2 mb-6 flex-1">
-                  {service.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2.5 text-sm text-ink-soft">
-                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0 brand-bg" />
-                      {feat}
-                    </li>
-                  ))}
-                </ul>
-                <div className="flex flex-wrap gap-2 pt-4 border-t border-black/5">
+
+                <div className="flex flex-wrap gap-1.5 pt-4 border-t border-white/5">
                   {service.tech.map((t) => (
                     <span
                       key={t}
-                      className="inline-flex px-2.5 py-1 rounded-full text-xs font-medium bg-mist text-ink-soft border border-black/5"
+                      className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-white/5 border border-white/5 text-slate-300"
                     >
                       {t}
                     </span>

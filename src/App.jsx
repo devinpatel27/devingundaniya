@@ -2,14 +2,18 @@ import { useEffect } from 'react'
 import { Toaster } from 'react-hot-toast'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
+import ScrollToTop from './components/ScrollToTop'
 import About from './components/sections/About'
+import AiEvaluation from './components/sections/AiEvaluation'
 import Certificates from './components/sections/Certificates'
 import Contact from './components/sections/Contact'
 import Experience from './components/sections/Experience'
 import Hero from './components/sections/Hero'
+import Process from './components/sections/Process'
 import Projects from './components/sections/Projects'
 import Services from './components/sections/Services'
 import Skills from './components/sections/Skills'
+import Testimonials from './components/sections/Testimonials'
 import { getGsap } from './lib/gsap'
 import { destroySmoothScroll, initSmoothScroll } from './lib/smoothScroll'
 
@@ -19,18 +23,19 @@ function App() {
     initSmoothScroll()
 
     const ctx = gsap.context(() => {
+      // Animate generic elements with [data-animate]
       gsap.utils.toArray('[data-animate]').forEach((el) => {
         gsap.fromTo(
           el,
-          { opacity: 0, y: 42 },
+          { opacity: 0, y: 36 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.85,
+            duration: 0.8,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: el,
-              start: 'top 90%',
+              start: 'top 88%',
               toggleActions: 'play none none none',
             },
             onComplete: () => {
@@ -40,45 +45,10 @@ function App() {
         )
       })
 
-      gsap.utils.toArray('[data-animate-left]').forEach((el) => {
-        gsap.fromTo(
-          el,
-          { opacity: 0, x: -36 },
-          {
-            opacity: 1,
-            x: 0,
-            duration: 0.9,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 88%',
-              toggleActions: 'play none none none',
-            },
-          }
-        )
-      })
-
-      gsap.utils.toArray('[data-animate-scale]').forEach((el) => {
-        gsap.fromTo(
-          el,
-          { opacity: 0, scale: 0.92 },
-          {
-            opacity: 1,
-            scale: 1,
-            duration: 0.8,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 90%',
-              toggleActions: 'play none none none',
-            },
-          }
-        )
-      })
-
+      // Parallax layers
       gsap.utils.toArray('[data-parallax]').forEach((el) => {
         gsap.to(el, {
-          yPercent: Number(el.dataset.parallax) || -12,
+          yPercent: Number(el.dataset.parallax) || -10,
           ease: 'none',
           scrollTrigger: {
             trigger: el.parentElement || el,
@@ -98,31 +68,35 @@ function App() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-mist text-ink overflow-x-hidden">
+    <div className="min-h-screen bg-dark-950 text-slate-100 overflow-x-hidden selection:bg-emerald-500/30 selection:text-emerald-300">
       <div className="page-noise" aria-hidden="true" />
       <Toaster
         position="top-right"
         toastOptions={{
           style: {
-            background: '#ffffff',
-            color: '#10211c',
-            border: '1px solid rgba(16,33,28,0.08)',
-            boxShadow: '0 12px 32px rgba(16,33,28,0.06)',
+            background: '#0c1216',
+            color: '#f1f5f9',
+            border: '1px solid rgba(16, 185, 129, 0.25)',
+            boxShadow: '0 12px 32px rgba(0, 0, 0, 0.6)',
           },
         }}
       />
       <Navbar />
       <main>
         <Hero />
+        <AiEvaluation />
         <About />
-        <Experience />
-        <Skills />
-        <Services />
         <Projects />
+        <Skills />
+        <Experience />
+        <Process />
+        <Services />
         <Certificates />
+        <Testimonials />
         <Contact />
       </main>
       <Footer />
+      <ScrollToTop />
     </div>
   )
 }
