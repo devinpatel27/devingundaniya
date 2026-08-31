@@ -163,7 +163,7 @@ const projects = [
 export default function ProjectsStack() {
   const [activeCategory, setActiveCategory] = useState('all')
   const [selectedProject, setSelectedProject] = useState(null)
-  const stackContainerRef = useRef(null)
+  const containerRef = useRef(null)
 
   const filteredProjects =
     activeCategory === 'all'
@@ -172,26 +172,34 @@ export default function ProjectsStack() {
 
   useEffect(() => {
     const { gsap } = getGsap()
-    const container = stackContainerRef.current
+    const container = containerRef.current
     if (!container) return
 
-    const cardElements = container.querySelectorAll('.stack-card')
+    const cards = container.querySelectorAll('.project-overlay-card')
 
     const ctx = gsap.context(() => {
-      cardElements.forEach((card, index) => {
-        if (index === cardElements.length - 1) return
+      cards.forEach((card, index) => {
+        if (index === 0) return
 
-        gsap.to(card, {
-          scale: 0.95,
-          opacity: 0.85,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: cardElements[index + 1],
-            start: 'top 85%',
-            end: 'top 30%',
-            scrub: true,
+        // Animate overlay slide-up on scroll
+        gsap.fromTo(
+          card,
+          {
+            yPercent: 100,
+            opacity: 0.9,
           },
-        })
+          {
+            yPercent: 0,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 95%',
+              end: 'top 15%',
+              scrub: true,
+            },
+          }
+        )
       })
     }, container)
 
@@ -199,19 +207,19 @@ export default function ProjectsStack() {
   }, [activeCategory])
 
   return (
-    <section id="projects" className="section-padding relative overflow-hidden bg-white border-t border-slate-200/80">
+    <section id="projects" ref={containerRef} className="section-padding relative overflow-hidden bg-white border-t border-slate-200/80">
       <div className="container-max relative z-10">
         <SectionHeader
           badge="Featured Portfolio"
           title="Selected Projects & "
           titleAccent="System Architecture"
-          subtitle="Scroll to explore production-grade SaaS platforms, AI evaluation benchmark testbeds, and enterprise systems stacking in view."
+          subtitle="Scroll to explore each production SaaS platform and AI evaluation benchmark stacking and overlaying on screen."
         />
 
         {/* Category Filter Pills */}
         <div
           data-animate
-          className="flex flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-2 mb-16 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none"
+          className="flex flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-2 mb-14 sm:mb-20 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none"
         >
           {categories.map((cat) => (
             <button
@@ -225,8 +233,8 @@ export default function ProjectsStack() {
           ))}
         </div>
 
-        {/* Studio-Grade Sticky Stacking Cards Container */}
-        <div ref={stackContainerRef} className="relative max-w-5xl mx-auto space-y-12 sm:space-y-16 pb-20">
+        {/* Pinned Sticky Stacking Deck */}
+        <div className="relative max-w-5xl mx-auto space-y-16 sm:space-y-24 pb-20">
           {filteredProjects.map((project, idx) => {
             const hasLive = Boolean(project.live)
             const hasGithub = Boolean(project.github)
@@ -235,13 +243,13 @@ export default function ProjectsStack() {
               <article
                 key={project.id}
                 style={{
-                  top: `calc(90px + ${idx * 20}px)`,
+                  top: '90px',
                   zIndex: 10 + idx,
                 }}
-                className="stack-card sticky rounded-3xl p-7 sm:p-12 bg-white border border-slate-200 shadow-elevated transition-all duration-300"
+                className="project-overlay-card sticky rounded-3xl p-7 sm:p-12 bg-white border border-slate-200/90 shadow-elevated transition-all duration-300 min-h-[480px] flex flex-col justify-between"
               >
-                <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-8 lg:gap-12 items-center">
-                  {/* Left: Content & Architecture Highlights */}
+                <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-8 lg:gap-12 items-center flex-1">
+                  {/* Left: Project Details & Deliverables */}
                   <div className="space-y-5">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="text-xs font-mono font-bold uppercase tracking-wider text-brand">
@@ -257,7 +265,7 @@ export default function ProjectsStack() {
                       </span>
                     </div>
 
-                    <h3 className="display-font text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    <h3 className="display-font text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">
                       {project.title}
                     </h3>
 
@@ -275,12 +283,12 @@ export default function ProjectsStack() {
                       ))}
                     </div>
 
-                    {/* Tech Pills */}
+                    {/* Tech stack chips */}
                     <div className="flex flex-wrap gap-1.5 pt-4 border-t border-slate-100">
                       {project.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="px-3 py-1 rounded-lg text-xs font-mono bg-slate-50 border border-slate-200 text-slate-700 font-medium"
+                          className="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-50 border border-slate-200 text-slate-700 font-medium"
                         >
                           {tag}
                         </span>
@@ -288,11 +296,11 @@ export default function ProjectsStack() {
                     </div>
                   </div>
 
-                  {/* Right: Studio Metric Box & Actions */}
+                  {/* Right: Deliverables Card & Actions */}
                   <div className="p-7 sm:p-9 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between h-full space-y-6">
                     <div>
                       <div className="text-[11px] font-mono uppercase text-brand tracking-widest mb-2 font-bold flex items-center gap-2">
-                        <FiLayers size={14} /> Key Metric &amp; Architecture
+                        <FiLayers size={14} /> Key Deliverable &amp; Architecture
                       </div>
                       <div className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
                         {project.metrics || 'Production Full-Stack Architecture'}
