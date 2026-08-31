@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 import {
+  FiArrowUpRight,
   FiBriefcase,
   FiCheckCircle,
   FiCode,
   FiCpu,
-  FiDownload,
   FiShield,
   FiZap,
 } from 'react-icons/fi'
@@ -130,7 +130,7 @@ export default function AboutScrolly() {
                 <span
                   key={idx}
                   className={`scrolly-word transition-colors duration-200 ${
-                    isHighlight ? 'font-extrabold' : 'font-semibold'
+                    isHighlight ? 'font-extrabold text-slate-900' : 'font-semibold'
                   }`}
                 >
                   {word}
@@ -185,7 +185,7 @@ export default function AboutScrolly() {
           })}
         </div>
 
-        {/* Tech Cloud Bar & CTAs */}
+        {/* Tech Cloud Bar & Non-Redundant CTAs */}
         <div data-animate className="surface-card p-6 sm:p-8 flex flex-col lg:flex-row items-center justify-between gap-6">
           <div>
             <span className="text-xs font-mono uppercase text-slate-500 font-bold tracking-wider block mb-2">
@@ -204,17 +204,9 @@ export default function AboutScrolly() {
           </div>
 
           <div className="flex items-center gap-3 flex-shrink-0">
-            <a
-              href="/Devin_Gundaniya.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary text-xs !py-3 !px-5"
-            >
-              <FiDownload size={14} /> Resume PDF
-            </a>
             <ScrollLink to="contact">
-              <span className="btn-secondary text-xs !py-3 !px-5 cursor-pointer">
-                Get In Touch
+              <span className="btn-primary text-xs !py-3 !px-6 cursor-pointer">
+                Let&apos;s Build Together <FiArrowUpRight size={14} />
               </span>
             </ScrollLink>
           </div>

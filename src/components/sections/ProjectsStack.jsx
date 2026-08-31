@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   FiArrowUpRight,
   FiCheck,
   FiExternalLink,
   FiGithub,
+  FiLayers,
   FiLock,
 } from 'react-icons/fi'
 import ProjectModal from '../ProjectModal'
 import SectionHeader from '../SectionHeader'
+import { getGsap } from '../../lib/gsap'
 
 const categories = [
   { id: 'all', label: 'All Projects' },
@@ -21,6 +23,7 @@ const projects = [
     id: 1,
     title: 'TerminalBench Benchmark Suite',
     category: 'ai',
+    categoryLabel: 'Frontier AI Evaluation',
     description:
       'Engineered realistic software engineering benchmark scenarios to evaluate frontier coding agents — terminal debugging, multi-file code repair, and deterministic test validation in hermetic Docker environments.',
     tags: ['Python 3.11', 'Linux', 'Docker', 'Git', 'Pytest', 'LLM Evaluation'],
@@ -41,6 +44,7 @@ const projects = [
     id: 2,
     title: 'At Handshake - Repository Analysis Platform',
     category: 'ai',
+    categoryLabel: 'AI Code Intelligence',
     description:
       'Repository analysis & AI software engineering evaluation platform — crafting complex repository debugging, AST parsing, and synthetic bug repair tasks with deterministic verification.',
     tags: ['Python', 'Git API', 'Docker', 'Repository Analysis', 'AI Benchmarking'],
@@ -61,6 +65,7 @@ const projects = [
     id: 3,
     title: 'Cabotto - Creator Monetization SaaS',
     category: 'saas',
+    categoryLabel: 'Full-Stack SaaS Platform',
     description:
       'High-traffic SaaS platform empowering creators to monetize content via subscriptions, pay-per-view live streaming, tips, and referral programs — featuring Stripe billing and AWS S3 storage.',
     tags: ['React.js', 'Node.js', 'MongoDB', 'Socket.io', 'Stripe API', 'AWS S3'],
@@ -80,6 +85,7 @@ const projects = [
     id: 4,
     title: 'Generative AI CRM Intelligence Platform',
     category: 'saas',
+    categoryLabel: 'AI CRM Platform',
     description:
       'Full-stack enterprise CRM automating lead management and customer engagement with LLMs — automated OpenAI lead scoring, personalized email campaign generator, and real-time support chatbot.',
     tags: ['React.js', 'Node.js', 'MongoDB', 'OpenAI API', 'Socket.io', 'Tailwind'],
@@ -99,6 +105,7 @@ const projects = [
     id: 5,
     title: 'AI Customer Success & Intelligence Platform',
     category: 'enterprise',
+    categoryLabel: 'Enterprise Microservices',
     description:
       'Enterprise platform with meeting transcript summarization, sentiment classification, KPI tracking, and automated workflow triggers powered by FastAPI microservices and Redis caching.',
     tags: ['Next.js', 'Python', 'FastAPI', 'PostgreSQL', 'Redis', 'OpenAI API'],
@@ -118,6 +125,7 @@ const projects = [
     id: 6,
     title: 'Smart Analytics & Business Automation Engine',
     category: 'enterprise',
+    categoryLabel: 'Data & Telemetry Engine',
     description:
       'Real-time analytics engine and workflow automation platform managing multi-tenant customer interactions, custom reports, and automated background jobs with role-based access.',
     tags: ['React.js', 'Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Docker'],
@@ -137,6 +145,7 @@ const projects = [
     id: 7,
     title: 'Mona Agri Impex Global Trade Portal',
     category: 'enterprise',
+    categoryLabel: 'International Trade ERP',
     description:
       'Enterprise international agricultural import/export management platform with inventory synchronization, order management, export customs documentation, and trading analytics.',
     tags: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Tailwind'],
@@ -154,26 +163,55 @@ const projects = [
 export default function ProjectsStack() {
   const [activeCategory, setActiveCategory] = useState('all')
   const [selectedProject, setSelectedProject] = useState(null)
+  const stackContainerRef = useRef(null)
 
   const filteredProjects =
     activeCategory === 'all'
       ? projects
       : projects.filter((p) => p.category === activeCategory)
 
+  useEffect(() => {
+    const { gsap } = getGsap()
+    const container = stackContainerRef.current
+    if (!container) return
+
+    const cardElements = container.querySelectorAll('.stack-card')
+
+    const ctx = gsap.context(() => {
+      cardElements.forEach((card, index) => {
+        if (index === cardElements.length - 1) return
+
+        gsap.to(card, {
+          scale: 0.95,
+          opacity: 0.85,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: cardElements[index + 1],
+            start: 'top 85%',
+            end: 'top 30%',
+            scrub: true,
+          },
+        })
+      })
+    }, container)
+
+    return () => ctx.revert()
+  }, [activeCategory])
+
   return (
     <section id="projects" className="section-padding relative overflow-hidden bg-white border-t border-slate-200/80">
       <div className="container-max relative z-10">
         <SectionHeader
           badge="Featured Portfolio"
-          title="Featured Projects & "
+          title="Selected Projects & "
           titleAccent="System Architecture"
-          subtitle="Scroll down to explore each production system and AI evaluation benchmark stacked in view."
+          subtitle="Scroll to explore production-grade SaaS platforms, AI evaluation benchmark testbeds, and enterprise systems stacking in view."
         />
 
-        {/* Category Tabs */}
+        {/* Category Filter Pills */}
         <div
           data-animate
-          className="flex flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-2 mb-14 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none"
+          className="flex flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-2 mb-16 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none"
         >
           {categories.map((cat) => (
             <button
@@ -187,8 +225,8 @@ export default function ProjectsStack() {
           ))}
         </div>
 
-        {/* Sticky Stacking Cards Container */}
-        <div className="relative max-w-5xl mx-auto space-y-8 sm:space-y-12 pb-16">
+        {/* Studio-Grade Sticky Stacking Cards Container */}
+        <div ref={stackContainerRef} className="relative max-w-5xl mx-auto space-y-12 sm:space-y-16 pb-20">
           {filteredProjects.map((project, idx) => {
             const hasLive = Boolean(project.live)
             const hasGithub = Boolean(project.github)
@@ -197,54 +235,52 @@ export default function ProjectsStack() {
               <article
                 key={project.id}
                 style={{
-                  top: `calc(85px + ${idx * 16}px)`,
+                  top: `calc(90px + ${idx * 20}px)`,
                   zIndex: 10 + idx,
                 }}
-                className="sticky rounded-3xl p-6 sm:p-10 bg-white border border-slate-200 shadow-elevated transition-all duration-300"
+                className="stack-card sticky rounded-3xl p-7 sm:p-12 bg-white border border-slate-200 shadow-elevated transition-all duration-300"
               >
-                <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-8 lg:gap-12 items-center">
-                  {/* Left Column: Details */}
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 mb-3">
-                      {project.badge && (
-                        <span className="badge-brand text-xs">
-                          {project.badge}
-                        </span>
-                      )}
+                <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-8 lg:gap-12 items-center">
+                  {/* Left: Content & Architecture Highlights */}
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-brand">
+                        {project.categoryLabel}
+                      </span>
                       {project.confidential && (
                         <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
                           <FiLock size={12} className="text-amber-700" /> Confidential NDA
                         </span>
                       )}
                       <span className="text-xs font-mono text-slate-400 ml-auto font-bold">
-                        PROJECT #{String(idx + 1).padStart(2, '0')}
+                        0{idx + 1} / 0{filteredProjects.length}
                       </span>
                     </div>
 
-                    <h3 className="display-font text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-3">
+                    <h3 className="display-font text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
                       {project.title}
                     </h3>
 
-                    <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mb-6">
+                    <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
                       {project.description}
                     </p>
 
-                    {/* Key features bullets */}
-                    <div className="space-y-2 mb-6">
+                    {/* Key features checklist */}
+                    <div className="space-y-2 pt-2">
                       {project.features.map((feat) => (
                         <div key={feat} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
-                          <FiCheck size={16} className="text-brand flex-shrink-0 mt-0.5" />
+                          <FiCheck size={16} className="text-brand flex-shrink-0 mt-0.5 font-bold" />
                           <span>{feat}</span>
                         </div>
                       ))}
                     </div>
 
-                    {/* Tags */}
+                    {/* Tech Pills */}
                     <div className="flex flex-wrap gap-1.5 pt-4 border-t border-slate-100">
                       {project.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 border border-slate-200 text-slate-700 font-medium"
+                          className="px-3 py-1 rounded-lg text-xs font-mono bg-slate-50 border border-slate-200 text-slate-700 font-medium"
                         >
                           {tag}
                         </span>
@@ -252,13 +288,13 @@ export default function ProjectsStack() {
                     </div>
                   </div>
 
-                  {/* Right Column: Card Deliverables & Actions */}
-                  <div className="p-6 sm:p-8 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between h-full space-y-6">
+                  {/* Right: Studio Metric Box & Actions */}
+                  <div className="p-7 sm:p-9 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between h-full space-y-6">
                     <div>
-                      <div className="text-[11px] font-mono uppercase text-brand tracking-wider mb-2 font-bold">
-                        Architecture & Deliverables
+                      <div className="text-[11px] font-mono uppercase text-brand tracking-widest mb-2 font-bold flex items-center gap-2">
+                        <FiLayers size={14} /> Key Metric &amp; Architecture
                       </div>
-                      <div className="text-sm font-semibold text-slate-800">
+                      <div className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
                         {project.metrics || 'Production Full-Stack Architecture'}
                       </div>
                     </div>
@@ -267,7 +303,7 @@ export default function ProjectsStack() {
                       <button
                         type="button"
                         onClick={() => setSelectedProject(project)}
-                        className="w-full py-3 rounded-full bg-brand text-white font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-brand-deep transition-colors shadow-sm"
+                        className="w-full py-3.5 rounded-full bg-brand text-white font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-brand-deep transition-all shadow-brand"
                       >
                         Deep-Dive Case Study <FiArrowUpRight size={16} />
                       </button>
@@ -278,7 +314,7 @@ export default function ProjectsStack() {
                             href={project.live}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:text-brand hover:border-brand flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+                            className="flex-1 py-3 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:text-brand hover:border-brand flex items-center justify-center gap-1.5 transition-colors shadow-subtle"
                           >
                             <FiExternalLink size={14} /> Live Demo
                           </a>
@@ -288,14 +324,14 @@ export default function ProjectsStack() {
                             href={project.github}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:text-slate-950 flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+                            className="flex-1 py-3 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:text-slate-950 flex items-center justify-center gap-1.5 transition-colors shadow-subtle"
                           >
-                            <FiGithub size={14} /> GitHub
+                            <FiGithub size={14} /> GitHub Code
                           </a>
                         )}
                         {project.confidential && (
-                          <div className="w-full py-2.5 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-mono text-slate-500 text-center flex items-center justify-center gap-1.5">
-                            <FiLock size={12} className="text-amber-600" /> Internal Codebase
+                          <div className="w-full py-3 rounded-full bg-slate-100 border border-slate-200 text-xs font-mono text-slate-500 text-center flex items-center justify-center gap-1.5">
+                            <FiLock size={13} className="text-amber-600" /> Internal Codebase
                           </div>
                         )}
                       </div>
