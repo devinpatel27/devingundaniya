@@ -8,7 +8,6 @@ import {
   FiLock,
 } from 'react-icons/fi'
 import ProjectModal from '../ProjectModal'
-import SectionHeader from '../SectionHeader'
 import { getGsap } from '../../lib/gsap'
 
 const categories = [
@@ -163,69 +162,154 @@ const projects = [
 export default function ProjectsStack() {
   const [activeCategory, setActiveCategory] = useState('all')
   const [selectedProject, setSelectedProject] = useState(null)
-  const containerRef = useRef(null)
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const pinSectionRef = useRef(null)
+  const cardRefs = useRef([])
 
   const filteredProjects =
     activeCategory === 'all'
       ? projects
       : projects.filter((p) => p.category === activeCategory)
 
-  useEffect(() => {
-    const { gsap } = getGsap()
-    const container = containerRef.current
-    if (!container) return
+  // Reset cardRefs when filteredProjects change
+  cardRefs.current = cardRefs.current.slice(0, filteredProjects.length)
 
-    const cards = container.querySelectorAll('.project-overlay-card')
+  useEffect(() => {
+    const { gsap, ScrollTrigger } = getGsap()
+    const pinSection = pinSectionRef.current
+    if (!pinSection || filteredProjects.length <= 1) return
+
+    const isMobile = window.innerWidth < 768
+
+    // On mobile screens, use responsive CSS sticky stacking
+    if (isMobile) return
+
+    const totalCards = filteredProjects.length
 
     const ctx = gsap.context(() => {
-      cards.forEach((card, index) => {
-        if (index === 0) return
-
-        // Animate overlay slide-up on scroll
-        gsap.fromTo(
-          card,
-          {
-            yPercent: 100,
-            opacity: 0.9,
-          },
-          {
-            yPercent: 0,
-            opacity: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 95%',
-              end: 'top 15%',
-              scrub: true,
-            },
-          }
-        )
+      // Set initial positions
+      cardRefs.current.forEach((card, i) => {
+        if (!card) return
+        if (i === 0) {
+          gsap.set(card, { yPercent: 0, opacity: 1, scale: 1 })
+        } else {
+          gsap.set(card, { yPercent: 120, opacity: 0, scale: 0.95 })
+        }
       })
-    }, container)
 
-    return () => ctx.revert()
-  }, [activeCategory])
+      // Create a master timeline pinned on scroll
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: pinSection,
+          pin: true,
+          start: 'top top+=75',
+          end: () => `+=${(totalCards - 1) * window.innerHeight * 0.85}`,
+          scrub: 0.8,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            const progress = self.progress
+            const activeIdx = Math.min(
+              totalCards - 1,
+              Math.floor(progress * totalCards)
+            )
+            setCurrentIndex(activeIdx)
+          },
+        },
+      })
+
+      // Add stacking transitions
+      for (let i = 1; i < totalCards; i++) {
+        const prevCard = cardRefs.current[i - 1]
+        const currCard = cardRefs.current[i]
+
+        if (prevCard && currCard) {
+          // Slide in next card and scale down previous
+          tl.to(
+            prevCard,
+            {
+              scale: 0.93,
+              yPercent: -4,
+              opacity: 0.4,
+              duration: 1,
+              ease: 'power2.inOut',
+            },
+            `step-${i}`
+          ).to(
+            currCard,
+            {
+              yPercent: 0,
+              opacity: 1,
+              scale: 1,
+              duration: 1,
+              ease: 'power2.out',
+            },
+            `step-${i}`
+          )
+        }
+      }
+    }, pinSection)
+
+    return () => {
+      ctx.revert()
+      ScrollTrigger.refresh()
+    }
+  }, [activeCategory, filteredProjects.length])
 
   return (
-    <section id="projects" ref={containerRef} className="section-padding relative overflow-hidden bg-white border-t border-slate-200/80">
-      <div className="container-max relative z-10">
-        <SectionHeader
-          badge="Featured Portfolio"
-          title="Selected Projects & "
-          titleAccent="System Architecture"
-          subtitle="Scroll to explore each production SaaS platform and AI evaluation benchmark stacking and overlaying on screen."
-        />
+    <section
+      id="projects"
+      ref={pinSectionRef}
+      className="section-padding relative overflow-hidden bg-white border-t border-slate-200/80 min-h-screen flex flex-col justify-center"
+    >
+      <div className="container-max relative z-10 w-full">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold mb-3 badge-brand">
+              <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
+              Pinned Project Showcase
+            </div>
+            <h2 className="display-font text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight leading-tight">
+              Selected Work &amp; <span className="brand-text">Architecture</span>
+            </h2>
+          </div>
+
+          {/* Active Card Counter & Progress Indicator */}
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1.5">
+              {filteredProjects.map((_, idx) => (
+                <div
+                  key={idx}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    idx === currentIndex
+                      ? 'w-8 bg-brand'
+                      : idx < currentIndex
+                      ? 'w-3 bg-brand/40'
+                      : 'w-3 bg-slate-200'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <span className="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+              0{currentIndex + 1} / 0{filteredProjects.length}
+            </span>
+          </div>
+        </div>
 
         {/* Category Filter Pills */}
         <div
           data-animate
-          className="flex flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-2 mb-14 sm:mb-20 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none"
+          className="flex flex-nowrap sm:flex-wrap justify-start gap-2 mb-8 overflow-x-auto pb-2 scrollbar-none"
         >
           {categories.map((cat) => (
             <button
               key={cat.id}
               type="button"
-              onClick={() => setActiveCategory(cat.id)}
+              onClick={() => {
+                setActiveCategory(cat.id)
+                setCurrentIndex(0)
+              }}
               className={`tab-pill ${activeCategory === cat.id ? 'tab-pill-active' : 'tab-pill-idle'}`}
             >
               {cat.label}
@@ -233,8 +317,8 @@ export default function ProjectsStack() {
           ))}
         </div>
 
-        {/* Pinned Sticky Stacking Deck */}
-        <div className="relative max-w-5xl mx-auto space-y-16 sm:space-y-24 pb-20">
+        {/* Desktop Pinned Deck / Mobile Stack Stage */}
+        <div className="relative max-w-5xl mx-auto min-h-[520px] sm:min-h-[540px]">
           {filteredProjects.map((project, idx) => {
             const hasLive = Boolean(project.live)
             const hasGithub = Boolean(project.github)
@@ -242,13 +326,17 @@ export default function ProjectsStack() {
             return (
               <article
                 key={project.id}
+                ref={(el) => {
+                  cardRefs.current[idx] = el
+                }}
                 style={{
-                  top: '90px',
                   zIndex: 10 + idx,
                 }}
-                className="project-overlay-card sticky rounded-3xl p-7 sm:p-12 bg-white border border-slate-200/90 shadow-elevated transition-all duration-300 min-h-[480px] flex flex-col justify-between"
+                className={`rounded-3xl p-7 sm:p-12 bg-white border border-slate-200/90 shadow-elevated transition-all duration-300 w-full md:absolute md:top-0 md:left-0 mb-8 md:mb-0 ${
+                  idx === 0 ? 'relative' : ''
+                }`}
               >
-                <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-8 lg:gap-12 items-center flex-1">
+                <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-8 lg:gap-12 items-center">
                   {/* Left: Project Details & Deliverables */}
                   <div className="space-y-5">
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -261,7 +349,7 @@ export default function ProjectsStack() {
                         </span>
                       )}
                       <span className="text-xs font-mono text-slate-400 ml-auto font-bold">
-                        0{idx + 1} / 0{filteredProjects.length}
+                        PROJECT #{String(idx + 1).padStart(2, '0')}
                       </span>
                     </div>
 
