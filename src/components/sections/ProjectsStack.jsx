@@ -1,313 +1,142 @@
 import { useState } from 'react'
-import {
-  FiArrowUpRight,
-  FiCheck,
-  FiExternalLink,
-  FiGithub,
-  FiLayers,
-  FiLock,
-} from 'react-icons/fi'
+import { FiArrowUpRight, FiCheck, FiExternalLink, FiGithub, FiLock } from 'react-icons/fi'
 import ProjectModal from '../ProjectModal'
 import SectionHeader from '../SectionHeader'
 
 const categories = [
-  { id: 'all', label: 'All Projects' },
-  { id: 'ai', label: 'AI Evaluation & LLM' },
-  { id: 'saas', label: 'Full-Stack SaaS' },
-  { id: 'enterprise', label: 'Enterprise & APIs' },
+  { id: 'all', label: 'All / 07' },
+  { id: 'ai', label: 'AI Eval' },
+  { id: 'saas', label: 'SaaS' },
+  { id: 'enterprise', label: 'Enterprise' },
 ]
 
 const projects = [
   {
-    id: 1,
-    title: 'TerminalBench Benchmark Suite',
-    category: 'ai',
-    categoryLabel: 'Frontier AI Evaluation',
-    description:
-      'Engineered realistic software engineering benchmark scenarios to evaluate frontier coding agents — terminal debugging, multi-file code repair, and deterministic test validation in hermetic Docker environments.',
-    tags: ['Python 3.11', 'Linux', 'Docker', 'Git', 'Pytest', 'LLM Evaluation'],
-    live: null,
-    github: null,
-    confidential: true,
-    featured: true,
-    badge: 'Frontier AI Eval',
-    metrics: '98.8% Deterministic Verifier Reliability',
-    features: [
-      'Multi-step terminal debugging scenarios',
-      'Hermetic Linux & Docker container isolation',
-      'Automated test assertion & scoring matrices',
-      'AI coding agent failure telemetry & root-cause logging',
-    ],
+    id: 1, title: 'TerminalBench Benchmark Suite', category: 'ai', categoryLabel: 'Frontier AI Evaluation',
+    description: 'Realistic SWE benchmark scenarios to evaluate frontier coding agents — terminal debugging, multi-file repair and deterministic validation in hermetic Docker.',
+    tags: ['Python 3.11', 'Linux', 'Docker', 'Pytest', 'LLM Eval'], live: null, github: null, confidential: true,
+    metrics: '98.8% deterministic verifier reliability',
+    features: ['Multi-step terminal debugging scenarios', 'Hermetic Linux & Docker isolation', 'Automated assertion & scoring matrices', 'Agent failure telemetry & root-cause logs'],
   },
   {
-    id: 2,
-    title: 'At Handshake - Repository Analysis Platform',
-    category: 'ai',
-    categoryLabel: 'AI Code Intelligence',
-    description:
-      'Repository analysis & AI software engineering evaluation platform — crafting complex repository debugging, AST parsing, and synthetic bug repair tasks with deterministic verification.',
-    tags: ['Python', 'Git API', 'Docker', 'Repository Analysis', 'AI Benchmarking'],
-    live: null,
-    github: null,
-    confidential: true,
-    featured: true,
-    badge: 'AI Evaluation',
-    metrics: '50+ Complex Repository Testbeds',
-    features: [
-      'Real-world repository structure extraction',
-      'Edge-case debugging & repair scenario design',
-      'Automated zero-flakiness validation suites',
-      'Iterative benchmark quality & grading refinement',
-    ],
+    id: 2, title: 'At Handshake — Repo Analysis Platform', category: 'ai', categoryLabel: 'AI Code Intelligence',
+    description: 'Repository analysis & SWE evaluation platform — complex debugging, AST parsing and synthetic bug repair with deterministic verification.',
+    tags: ['Python', 'Git API', 'Docker', 'Repo Analysis'], live: null, github: null, confidential: true,
+    metrics: '50+ complex repository testbeds',
+    features: ['Real-world repo structure extraction', 'Edge-case debugging & repair design', 'Zero-flakiness validation suites', 'Iterative grading refinement'],
   },
   {
-    id: 3,
-    title: 'Cabotto - Creator Monetization SaaS',
-    category: 'saas',
-    categoryLabel: 'Full-Stack SaaS Platform',
-    description:
-      'High-traffic SaaS platform empowering creators to monetize content via subscriptions, pay-per-view live streaming, tips, and referral programs — featuring Stripe billing and AWS S3 storage.',
-    tags: ['React.js', 'Node.js', 'MongoDB', 'Socket.io', 'Stripe API', 'AWS S3'],
-    live: 'https://cabotto.com/',
-    github: 'https://github.com/devinpatel27',
-    featured: true,
-    badge: 'Production SaaS',
-    metrics: 'Real-time WebSockets & Stripe Billing',
-    features: [
-      'Real-time chat & low-latency live streaming',
-      'Stripe tiered recurring subscriptions & instant payouts',
-      'Automated scheduled posts & granular creator analytics',
-      'Interactive Chart.js revenue & audience dashboards',
-    ],
+    id: 3, title: 'Cabotto — Creator Monetization SaaS', category: 'saas', categoryLabel: 'Full-Stack SaaS',
+    description: 'High-traffic creator platform — subscriptions, PPV live streaming, tips and referrals with Stripe billing and AWS S3 media.',
+    tags: ['React.js', 'Node.js', 'MongoDB', 'Stripe', 'AWS S3'], live: 'https://cabotto.com/', github: 'https://github.com/devinpatel27',
+    metrics: 'Realtime WebSockets + Stripe billing',
+    features: ['Realtime chat & low-latency streaming', 'Stripe recurring billing & payouts', 'Scheduled posts & creator analytics', 'Revenue dashboards'],
   },
   {
-    id: 4,
-    title: 'Generative AI CRM Intelligence Platform',
-    category: 'saas',
-    categoryLabel: 'AI CRM Platform',
-    description:
-      'Full-stack enterprise CRM automating lead management and customer engagement with LLMs — automated OpenAI lead scoring, personalized email campaign generator, and real-time support chatbot.',
-    tags: ['React.js', 'Node.js', 'MongoDB', 'OpenAI API', 'Socket.io', 'Tailwind'],
-    live: null,
-    github: 'https://github.com/devinpatel27',
-    featured: true,
-    badge: 'AI Product',
-    metrics: '3.4x Faster Lead Triage',
-    features: [
-      'Predictive AI lead scoring & pipeline automation',
-      'One-click context-aware personalized email drafting',
-      'Real-time multi-agent customer support chatbot',
-      'Scalable MongoDB schema with automated indexing',
-    ],
+    id: 4, title: 'Generative AI CRM Intelligence', category: 'saas', categoryLabel: 'AI CRM Platform',
+    description: 'Enterprise CRM automating lead management with LLMs — OpenAI lead scoring, email generator and realtime support chatbot.',
+    tags: ['React.js', 'Node.js', 'MongoDB', 'OpenAI'], live: null, github: 'https://github.com/devinpatel27',
+    metrics: '3.4× faster lead triage',
+    features: ['Predictive AI lead scoring', 'Context-aware email drafting', 'Multi-agent support chatbot', 'Indexed MongoDB schema'],
   },
   {
-    id: 5,
-    title: 'AI Customer Success & Intelligence Platform',
-    category: 'enterprise',
-    categoryLabel: 'Enterprise Microservices',
-    description:
-      'Enterprise platform with meeting transcript summarization, sentiment classification, KPI tracking, and automated workflow triggers powered by FastAPI microservices and Redis caching.',
-    tags: ['Next.js', 'Python', 'FastAPI', 'PostgreSQL', 'Redis', 'OpenAI API'],
-    live: null,
-    github: 'https://github.com/devinpatel27',
-    featured: false,
-    badge: 'Enterprise AI',
-    metrics: 'Sub-80ms API Response Time',
-    features: [
-      'LLM meeting insight extraction & action item generator',
-      'Real-time customer sentiment & churn risk heatmaps',
-      'FastAPI async worker microservices with Redis queuing',
-      'Role-based JWT authentication & encrypted data layer',
-    ],
+    id: 5, title: 'AI Customer Success Platform', category: 'enterprise', categoryLabel: 'Enterprise Microservices',
+    description: 'Meeting summarization, sentiment classification and KPI triggers via FastAPI microservices with Redis caching.',
+    tags: ['Next.js', 'FastAPI', 'PostgreSQL', 'Redis'], live: null, github: 'https://github.com/devinpatel27',
+    metrics: 'Sub-80ms API response time',
+    features: ['LLM insight extraction & actions', 'Sentiment & churn heatmaps', 'Async workers with Redis', 'JWT RBAC & encryption'],
   },
   {
-    id: 6,
-    title: 'Smart Analytics & Business Automation Engine',
-    category: 'enterprise',
-    categoryLabel: 'Data & Telemetry Engine',
-    description:
-      'Real-time analytics engine and workflow automation platform managing multi-tenant customer interactions, custom reports, and automated background jobs with role-based access.',
-    tags: ['React.js', 'Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Docker'],
-    live: null,
-    github: 'https://github.com/devinpatel27',
-    featured: false,
-    badge: 'Data Platform',
-    metrics: '10k+ Daily Event Ingestion',
-    features: [
-      'Interactive dynamic telemetry dashboards with Recharts',
-      'High-throughput FastAPI REST endpoints with Redis',
-      'Granular RBAC security & audit log trails',
-      'Automated background reporting & scheduled emails',
-    ],
+    id: 6, title: 'Smart Analytics & Automation Engine', category: 'enterprise', categoryLabel: 'Data & Telemetry',
+    description: 'Realtime analytics and workflow automation for multi-tenant interactions, reports and background jobs with RBAC.',
+    tags: ['React.js', 'FastAPI', 'PostgreSQL', 'Docker'], live: null, github: 'https://github.com/devinpatel27',
+    metrics: '10k+ daily events ingested',
+    features: ['Dynamic telemetry dashboards', 'High-throughput REST + Redis', 'RBAC & audit trails', 'Scheduled reporting'],
   },
   {
-    id: 7,
-    title: 'Mona Agri Impex Global Trade Portal',
-    category: 'enterprise',
-    categoryLabel: 'International Trade ERP',
-    description:
-      'Enterprise international agricultural import/export management platform with inventory synchronization, order management, export customs documentation, and trading analytics.',
-    tags: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Tailwind'],
-    live: 'https://www.monaagriimpex.com/',
-    github: 'https://github.com/devinpatel27',
-    features: [
-      'Comprehensive inventory lifecycle & order tracking',
-      'Automated export document generation & invoice workflows',
-      'Multi-currency financial reports and sales metrics',
-      'Multi-branch permissions and role management',
-    ],
+    id: 7, title: 'Mona Agri Impex Trade Portal', category: 'enterprise', categoryLabel: 'International Trade ERP',
+    description: 'Agri import/export management — inventory sync, order management, customs docs and trading analytics.',
+    tags: ['React.js', 'Node.js', 'Express', 'MongoDB'], live: 'https://www.monaagriimpex.com/', github: 'https://github.com/devinpatel27',
+    metrics: 'Production trade ERP',
+    features: ['Inventory lifecycle tracking', 'Export docs & invoicing', 'Multi-currency reports', 'Branch permissions'],
   },
 ]
 
 export default function ProjectsStack() {
   const [activeCategory, setActiveCategory] = useState('all')
-  const [selectedProject, setSelectedProject] = useState(null)
+  const [selected, setSelected] = useState(null)
+  const [expanded, setExpanded] = useState(null)
 
-  const filteredProjects =
-    activeCategory === 'all'
-      ? projects
-      : projects.filter((p) => p.category === activeCategory)
+  const filtered = activeCategory === 'all' ? projects : projects.filter((p) => p.category === activeCategory)
 
   return (
-    <section
-      id="projects"
-      className="section-padding relative overflow-hidden bg-white border-t border-slate-200/80"
-    >
-      <div className="container-max relative z-10 w-full">
-        {/* Section Header */}
-        <SectionHeader
-          badge="Featured Portfolio"
-          title="Selected Projects & "
-          titleAccent="System Architecture"
-          subtitle="Scroll to explore production-grade SaaS platforms, AI evaluation benchmarks, and enterprise systems stacking seamlessly in view."
-        />
-
-        {/* Category Filter Pills */}
-        <div
-          data-animate
-          className="flex flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-2 mb-12 sm:mb-16 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none"
-        >
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setActiveCategory(cat.id)}
-              className={`tab-pill ${activeCategory === cat.id ? 'tab-pill-active' : 'tab-pill-idle'}`}
-            >
-              {cat.label}
-            </button>
-          ))}
+    <section id="projects" className="section-padding bg-white border-y border-ink-950/10 relative" aria-label="Selected projects">
+      <div className="container-wide">
+        <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-8 items-end mb-10 sm:mb-14">
+          <SectionHeader align="left" index="02" eyebrow="Selected work 2022 → 2026" title="Work that" serifAccent="shipped & scaled" />
+          <div data-reveal className="lg:justify-self-end w-full lg:max-w-md">
+            <p className="text-slate-500 text-[15px] leading-relaxed mb-5">Seven systems — AI benchmarks, SaaS platforms and enterprise APIs. Tap a row to expand, or open the deep-dive case study.</p>
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects">
+              {categories.map((c) => (
+                <button key={c.id} role="tab" aria-selected={activeCategory === c.id} onClick={() => setActiveCategory(c.id)} className={`tab-pill ${activeCategory === c.id ? 'tab-pill-active' : 'tab-pill-idle'}`}>{c.label}</button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {/* 60fps Smooth Sticky Stacking Cards Container */}
-        <div className="relative max-w-5xl mx-auto space-y-8 sm:space-y-12 pb-16">
-          {filteredProjects.map((project, idx) => {
-            const hasLive = Boolean(project.live)
-            const hasGithub = Boolean(project.github)
-
+        <div data-reveal className="rounded-[1.6rem] border border-ink-950/10 overflow-hidden bg-paper-soft/50">
+          <div className="hidden md:grid grid-cols-[64px_1fr_220px_120px_56px] gap-4 px-7 py-4 font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 border-b border-ink-950/10">
+            <span>No.</span><span>Project</span><span>Deliverable</span><span>Stack</span><span className="text-right">Open</span>
+          </div>
+          {filtered.map((p, i) => {
+            const isOpen = expanded === p.id
             return (
-              <article
-                key={project.id}
-                style={{
-                  top: `calc(85px + ${idx * 14}px)`,
-                  zIndex: 10 + idx,
-                }}
-                className="sticky rounded-3xl p-7 sm:p-10 md:p-12 bg-white border border-slate-200/90 shadow-elevated transition-all duration-300"
-              >
-                <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-8 lg:gap-12 items-center">
-                  {/* Left: Project Details & Deliverables */}
-                  <div className="space-y-5">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-brand">
-                        {project.categoryLabel}
-                      </span>
-                      {project.confidential && (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
-                          <FiLock size={12} className="text-amber-700" /> Confidential NDA
-                        </span>
-                      )}
-                      <span className="text-xs font-mono text-slate-400 ml-auto font-bold">
-                        PROJECT #{String(idx + 1).padStart(2, '0')}
-                      </span>
-                    </div>
+              <article key={p.id} className="project-row border-b border-ink-950/10 last:border-0">
+                <button
+                  type="button"
+                  onClick={() => setExpanded(isOpen ? null : p.id)}
+                  aria-expanded={isOpen}
+                  className="w-full text-left grid md:grid-cols-[64px_1fr_220px_120px_56px] gap-3 md:gap-4 items-center px-5 sm:px-7 py-5 sm:py-6"
+                >
+                  <span className="font-mono text-xs text-slate-400">/{String(i + 1).padStart(2, '0')}</span>
+                  <span>
+                    <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-brand-deep flex items-center gap-2">
+                      {p.categoryLabel}
+                      {p.confidential && <span className="inline-flex items-center gap-1 text-amber-700"><FiLock size={11} /> NDA</span>}
+                    </span>
+                    <span className="project-title display-font block text-xl sm:text-2xl lg:text-[1.7rem] font-bold tracking-tight mt-1">{p.title}</span>
+                    <span className="md:hidden block text-[13px] text-slate-500 mt-1">{p.metrics}</span>
+                  </span>
+                  <span className="hidden md:block text-[13px] font-semibold text-slate-700">{p.metrics}</span>
+                  <span className="hidden md:flex flex-wrap gap-1">{p.tags.slice(0, 2).map((t) => <span key={t} className="font-mono text-[11px] px-2 py-0.5 rounded-md bg-white border border-ink-950/10 text-slate-600">{t}</span>)}</span>
+                  <span className="hidden md:flex justify-end"><span className="project-arrow w-11 h-11 rounded-full border border-ink-950/15 flex items-center justify-center"><FiArrowUpRight size={18} /></span></span>
+                  <span className="md:hidden font-mono text-[11px] text-slate-400">{isOpen ? '— Collapse' : '+ Expand'}</span>
+                </button>
 
-                    <h3 className="display-font text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">
-                      {project.title}
-                    </h3>
-
-                    <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                      {project.description}
-                    </p>
-
-                    {/* Key features checklist */}
-                    <div className="space-y-2 pt-2">
-                      {project.features.map((feat) => (
-                        <div key={feat} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
-                          <FiCheck size={16} className="text-brand flex-shrink-0 mt-0.5 font-bold" />
-                          <span>{feat}</span>
+                <div className={`grid transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                  <div className="overflow-hidden">
+                    <div className="px-5 sm:px-7 pb-7 grid lg:grid-cols-[1.2fr_0.8fr] gap-6">
+                      <div>
+                        <p className="text-slate-600 text-[14.5px] leading-relaxed mb-4">{p.description}</p>
+                        <ul className="grid sm:grid-cols-2 gap-2">
+                          {p.features.map((f) => (
+                            <li key={f} className="flex items-start gap-2 text-[13px] text-slate-700"><FiCheck size={15} className="text-brand mt-0.5 shrink-0" />{f}</li>
+                          ))}
+                        </ul>
+                        <div className="flex flex-wrap gap-1.5 mt-4">{p.tags.map((t) => <span key={t} className="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white border border-ink-950/10 text-slate-600">{t}</span>)}</div>
+                      </div>
+                      <div className="rounded-2xl bg-ink-950 text-white p-6 flex flex-col justify-between gap-5 h-fit">
+                        <div>
+                          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-brand-mist mb-2">Key outcome</p>
+                          <p className="display-font text-lg font-bold leading-snug">{p.metrics}</p>
                         </div>
-                      ))}
-                    </div>
-
-                    {/* Tech stack chips */}
-                    <div className="flex flex-wrap gap-1.5 pt-4 border-t border-slate-100">
-                      {project.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-50 border border-slate-200 text-slate-700 font-medium"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Right: Deliverables Card & Actions */}
-                  <div className="p-7 sm:p-9 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between h-full space-y-6">
-                    <div>
-                      <div className="text-[11px] font-mono uppercase text-brand tracking-widest mb-2 font-bold flex items-center gap-2">
-                        <FiLayers size={14} /> Key Deliverable &amp; Architecture
-                      </div>
-                      <div className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
-                        {project.metrics || 'Production Full-Stack Architecture'}
-                      </div>
-                    </div>
-
-                    <div className="space-y-3">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedProject(project)}
-                        className="w-full py-3.5 rounded-full bg-brand text-white font-bold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-brand-deep transition-all shadow-brand"
-                      >
-                        Deep-Dive Case Study <FiArrowUpRight size={16} />
-                      </button>
-
-                      <div className="flex items-center gap-2">
-                        {hasLive && (
-                          <a
-                            href={project.live}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex-1 py-3 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:text-brand hover:border-brand flex items-center justify-center gap-1.5 transition-colors shadow-subtle"
-                          >
-                            <FiExternalLink size={14} /> Live Demo
-                          </a>
-                        )}
-                        {hasGithub && (
-                          <a
-                            href={project.github}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex-1 py-3 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:text-slate-950 flex items-center justify-center gap-1.5 transition-colors shadow-subtle"
-                          >
-                            <FiGithub size={14} /> GitHub Code
-                          </a>
-                        )}
-                        {project.confidential && (
-                          <div className="w-full py-3 rounded-full bg-slate-100 border border-slate-200 text-xs font-mono text-slate-500 text-center flex items-center justify-center gap-1.5">
-                            <FiLock size={13} className="text-amber-600" /> Internal Codebase
+                        <div className="flex flex-col gap-2">
+                          <button type="button" onClick={() => setSelected(p)} className="w-full py-3 rounded-full bg-[#F6F4EE] text-ink-950 font-bold text-xs uppercase tracking-wider hover:bg-brand-mist transition-colors">Deep-dive case study</button>
+                          <div className="flex gap-2">
+                            {p.live && <a href={p.live} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="flex-1 py-2.5 rounded-full border border-white/15 text-center text-xs font-semibold hover:border-brand-mist hover:text-brand-mist transition-colors inline-flex items-center justify-center gap-1.5"><FiExternalLink size={13} /> Live</a>}
+                            {p.github && <a href={p.github} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="flex-1 py-2.5 rounded-full border border-white/15 text-center text-xs font-semibold hover:border-brand-mist hover:text-brand-mist transition-colors inline-flex items-center justify-center gap-1.5"><FiGithub size={13} /> Code</a>}
                           </div>
-                        )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -317,14 +146,7 @@ export default function ProjectsStack() {
           })}
         </div>
       </div>
-
-      {/* Case Study Deep Dive Modal */}
-      {selectedProject && (
-        <ProjectModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-        />
-      )}
+      {selected && <ProjectModal project={selected} onClose={() => setSelected(null)} />}
     </section>
   )
 }

@@ -3,121 +3,73 @@ import SectionHeader from '../SectionHeader'
 
 const experiences = [
   {
-    company: 'Handshake AI',
-    role: 'AI Evaluation Engineer',
-    roleType: 'Frontier AI Evaluation',
-    location: 'Remote · San Francisco, California, United States',
-    period: 'Current / Specialized Role',
-    featured: true,
-    badge: 'Latest Role',
+    company: 'Handshake AI', role: 'AI Evaluation Engineer', type: 'Frontier AI Evaluation',
+    location: 'Remote · San Francisco, US', period: 'Current — Specialized', badge: 'Latest', featured: true,
     bullets: [
-      'Architected TerminalBench and complex software engineering benchmark tasks designed for frontier LLMs.',
-      'Evaluated frontier AI coding agents across multi-step programming, repository repair, and debugging challenges.',
-      'Constructed hermetic Linux, Docker, Git, and Python testbed environments with zero-flakiness deterministic verifiers.',
-      'Analyzed AI agent failure modes (tool hallucinations, infinite loops, context degradation) to improve benchmark quality.',
-      'Standardized scoring rubrics and AST diff verification criteria for reproducible evaluation.',
+      'Architect TerminalBench & SWE benchmark tasks for frontier LLMs.',
+      'Evaluate coding agents on multi-step repair and debugging challenges.',
+      'Build hermetic Linux / Docker / Git / Python testbeds with zero-flake verifiers.',
+      'Analyze failure modes — hallucinations, loops, context loss — to raise benchmark quality.',
+      'Standardize scoring rubrics and AST-diff verification criteria.',
     ],
-    tech: ['Python 3.11', 'Docker', 'Linux/Ubuntu', 'Git API', 'Bash', 'Pytest', 'LLM Evaluation', 'Prompt Engineering'],
+    tech: ['Python 3.11', 'Docker', 'Linux', 'Git API', 'Bash', 'Pytest', 'LLM Eval'],
   },
   {
-    company: 'Desilo Technologies Pvt. Ltd.',
-    role: 'Software Engineer',
-    roleType: 'Junior Developer → Full Stack Developer',
-    location: 'Ahmedabad, Gujarat, India',
-    period: 'June 2022 – June 2026 (4 Years)',
-    featured: false,
-    badge: '4 Years Tenure',
+    company: 'Desilo Technologies', role: 'Software Engineer', type: 'Junior → Full-Stack · 4 yrs',
+    location: 'Ahmedabad, IN', period: 'Jun 2022 — Jun 2026', badge: '4-yr tenure', featured: false,
     bullets: [
-      'Promoted from Junior Software Developer to Full Stack Developer, leading core feature development across multiple client SaaS platforms.',
-      'Engineered high-performance web applications using React.js, Next.js, Node.js, Express.js, and MongoDB.',
-      'Integrated real-time WebSockets, Stripe subscription billing, and AWS S3 media processing pipelines.',
-      'Designed and consumed robust RESTful APIs with JWT authentication, Redis caching, and rate limiting.',
-      'Collaborated closely with product managers and designers to deliver pixel-perfect, SEO-optimized web experiences.',
+      'Promoted from Junior to Full-Stack, leading core SaaS feature development.',
+      'Built high-performance apps with React, Next.js, Node, Express & MongoDB.',
+      'Integrated WebSockets, Stripe billing and AWS S3 media pipelines.',
+      'Designed REST APIs with JWT auth, Redis caching and rate limiting.',
+      'Shipped pixel-perfect, SEO-optimized experiences with PMs & designers.',
     ],
-    tech: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Python', 'Laravel', 'PHP', 'Redux', 'Tailwind CSS'],
+    tech: ['React.js', 'Node.js', 'Express', 'MongoDB', 'Python', 'Redux', 'Tailwind'],
   },
 ]
 
 export default function Experience() {
   return (
-    <section id="experience" className="section-padding relative overflow-hidden bg-slate-50 border-t border-slate-200/80">
-      <div className="container-max relative z-10">
-        <SectionHeader
-          badge="Career Milestones"
-          title="Professional "
-          titleAccent="Experience & Journey"
-          subtitle="4+ years bridging full-stack SaaS engineering with frontier LLM benchmark evaluation."
-        />
+    <section id="experience" className="section-padding bg-white border-y border-ink-950/10" aria-label="Professional experience">
+      <div className="container-max">
+        <SectionHeader index="05" eyebrow="Career milestones" title="A journey from" serifAccent="product to frontier AI" subtitle="Four years bridging full-stack SaaS engineering with LLM benchmark evaluation." />
 
-        <div className="max-w-4xl mx-auto space-y-8 relative">
-          {/* Vertical Timeline Line */}
-          <div className="hidden md:block absolute left-8 top-6 bottom-6 w-[2px] bg-slate-200" />
-
-          {experiences.map((exp) => (
-            <article
-              key={exp.company}
-              data-animate
-              className="surface-card p-6 sm:p-8 md:pl-20 relative group hover:border-brand/40"
-            >
-              {/* Timeline Node Indicator on Desktop */}
-              <div className="hidden md:flex absolute left-6 top-8 w-5 h-5 rounded-full bg-white border-2 border-brand items-center justify-center z-10 shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-brand" />
-              </div>
-
-              {/* Header Info */}
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4 pb-4 border-b border-slate-100">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <h3 className="display-font text-2xl font-bold text-slate-900">
-                      {exp.company}
-                    </h3>
-                    {exp.badge && (
-                      <span className="badge-brand text-[11px] !py-0.5">
-                        {exp.badge}
-                      </span>
-                    )}
+        <div className="max-w-4xl mx-auto relative">
+          <div className="hidden md:block absolute left-[27px] top-4 bottom-4 w-px bg-ink-950/12" aria-hidden="true" />
+          <div className="space-y-6">
+            {experiences.map((e) => (
+              <article key={e.company} data-reveal className={`relative rounded-[1.6rem] border p-6 sm:p-9 md:ml-14 transition-all duration-300 hover:-translate-y-1 ${e.featured ? 'bg-ink-950 text-[#F6F4EE] border-ink-950 shadow-ink' : 'bg-paper-soft/60 border-ink-950/10 hover:border-brand/40'}`}>
+                <span className="hidden md:flex absolute -left-14 top-9 w-[54px] items-center justify-center" aria-hidden="true">
+                  <span className={`w-4 h-4 rounded-full border-2 ${e.featured ? 'bg-brand-mist border-brand-mist shadow-[0_0_0_6px_rgba(94,234,212,0.15)]' : 'bg-white border-brand'}`} />
+                </span>
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 mb-5 border-b" style={{ borderColor: e.featured ? 'rgba(255,255,255,0.12)' : 'rgba(9,14,13,0.1)' }}>
+                  <div>
+                    <p className="flex flex-wrap items-center gap-2 mb-1.5">
+                      <span className="display-font text-2xl sm:text-[1.7rem] font-extrabold">{e.company}</span>
+                      <span className={e.featured ? 'badge-dark !py-1' : 'badge-brand !py-1 !text-[11px]'}>{e.badge}</span>
+                    </p>
+                    <p className={`font-semibold ${e.featured ? 'text-brand-mist' : 'text-brand-deep'}`}>{e.role} <span className={`font-normal ${e.featured ? 'text-white/50' : 'text-slate-500'}`}>· {e.type}</span></p>
                   </div>
-
-                  <p className="text-brand font-semibold text-sm sm:text-base">
-                    {exp.role} <span className="text-slate-500 font-normal">({exp.roleType})</span>
-                  </p>
-                </div>
-
-                <div className="flex flex-col sm:items-end gap-1 font-mono text-xs text-slate-500">
-                  <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
-                    <FiCalendar size={12} className="text-brand" />
-                    <span>{exp.period}</span>
-                  </div>
-                  <div className="flex items-center gap-1 text-slate-400 text-[11px]">
-                    <FiMapPin size={11} />
-                    <span>{exp.location}</span>
+                  <div className="flex sm:flex-col sm:items-end gap-2 font-mono text-[11px]">
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ${e.featured ? 'border-white/12 text-white/70' : 'bg-white border-ink-950/10 text-slate-600'}`}><FiCalendar size={12} />{e.period}</span>
+                    <span className={`inline-flex items-center gap-1 ${e.featured ? 'text-white/40' : 'text-slate-400'}`}><FiMapPin size={11} />{e.location}</span>
                   </div>
                 </div>
-              </div>
-
-              {/* Bullet Points */}
-              <ul className="space-y-2.5 mb-6">
-                {exp.bullets.map((bullet) => (
-                  <li key={bullet} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    <FiCheck size={16} className="text-brand flex-shrink-0 mt-0.5" />
-                    <span>{bullet}</span>
-                  </li>
-                ))}
-              </ul>
-
-              {/* Tech Stack Pills */}
-              <div className="flex flex-wrap gap-2 pt-4 border-t border-slate-100">
-                {exp.tech.map((t) => (
-                  <span
-                    key={t}
-                    className="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-50 border border-slate-200 text-slate-700 font-medium"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </article>
-          ))}
+                <ul className="space-y-2.5 mb-6">
+                  {e.bullets.map((b) => (
+                    <li key={b} className={`flex items-start gap-2.5 text-[13.5px] sm:text-[14.5px] leading-relaxed ${e.featured ? 'text-white/70' : 'text-slate-600'}`}>
+                      <FiCheck size={16} className={`${e.featured ? 'text-brand-mist' : 'text-brand'} mt-0.5 shrink-0`} />{b}
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex flex-wrap gap-1.5">
+                  {e.tech.map((t) => (
+                    <span key={t} className={`font-mono text-[11px] px-2.5 py-1 rounded-lg border ${e.featured ? 'border-white/12 text-white/60 bg-white/[0.04]' : 'bg-white border-ink-950/10 text-slate-600'}`}>{t}</span>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>

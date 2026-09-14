@@ -1,320 +1,207 @@
-import { useEffect, useRef, useState } from 'react'
-import { HiMenuAlt3, HiX } from 'react-icons/hi'
-import { FiArrowUpRight, FiGithub, FiLinkedin } from 'react-icons/fi'
+import { useEffect, useState } from 'react'
+import { FiArrowUpRight } from 'react-icons/fi'
 import Logo from './Logo'
+import Magnetic from './Magnetic'
 import ScrollLink from './ScrollLink'
 import { getGsap } from '../lib/gsap'
-import { getLenis } from '../lib/smoothScroll'
+import { getLenis, scrollToId } from '../lib/smoothScroll'
 
 const navLinks = [
-  { label: 'Home', to: 'hero' },
-  { label: 'AI Eval', to: 'ai-eval' },
-  { label: 'About', to: 'about' },
-  { label: 'Projects', to: 'projects' },
-  { label: 'Skills', to: 'skills' },
-  { label: 'Experience', to: 'experience' },
-  { label: 'Process', to: 'process' },
-  { label: 'Contact', to: 'contact' },
+  { label: 'Manifesto', to: 'about', index: '01' },
+  { label: 'Work', to: 'projects', index: '02' },
+  { label: 'AI Lab', to: 'ai-eval', index: '03' },
+  { label: 'Stack', to: 'skills', index: '04' },
+  { label: 'Journey', to: 'experience', index: '05' },
+  { label: 'Contact', to: 'contact', index: '06' },
 ]
 
-export default function Navbar() {
+const menuLinks = [{ label: 'Home', to: 'hero', index: '00' }, ...navLinks]
+
+export default function Navbar({ loaded }) {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [scrollProgress, setScrollProgress] = useState(0)
-  const [activeSection, setActiveSection] = useState('hero')
-  const drawerRef = useRef(null)
-  const overlayRef = useRef(null)
-  const linksRef = useRef(null)
-  const hasOpened = useRef(false)
+  const [progress, setProgress] = useState(0)
+  const [active, setActive] = useState('hero')
+  const [time, setTime] = useState('')
 
   useEffect(() => {
-    const { gsap } = getGsap()
-    gsap.fromTo(
-      '.site-nav',
-      { y: -40, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', delay: 0.1 }
-    )
-
-    const sectionIds = navLinks.map((l) => l.to)
-    const onScroll = () => {
-      const currentScroll = window.scrollY
-      const totalScroll = document.documentElement.scrollHeight - window.innerHeight
-      if (totalScroll > 0) {
-        setScrollProgress(Math.min(100, (currentScroll / totalScroll) * 100))
-      }
-      setScrolled(currentScroll > 30)
-
-      let current = 'hero'
-      for (const id of sectionIds) {
-        const el = document.getElementById(id)
-        if (!el) continue
-        if (el.getBoundingClientRect().top <= 140) current = id
-      }
-      setActiveSection(current)
+    const tick = () => {
+      const now = new Date()
+      setTime(
+        now.toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true })
+      )
     }
+    tick()
+    const t = setInterval(tick, 30000)
+    return () => clearInterval(t)
+  }, [])
 
+  useEffect(() => {
+    if (!loaded) return
+    const { gsap } = getGsap()
+    gsap.fromTo('.site-nav-inner', { y: -32, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', delay: 0.15 })
+  }, [loaded])
+
+  useEffect(() => {
+    const ids = ['hero', ...navLinks.map((l) => l.to)]
+    const onScroll = () => {
+      const y = window.scrollY
+      const total = document.documentElement.scrollHeight - window.innerHeight
+      setProgress(total > 0 ? Math.min(100, (y / total) * 100) : 0)
+      setScrolled(y > 40)
+      let cur = 'hero'
+      for (const id of ids) {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= 160) cur = id
+      }
+      setActive(cur)
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Lock body scroll + pause Lenis while the fullscreen menu is open
   useEffect(() => {
-    const { gsap } = getGsap()
-    const drawer = drawerRef.current
-    const overlay = overlayRef.current
-    const linkEls = linksRef.current ? Array.from(linksRef.current.children) : []
     const lenis = getLenis()
-
-    if (!drawer || !overlay) return
-
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-
     if (isOpen) {
-      hasOpened.current = true
       document.body.classList.add('menu-open')
-      try {
-        lenis?.stop()
-      } catch {
-        /* ignore */
-      }
-
-      overlay.style.pointerEvents = 'auto'
-      drawer.style.pointerEvents = 'auto'
-
-      gsap.set(overlay, { autoAlpha: 0 })
-      if (linkEls.length) gsap.set(linkEls, { opacity: 0, x: 24 })
-
-      tl.to(overlay, { autoAlpha: 1, duration: 0.25 }, 0).fromTo(
-        drawer,
-        { x: '100%' },
-        { x: '0%', duration: 0.45 },
-        0
-      )
-      if (linkEls.length) {
-        tl.to(linkEls, { opacity: 1, x: 0, duration: 0.35, stagger: 0.04 }, 0.12)
-      }
-    } else if (hasOpened.current) {
-      document.body.classList.remove('menu-open')
-      try {
-        lenis?.start()
-      } catch {
-        /* ignore */
-      }
-
-      tl.to(overlay, { autoAlpha: 0, duration: 0.2, ease: 'power2.in' }, 0).to(
-        drawer,
-        {
-          x: '100%',
-          duration: 0.35,
-          ease: 'power2.in',
-          onComplete: () => {
-            overlay.style.pointerEvents = 'none'
-            drawer.style.pointerEvents = 'none'
-          },
-        },
-        0
-      )
+      try { lenis?.stop() } catch { /* noop */ }
     } else {
-      overlay.style.pointerEvents = 'none'
-      drawer.style.pointerEvents = 'none'
+      document.body.classList.remove('menu-open')
+      try { lenis?.start() } catch { /* noop */ }
     }
-
-    const onKey = (e) => {
-      if (e.key === 'Escape') setIsOpen(false)
-    }
+    const onKey = (e) => e.key === 'Escape' && setIsOpen(false)
     window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      tl.kill()
-      if (!isOpen) {
-        document.body.classList.remove('menu-open')
-        try {
-          lenis?.start()
-        } catch {
-          /* ignore */
-        }
-      }
-    }
+    return () => window.removeEventListener('keydown', onKey)
   }, [isOpen])
 
-  const closeMenu = () => setIsOpen(false)
+  // Close first (restarts Lenis), then scroll — scrolling while Lenis is stopped is a no-op
+  const handleNav = (to) => {
+    setIsOpen(false)
+    window.setTimeout(() => scrollToId(to, -72), 90)
+  }
+
+  const toggleMenu = (e) => {
+    // Drop the sticky tap-focus ring seen on mobile after opening/closing
+    e.currentTarget.blur()
+    setIsOpen((v) => !v)
+  }
 
   return (
     <>
-      {/* Top Scroll Progress Indicator */}
-      <div
-        className="scroll-progress-bar"
-        style={{ width: `${scrollProgress}%` }}
-        aria-hidden="true"
-      />
+      <div className="scroll-progress-bar pointer-events-none" style={{ width: `${progress}%` }} aria-hidden="true" />
 
-      <nav
-        className={`site-nav fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? 'bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-subtle py-3.5'
-            : 'bg-transparent py-5'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            {/* Brand Logo */}
-            <ScrollLink to="hero" className="cursor-pointer group flex items-center gap-3" onClick={closeMenu}>
-              <div className="relative">
-                <Logo className="w-10 h-10 relative z-10" />
-              </div>
-              <div className="flex flex-col">
-                <span className="display-font font-bold text-slate-900 text-lg tracking-tight group-hover:text-brand transition-colors">
-                  Devin Gundaniya
-                </span>
-                <span className="text-[11px] font-mono text-brand font-semibold tracking-wider hidden sm:block">
-                  AI & FULL STACK ENG
-                </span>
-              </div>
+      <header className="fixed top-0 left-0 right-0 z-[90]">
+        <div
+          className={`site-nav-inner transition-all duration-500 ${
+            scrolled || isOpen ? 'bg-ink-950/85 backdrop-blur-xl border-b border-white/10' : 'bg-transparent border-b border-transparent'
+          }`}
+        >
+          <div className="container-wide flex items-center justify-between gap-3 h-16 sm:h-[76px]">
+            <ScrollLink to="hero" className="flex min-w-0 items-center gap-2.5 group" aria-label="Back to top">
+              <Logo className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl object-cover ring-1 ring-white/15" />
+              <span className="leading-none min-w-0">
+                <span className="display-font block whitespace-nowrap text-sm sm:text-[15px] font-bold text-[#F6F4EE] tracking-tight">Devin Gundaniya</span>
+                <span className="mono-font block whitespace-nowrap text-[9px] sm:text-[10px] tracking-[0.18em] sm:tracking-[0.24em] text-brand-mist mt-1">AI · FULL-STACK</span>
+              </span>
             </ScrollLink>
 
-            {/* Desktop Navigation Links */}
-            <div className="hidden xl:flex items-center gap-1 bg-white/90 p-1.5 rounded-full border border-slate-200 shadow-sm backdrop-blur-md">
-              {navLinks.map((link) => {
-                const isActive = activeSection === link.to
-                return (
-                  <ScrollLink
-                    key={link.to}
-                    to={link.to}
-                    className={`cursor-pointer px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
-                      isActive
-                        ? 'bg-brand text-white shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                    }`}
-                  >
-                    {link.label}
-                  </ScrollLink>
-                )
-              })}
-            </div>
+            <nav className="hidden lg:flex items-center gap-7" aria-label="Primary">
+              {navLinks.slice(0, 5).map((l) => (
+                <ScrollLink
+                  key={l.to}
+                  to={l.to}
+                  className={`link-sweep font-mono text-[12px] tracking-[0.14em] uppercase transition-colors ${
+                    active === l.to ? 'text-brand-mist' : 'text-white/60 hover:text-white'
+                  }`}
+                  data-active={active === l.to}
+                >
+                  <span className="opacity-40 mr-1.5 text-[10px]">{l.index}</span>{l.label}
+                </ScrollLink>
+              ))}
+            </nav>
 
-            {/* Action Buttons */}
-            <div className="flex items-center gap-3">
-              <a
-                href="/Devin_Gundaniya.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:border-brand hover:text-brand transition-all duration-200 shadow-sm"
-              >
-                Resume PDF
-              </a>
-
-              <ScrollLink to="contact" className="hidden md:block">
-                <span className="btn-primary text-xs !py-2.5 !px-5">
-                  Let&apos;s Talk <FiArrowUpRight size={14} />
-                </span>
-              </ScrollLink>
-
-              {/* Mobile Menu Trigger */}
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <span className="hidden md:flex items-center gap-2 font-mono text-[11px] text-white/50 tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                {time ? `${time} IST` : 'IND · OPEN'}
+              </span>
+              <Magnetic>
+                <ScrollLink to="contact" className="hidden sm:inline-flex">
+                  <span className="btn-ink !py-2.5 !px-5 text-[13px]">
+                    Let&apos;s Talk <FiArrowUpRight size={15} />
+                  </span>
+                </ScrollLink>
+              </Magnetic>
               <button
                 type="button"
-                onClick={() => setIsOpen((v) => !v)}
-                className="xl:hidden p-2.5 rounded-xl text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors shadow-sm"
-                aria-label={isOpen ? 'Close menu' : 'Open menu'}
+                onClick={toggleMenu}
                 aria-expanded={isOpen}
+                aria-controls="fullscreen-menu"
+                aria-label={isOpen ? 'Close menu' : 'Open menu'}
+                className="lg:hidden h-11 w-11 rounded-full border border-white/15 bg-white/5 text-white flex flex-col items-center justify-center gap-[5px] backdrop-blur [touch-action:manipulation]"
               >
-                {isOpen ? <HiX size={22} /> : <HiMenuAlt3 size={22} />}
+                <span className={`block h-[1.5px] w-5 bg-current transition-all duration-300 ${isOpen ? 'rotate-45 translate-y-[6.5px]' : ''}`} />
+                <span className={`block h-[1.5px] w-5 bg-current transition-all duration-300 ${isOpen ? 'opacity-0' : ''}`} />
+                <span className={`block h-[1.5px] w-5 bg-current transition-all duration-300 ${isOpen ? '-rotate-45 -translate-y-[6.5px]' : ''}`} />
+              </button>
+              <button
+                type="button"
+                onClick={toggleMenu}
+                className="hidden lg:inline-flex font-mono text-[12px] uppercase tracking-[0.18em] text-white/70 hover:text-white transition-colors"
+                aria-expanded={isOpen}
+                aria-controls="fullscreen-menu"
+              >
+                {isOpen ? 'Close' : 'Menu'} +
               </button>
             </div>
           </div>
         </div>
-      </nav>
+      </header>
 
-      {/* Mobile Backdrop Overlay */}
+      {/* Fullscreen menu — pure CSS transition so open/close can never desync */}
       <div
-        ref={overlayRef}
-        className="xl:hidden fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-sm"
-        style={{ visibility: 'hidden', opacity: 0, pointerEvents: 'none' }}
-        onClick={closeMenu}
-        aria-hidden={!isOpen}
-      />
-
-      {/* Mobile Drawer */}
-      <aside
-        ref={drawerRef}
-        className="xl:hidden fixed top-0 right-0 z-[70] h-[100dvh] w-[min(90vw,360px)] bg-white border-l border-slate-200 shadow-2xl flex flex-col justify-between"
-        style={{ transform: 'translateX(100%)', pointerEvents: 'none' }}
+        id="fullscreen-menu"
+        className={`fixed inset-0 z-[80] bg-ink-950 noise transition-[clip-path,visibility] duration-[650ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
+          isOpen ? 'visible' : 'invisible pointer-events-none'
+        }`}
+        style={{ clipPath: isOpen ? 'inset(0% 0 0% 0)' : 'inset(0 0 100% 0)' }}
         aria-hidden={!isOpen}
       >
-        <div>
-          {/* Drawer Header */}
-          <div className="flex items-center justify-between px-6 h-20 border-b border-slate-100">
-            <div className="flex items-center gap-3">
-              <Logo className="w-9 h-9" />
-              <div>
-                <span className="display-font font-bold text-slate-900 block text-base">
-                  Devin Gundaniya
-                </span>
-                <span className="text-[10px] font-mono text-brand font-semibold">Navigation</span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={closeMenu}
-              className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-              aria-label="Close menu"
-            >
-              <HiX size={22} />
-            </button>
-          </div>
-
-          {/* Links List */}
-          <div ref={linksRef} className="px-5 py-6 space-y-1.5 overflow-y-auto max-h-[calc(100dvh-220px)]">
-            {navLinks.map((link) => {
-              const isActive = activeSection === link.to
-              return (
-                <ScrollLink
-                  key={link.to}
-                  to={link.to}
-                  onClick={closeMenu}
-                  className={`block w-full text-left px-4 py-3.5 rounded-xl font-medium transition-all duration-200 ${
-                    isActive
-                      ? 'bg-brand-soft border border-brand-border text-brand font-bold'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+        <div className="h-full overflow-y-auto">
+          <div className="min-h-full flex flex-col justify-end pb-8 pt-24 container-wide">
+            <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/40 mb-5">Navigation — Select a chapter</p>
+            <nav className="flex flex-col" aria-label="Fullscreen">
+              {menuLinks.map((l, i) => (
+                <button
+                  key={l.to}
+                  type="button"
+                  onClick={() => handleNav(l.to)}
+                  tabIndex={isOpen ? 0 : -1}
+                  style={{ transitionDelay: isOpen ? `${140 + i * 55}ms` : '0ms' }}
+                  className={`group flex w-full items-baseline gap-4 py-2 sm:py-3 border-t border-white/10 last:border-b text-left transition-all duration-500 [touch-action:manipulation] ${
+                    isOpen ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span>{link.label}</span>
-                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />}
-                  </div>
-                </ScrollLink>
-              )
-            })}
+                  <span className="font-mono text-xs text-brand-mist">{l.index}</span>
+                  <span className="display-font text-[clamp(1.9rem,8vw,4.5rem)] font-extrabold leading-none text-[#F6F4EE] group-hover:text-brand-mist group-active:text-brand-mist transition-colors duration-300">
+                    {l.label}
+                  </span>
+                  <FiArrowUpRight className="ml-auto shrink-0 self-center text-white/30 group-hover:text-brand-mist transition-colors" size={26} />
+                </button>
+              ))}
+            </nav>
+            <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-white/50">
+              <a className="underline underline-offset-4 hover:text-white py-1" href="mailto:hello@devingundaniya.com">hello@devingundaniya.com</a>
+              <span aria-hidden="true">·</span>
+              <a className="underline underline-offset-4 hover:text-white py-1" href="https://github.com/devinpatel27" target="_blank" rel="noreferrer">GitHub</a>
+              <span aria-hidden="true">·</span>
+              <a className="underline underline-offset-4 hover:text-white py-1" href="https://linkedin.com/in/devin-gundaniya" target="_blank" rel="noreferrer">LinkedIn</a>
+            </div>
           </div>
         </div>
-
-        {/* Drawer Footer Actions */}
-        <div className="p-6 border-t border-slate-100 space-y-3 bg-slate-50">
-          <div className="flex gap-2">
-            <a
-              href="https://github.com/devinpatel27"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 py-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:text-brand transition-colors text-xs font-semibold gap-1.5 shadow-sm"
-            >
-              <FiGithub size={15} /> GitHub
-            </a>
-            <a
-              href="https://linkedin.com/in/devin-gundaniya"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 py-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:text-brand transition-colors text-xs font-semibold gap-1.5 shadow-sm"
-            >
-              <FiLinkedin size={15} /> LinkedIn
-            </a>
-          </div>
-
-          <ScrollLink to="contact" onClick={closeMenu} className="block w-full">
-            <span className="btn-primary w-full text-sm !py-3.5 justify-center">
-              Let&apos;s Work Together <FiArrowUpRight size={16} />
-            </span>
-          </ScrollLink>
-        </div>
-      </aside>
+      </div>
     </>
   )
 }

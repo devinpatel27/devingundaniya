@@ -1,312 +1,170 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
-import {
-  FiArrowUpRight,
-  FiCheck,
-  FiCopy,
-  FiCpu,
-  FiGithub,
-  FiGlobe,
-  FiLinkedin,
-  FiMail,
-} from 'react-icons/fi'
+import { FiArrowDown, FiArrowUpRight, FiCheck, FiCopy, FiGithub, FiLinkedin, FiMail } from 'react-icons/fi'
+import Magnetic from '../Magnetic'
 import Marquee from '../Marquee'
 import ScrollLink from '../ScrollLink'
-import { getGsap } from '../../lib/gsap'
-
-const socialLinks = [
-  { icon: FiGithub, href: 'https://github.com/devinpatel27', label: 'GitHub' },
-  { icon: FiLinkedin, href: 'https://linkedin.com/in/devin-gundaniya', label: 'LinkedIn' },
-  { icon: FiMail, href: 'mailto:hello@devingundaniya.com', label: 'Email' },
-]
+import { getGsap, prefersReducedMotion } from '../../lib/gsap'
 
 const stats = [
-  { value: 4, suffix: '+', label: 'Years Experience', desc: 'Full-Stack & AI Systems' },
-  { value: 30, suffix: '+', label: 'Projects Delivered', desc: 'SaaS & Enterprise Apps' },
-  { value: 12, suffix: '+', label: 'AI Benchmarks Built', desc: 'TerminalBench & Eval' },
-  { value: 99, suffix: '%', label: 'Client Satisfaction', desc: 'Production Quality Code' },
-]
-
-const rotatingRoles = [
-  'Software Engineer',
-  'AI Evaluation Engineer',
-  'Full-Stack Developer (MERN / Python)',
-  'LLM Benchmark Architect',
+  { value: 4, suffix: '+', label: 'Years', desc: 'Full-stack & AI systems' },
+  { value: 30, suffix: '+', label: 'Projects', desc: 'SaaS & enterprise shipped' },
+  { value: 12, suffix: '+', label: 'Benchmarks', desc: 'TerminalBench & eval' },
+  { value: 99, suffix: '%', label: 'Satisfaction', desc: 'Production-grade delivery' },
 ]
 
 const marqueeItems = [
-  'Software Engineer',
-  'AI Evaluation Specialist',
-  'TerminalBench Tasks',
-  'Full-Stack SaaS Architecture',
-  'React.js & Next.js',
-  'Python 3 & FastAPI',
-  'Hermetic Docker Testbeds',
-  'Node.js & MongoDB',
-  'Deterministic Verification',
-  'PostgreSQL & Redis',
+  'Software Engineer', 'AI Evaluation Specialist', 'TerminalBench Tasks', 'Full-Stack SaaS Architecture',
+  'React.js & Next.js', 'Python 3 & FastAPI', 'Hermetic Docker Testbeds', 'Node.js & MongoDB',
+  'Deterministic Verification', 'PostgreSQL & Redis',
 ]
 
-export default function Hero() {
+export default function Hero({ started }) {
   const sectionRef = useRef(null)
   const statsRef = useRef([])
-  const roleRef = useRef(null)
-  const photoCardRef = useRef(null)
   const [copied, setCopied] = useState(false)
-  const [localTime, setLocalTime] = useState('')
+  const [time, setTime] = useState('')
 
-  useLayoutEffect(() => {
-    const { gsap } = getGsap()
-    gsap.set('.hero-fade', { autoAlpha: 0, y: 24 })
-    if (photoCardRef.current) gsap.set(photoCardRef.current, { autoAlpha: 0, scale: 0.96, y: 16 })
+  useEffect(() => {
+    const tick = () => setTime(new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true }))
+    tick()
+    const t = setInterval(tick, 30000)
+    return () => clearInterval(t)
   }, [])
 
   useEffect(() => {
-    const updateTime = () => {
-      const now = new Date()
-      setLocalTime(
-        now.toLocaleTimeString('en-US', {
-          timeZone: 'Asia/Kolkata',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: true,
-        })
-      )
-    }
-    updateTime()
-    const timer = setInterval(updateTime, 30000)
-    return () => clearInterval(timer)
-  }, [])
-
-  useEffect(() => {
+    if (!started) return
     const { gsap } = getGsap()
-    let roleInterval
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    const startRoleCycle = () => {
-      const roleEl = roleRef.current
-      if (!roleEl || roleInterval) return
-      let index = 0
-      roleInterval = window.setInterval(() => {
-        const next = (index + 1) % rotatingRoles.length
-        gsap
-          .timeline({
-            onComplete: () => {
-              index = next
-            },
-          })
-          .to(roleEl, { y: -10, opacity: 0, duration: 0.22, ease: 'power2.in' })
-          .add(() => {
-            roleEl.textContent = rotatingRoles[next]
-          })
-          .fromTo(roleEl, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, ease: 'power2.out' })
-      }, 2800)
+    if (prefersReducedMotion()) {
+      gsap.set('.hero-line > span', { y: '0%' })
+      gsap.set('.hero-fade', { autoAlpha: 1, y: 0 })
+      return
     }
-
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        defaults: { ease: 'power3.out' },
-        onComplete: startRoleCycle,
-      })
+      const tl = gsap.timeline({ defaults: { ease: 'power4.out' }, delay: 0.15 })
+      tl.to('.hero-line > span', { y: '0%', duration: 1.1, stagger: 0.12 })
+        .fromTo('.hero-fade', { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.09, ease: 'power3.out' }, '-=0.6')
+        .fromTo('.hero-portrait', { autoAlpha: 0, y: 40, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1, ease: 'power3.out' }, '-=0.7')
 
-      if (!reduceMotion) {
-        tl.to('.hero-fade', { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.08 })
-          .to(photoCardRef.current, { autoAlpha: 1, scale: 1, y: 0, duration: 0.7, ease: 'power2.out' }, '-=0.3')
-      } else {
-        gsap.set(['.hero-fade', photoCardRef.current], { clearProps: 'all', autoAlpha: 1 })
-        startRoleCycle()
-      }
-
-      // Stats counter animation on scroll
       statsRef.current.forEach((el, i) => {
         if (!el) return
-        const obj = { val: 0 }
-        gsap.to(obj, {
-          val: stats[i].value,
-          duration: 1.4,
-          ease: 'power2.out',
-          scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-          onUpdate: () => {
-            el.textContent = `${Math.round(obj.val)}${stats[i].suffix}`
-          },
+        const o = { v: 0 }
+        gsap.to(o, {
+          v: stats[i].value, duration: 1.6, ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'top 94%', once: true },
+          onUpdate: () => { el.textContent = `${Math.round(o.v)}${stats[i].suffix}` },
         })
       })
     }, sectionRef)
+    return () => ctx.revert()
+  }, [started])
 
-    return () => {
-      if (roleInterval) window.clearInterval(roleInterval)
-      ctx.revert()
-    }
-  }, [])
-
-  const copyEmail = () => {
-    navigator.clipboard.writeText('hello@devingundaniya.com')
+  const copyEmail = async () => {
+    try { await navigator.clipboard.writeText('hello@devingundaniya.com') } catch { /* noop */ }
     setCopied(true)
-    toast.success('Email copied to clipboard: hello@devingundaniya.com', {
-      duration: 3000,
-      style: {
-        background: '#ffffff',
-        color: '#0f766e',
-        border: '1px solid #ccfbf1',
-        boxShadow: '0 10px 25px rgba(0,0,0,0.08)',
-      },
-    })
-    setTimeout(() => setCopied(false), 3000)
+    toast.success('Email copied — hello@devingundaniya.com')
+    setTimeout(() => setCopied(false), 2500)
   }
 
   return (
-    <section
-      id="hero"
-      ref={sectionRef}
-      className="relative min-h-[100svh] flex flex-col justify-between overflow-hidden pt-28 sm:pt-36 pb-0 bg-subtle-pattern"
-    >
-      <div className="container-max relative z-10 w-full mb-12 sm:mb-16">
-        <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-12 lg:gap-16 items-center">
-          {/* Left Column: Cohesive Premium Typography */}
-          <div className="space-y-6">
-            {/* Top Status & Location Badges */}
-            <div className="hero-fade flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-soft border border-brand-border text-brand text-xs font-semibold shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Available for Full-Time & Freelance Roles</span>
-              </div>
+    <section id="hero" ref={sectionRef} className="relative bg-ink-950 text-[#F6F4EE] overflow-hidden noise" aria-label="Introduction">
+      <div className="absolute inset-0 bg-blueprint opacity-70" aria-hidden="true" />
+      <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[500px] rounded-full blur-[140px] bg-brand/25 pointer-events-none" aria-hidden="true" />
 
-              <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-500 text-xs font-mono shadow-sm">
-                <FiGlobe size={13} className="text-brand" />
-                <span>Ahmedabad, IN {localTime && `· ${localTime} IST`}</span>
-              </div>
-            </div>
+      <div className="container-wide relative z-10 pt-28 sm:pt-36 pb-10">
+        {/* Top meta row */}
+        <div className="hero-fade flex flex-wrap items-center gap-3 mb-8 sm:mb-10" style={{ opacity: 0 }}>
+          <span className="badge-dark"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Available for full-time & freelance</span>
+          <span className="hidden sm:inline-flex badge-dark !text-white/60">Ahmedabad, IN {time && `· ${time} IST`}</span>
+          <span className="hidden md:inline-flex ml-auto font-mono text-[11px] tracking-[0.24em] text-white/40 uppercase">Folio — 2026 / Vol.01</span>
+        </div>
 
-            {/* Clean, Bold Headline */}
-            <div className="hero-fade space-y-2">
-              <h1 className="display-font text-4xl sm:text-6xl md:text-7xl font-bold text-slate-900 tracking-tight leading-[1.08]">
-                Hi, I&apos;m <span className="brand-text">Devin Gundaniya</span>
-              </h1>
-              <div className="h-7 overflow-hidden">
-                <p
-                  ref={roleRef}
-                  className="font-mono text-xs sm:text-sm font-semibold text-brand tracking-widest uppercase"
-                >
-                  {rotatingRoles[0]}
-                </p>
-              </div>
-            </div>
-
-            {/* Sub-headline description */}
-            <p className="hero-fade text-slate-600 text-base sm:text-lg leading-relaxed max-w-xl font-normal">
-              Software Engineer &amp; AI Evaluation Engineer with <strong className="text-slate-900 font-bold">4+ years</strong> of experience building scalable SaaS applications with <span className="text-brand font-semibold">React, Node.js, and Python</span> — and authoring deterministic <span className="text-slate-900 font-semibold">TerminalBench benchmarks</span> to evaluate frontier AI coding agents across Linux &amp; Docker environments.
+        <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-12 items-center">
+          <div className="min-w-0">
+            <p className="hero-fade font-mono text-[12px] tracking-[0.28em] uppercase text-brand-mist mb-5" style={{ opacity: 0 }}>
+              — Software × AI Evaluation Engineer
+            </p>
+            <h1 className="display-font font-extrabold leading-[0.95] tracking-tight text-[clamp(2.6rem,6vw,5.25rem)]">
+              <span className="hero-line mask-line"><span>Devin</span></span>
+              <span className="hero-line mask-line"><span className="text-white/90">Gundaniya<sup className="font-mono text-[0.22em] align-super text-brand-mist ml-3 tracking-normal">©26</sup></span></span>
+              <span className="hero-line mask-line"><span className="serif-accent font-normal text-brand-mist text-[0.72em] tracking-normal">builds intelligent systems</span></span>
+            </h1>
+            <p className="sr-only">
+              Devin is a Software Engineer and AI Evaluation Engineer based in Ahmedabad, India, specializing in
+              full-stack development with React, Node.js and Python, and LLM benchmark engineering with TerminalBench and Docker.
             </p>
 
-            {/* Primary Action Buttons */}
-            <div className="hero-fade flex flex-wrap items-center gap-3.5 pt-2">
-              <ScrollLink to="projects">
-                <span className="btn-primary text-xs sm:text-sm !px-7 !py-3.5 shadow-brand cursor-pointer">
-                  Explore Selected Work <FiArrowUpRight size={15} />
-                </span>
-              </ScrollLink>
+            <p className="hero-fade mt-7 max-w-xl text-white/65 text-[15px] sm:text-lg leading-relaxed" style={{ opacity: 0 }}>
+              4+ years engineering scalable SaaS with <strong className="text-white">React, Node.js & Python</strong> — and
+              designing deterministic <strong className="text-white">TerminalBench benchmarks</strong> that evaluate
+              frontier AI coding agents in Linux & Docker.
+            </p>
 
-              <ScrollLink to="contact">
-                <span className="btn-secondary text-xs sm:text-sm !px-6 !py-3.5 cursor-pointer">
-                  Get in Touch
-                </span>
-              </ScrollLink>
-
-              <button
-                type="button"
-                onClick={copyEmail}
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full text-xs font-mono font-medium text-slate-700 bg-white border border-slate-200 hover:border-brand hover:text-brand transition-all shadow-sm"
-                aria-label="Copy email address"
-              >
-                {copied ? <FiCheck size={14} className="text-brand font-bold" /> : <FiCopy size={14} />}
-                <span>{copied ? 'Copied!' : 'hello@devingundaniya.com'}</span>
+            <div className="hero-fade mt-8 flex flex-wrap items-center gap-3" style={{ opacity: 0 }}>
+              <Magnetic>
+                <ScrollLink to="projects"><span className="btn-ink text-sm">Explore selected work <FiArrowUpRight size={16} /></span></ScrollLink>
+              </Magnetic>
+              <Magnetic>
+                <ScrollLink to="contact"><span className="btn-ghost-dark text-sm">Get in touch</span></ScrollLink>
+              </Magnetic>
+              <button type="button" onClick={copyEmail} className="inline-flex items-center gap-2 px-5 py-3 rounded-full font-mono text-xs text-white/70 border border-white/12 hover:border-brand-mist hover:text-brand-mist transition-colors" aria-label="Copy email">
+                {copied ? <FiCheck size={14} /> : <FiCopy size={14} />}
+                {copied ? 'Copied!' : 'hello@devingundaniya.com'}
               </button>
             </div>
 
-            {/* Social Connect Strip */}
-            <div className="hero-fade flex items-center gap-4 pt-2">
-              <span className="text-xs font-mono uppercase text-slate-400 tracking-wider font-semibold">Connect:</span>
-              <div className="flex items-center gap-2">
-                {socialLinks.map(({ icon: Icon, href, label }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:text-brand hover:border-brand hover:bg-emerald-50/50 transition-all shadow-sm"
-                  >
-                    <Icon size={17} />
-                  </a>
-                ))}
-              </div>
+            <div className="hero-fade mt-7 flex items-center gap-3" style={{ opacity: 0 }}>
+              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/40">Connect</span>
+              <span className="h-px w-10 bg-white/15" />
+              {[
+                { icon: FiGithub, href: 'https://github.com/devinpatel27', label: 'GitHub' },
+                { icon: FiLinkedin, href: 'https://linkedin.com/in/devin-gundaniya', label: 'LinkedIn' },
+                { icon: FiMail, href: 'mailto:hello@devingundaniya.com', label: 'Email' },
+              ].map(({ icon: Icon, href, label }) => (
+                <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="w-10 h-10 rounded-full border border-white/12 flex items-center justify-center text-white/70 hover:text-ink-950 hover:bg-brand-mist hover:border-brand-mist transition-all">
+                  <Icon size={16} />
+                </a>
+              ))}
             </div>
           </div>
 
-          {/* Right Column: Clean Editorial Photo Frame */}
-          <div className="relative flex justify-center lg:justify-end">
-            <div
-              ref={photoCardRef}
-              className="relative w-full max-w-[380px] sm:max-w-[420px] rounded-3xl p-3 bg-white border border-slate-200/90 shadow-elevated group"
-            >
-              <div className="relative rounded-2xl overflow-hidden bg-slate-100 aspect-[4/5] flex items-end">
-                <img
-                  src="/hero-devin.png"
-                  alt="Devin Gundaniya at his development workspace"
-                  className="w-full h-full object-cover object-center block transform group-hover:scale-[1.03] transition-transform duration-500 ease-out"
-                  loading="eager"
-                  fetchPriority="high"
-                />
-
-                {/* Floating Overlay Badge */}
-                <div className="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-white/95 border border-slate-200/80 backdrop-blur-md flex items-center justify-between shadow-md">
-                  <div>
-                    <span className="text-[10px] font-mono uppercase text-brand font-bold tracking-wider block">
-                      AI &amp; Full-Stack Engineer
-                    </span>
-                    <span className="text-xs font-bold text-slate-900 block">
-                      Devin Gundaniya
-                    </span>
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-brand-soft text-brand text-[10px] font-mono font-bold border border-brand-border">
-                    4+ Years Exp
-                  </span>
-                </div>
+          {/* Portrait + terminal — photo stays fully visible, readout sits below it */}
+          <div className="hero-portrait relative w-full max-w-[440px] justify-self-center lg:justify-self-end" style={{ opacity: 0 }}>
+            <div className="relative rounded-[1.6rem] overflow-hidden border border-white/12 bg-ink-900 shadow-ink">
+              <div className="flex items-center gap-1.5 px-4 py-3 border-b border-white/10 bg-white/[0.03]">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" /><span className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" /><span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
+                <span className="ml-3 font-mono text-[11px] text-white/40 truncate">devin@terminal — eval harness</span>
               </div>
-
-              {/* Floating Top-Right Mini Chip */}
-              <div className="absolute -top-3 -right-3 px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-brand text-[11px] font-mono font-bold shadow-card flex items-center gap-1.5">
-                <FiCpu size={14} />
-                <span>AI Benchmarks</span>
+              <img src="/hero-devin.png" alt="Devin Gundaniya at his development workspace" className="block w-full aspect-[4/3] object-cover object-center" loading="eager" fetchPriority="high" />
+              <div className="border-t border-white/10 px-4 py-3.5 font-mono text-[12px] leading-relaxed bg-ink-950">
+                <p className="text-white/40 truncate">$ terminal-bench run --agent frontier</p>
+                <p className="text-brand-mist">✓ 50+ tasks · hermetic docker · <span className="text-white/80">pass-rate <strong className="text-brand-mist">98.8%</strong></span></p>
               </div>
             </div>
+            <div className="absolute -top-3 right-4 px-3.5 py-2 rounded-xl bg-brand-mist text-ink-950 font-mono text-[11px] font-bold rotate-3 shadow-ink">AI BENCHMARKS ● LIVE</div>
           </div>
         </div>
 
-        {/* Telemetry Row */}
-        <div className="mt-14 sm:mt-16 pt-8 border-t border-slate-200/80 grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-          {stats.map((stat, i) => (
-            <div key={stat.label} className="space-y-1">
-              <div
-                ref={(el) => {
-                  statsRef.current[i] = el
-                }}
-                className="display-font text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight"
-              >
-                0{stat.suffix}
-              </div>
-              <div className="text-xs font-mono uppercase tracking-wider text-brand font-bold">
-                {stat.label}
-              </div>
-              <div className="text-xs text-slate-500">
-                {stat.desc}
-              </div>
+        {/* Stats */}
+        <div className="mt-12 sm:mt-14 pt-8 border-t border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-6">
+          {stats.map((s, i) => (
+            <div key={s.label} className="hero-fade" style={{ opacity: 0 }}>
+              <div ref={(el) => { statsRef.current[i] = el }} className="display-font text-4xl sm:text-5xl font-extrabold tabular-nums">0{s.suffix}</div>
+              <div className="mt-1 font-mono text-[11px] uppercase tracking-[0.22em] text-brand-mist">{s.label}</div>
+              <div className="text-[13px] text-white/45">{s.desc}</div>
             </div>
           ))}
         </div>
+
+        <div className="hero-fade mt-10 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.24em] text-white/40" style={{ opacity: 0 }}>
+          <span className="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center animate-bounce"><FiArrowDown size={14} /></span>
+          Scroll — the story unfolds
+        </div>
       </div>
 
-      {/* Kinetic Infinite Marquee Strip */}
-      <Marquee items={marqueeItems} />
+      <div className="relative z-10 mt-4">
+        <Marquee items={marqueeItems} dark />
+      </div>
     </section>
   )
 }

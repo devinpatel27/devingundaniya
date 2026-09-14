@@ -7,13 +7,21 @@ export default {
         display: ['Outfit', 'sans-serif'],
         sans: ['Plus Jakarta Sans', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+        serifAccent: ['Instrument Serif', 'Georgia', 'serif'],
       },
       colors: {
+        paper: {
+          DEFAULT: '#EFEDE6',
+          soft: '#F6F4EE',
+          deep: '#E6E2D6',
+        },
         ink: {
-          DEFAULT: '#0f172a',
-          900: '#0f172a',
-          800: '#1e293b',
-          700: '#334155',
+          DEFAULT: '#090E0D',
+          950: '#090E0D',
+          900: '#0E1514',
+          850: '#131C1B',
+          800: '#1A2423',
+          700: '#2A3836',
           600: '#475569',
           500: '#64748b',
           400: '#94a3b8',
@@ -24,10 +32,11 @@ export default {
         },
         brand: {
           DEFAULT: '#0f766e',
-          deep: '#115e59',
-          light: '#0d9488',
-          soft: '#f0fdfa',
-          border: '#ccfbf1',
+          deep: '#0B4F4A',
+          light: '#14B8A6',
+          mist: '#5EEAD4',
+          soft: '#EFFDF9',
+          border: '#B9E9DF',
         },
         emerald: {
           50: '#ecfdf5',
@@ -58,6 +67,7 @@ export default {
         'card-hover': '0 12px 30px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04)',
         elevated: '0 20px 40px -8px rgba(15, 23, 42, 0.1)',
         brand: '0 4px 14px rgba(15, 118, 110, 0.25)',
+        ink: '0 24px 60px -12px rgba(9,14,13,0.45)',
       },
       borderRadius: {
         '2xl': '1rem',
@@ -68,7 +78,8 @@ export default {
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         float: 'float 6s ease-in-out infinite',
         'spin-slow': 'spin 20s linear infinite',
-        marquee: 'marquee 25s linear infinite',
+        marquee: 'marquee 28s linear infinite',
+        'marquee-slow': 'marquee 48s linear infinite',
       },
       keyframes: {
         float: {

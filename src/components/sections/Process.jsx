@@ -1,106 +1,40 @@
-import {
-  FiCheckCircle,
-  FiCode,
-  FiLayers,
-  FiShield,
-  FiZap,
-} from 'react-icons/fi'
+import { FiCheckCircle, FiCode, FiLayers, FiShield, FiZap } from 'react-icons/fi'
 import SectionHeader from '../SectionHeader'
 
 const steps = [
-  {
-    step: '01',
-    title: 'Architecture & System Blueprint',
-    subtitle: 'Laying robust foundations before writing code',
-    description:
-      'Analyzing requirements, designing normalized MongoDB / PostgreSQL schemas, defining REST / GraphQL contracts, and drafting clean microservice boundaries.',
-    icon: FiLayers,
-    bullets: ['Database Schema & Indexing', 'API Contract Specification', 'State & Auth Flow Modeling'],
-  },
-  {
-    step: '02',
-    title: 'Rapid Full-Stack Engineering',
-    subtitle: 'Building responsive frontends & high-throughput backends',
-    description:
-      'Iterative implementation using React 18, Next.js, Node.js, and FastAPI. Writing type-safe, modular, and maintainable code with high performance.',
-    icon: FiCode,
-    bullets: ['Reusable Component Architecture', 'Optimized Async Endpoints', 'Real-time WebSocket Layer'],
-  },
-  {
-    step: '03',
-    title: 'Deterministic Testing & AI Eval',
-    subtitle: 'Zero-tolerance for flakiness or regressions',
-    description:
-      'Executing comprehensive test suites with Pytest and Jest in hermetic Docker containers. Crafting deterministic verifiers and benchmark scenarios.',
-    icon: FiShield,
-    bullets: ['Hermetic Docker Testbeds', 'Automated Integration Tests', 'AI Failure Mode Analysis'],
-  },
-  {
-    step: '04',
-    title: 'CI/CD, Cloud & Deployment',
-    subtitle: 'Shipping to production with automated pipelines',
-    description:
-      'Containerizing with Docker, setting up automated GitHub Actions CI/CD workflows, deploying to AWS / Vercel, and configuring telemetry monitoring.',
-    icon: FiZap,
-    bullets: ['Docker Containerization', 'Automated GitHub Actions', 'Uptime & Error Telemetry'],
-  },
+  { n: '01', icon: FiLayers, title: 'Blueprint', sub: 'Architecture before code', desc: 'Requirements, normalized schemas, REST / GraphQL contracts and microservice boundaries.', points: ['Schema & indexing', 'API contracts', 'Auth & state modeling'] },
+  { n: '02', icon: FiCode, title: 'Build', sub: 'Rapid full-stack engineering', desc: 'Iterative React 18, Next.js, Node and FastAPI — type-safe, modular, high-performance.', points: ['Reusable components', 'Async endpoints', 'Realtime layer'] },
+  { n: '03', icon: FiShield, title: 'Verify', sub: 'Zero tolerance for flake', desc: 'Pytest & Jest in hermetic Docker — deterministic verifiers and benchmark scenarios.', points: ['Docker testbeds', 'Integration tests', 'Failure analysis'] },
+  { n: '04', icon: FiZap, title: 'Ship', sub: 'CI/CD to production', desc: 'Dockerized builds, GitHub Actions pipelines, AWS / Vercel deploys and telemetry.', points: ['Containerization', 'Actions pipelines', 'Uptime telemetry'] },
 ]
 
 export default function Process() {
   return (
-    <section id="process" className="section-padding relative overflow-hidden bg-white border-t border-slate-200/80">
-      <div className="container-max relative z-10">
-        <SectionHeader
-          badge="Engineering Methodology"
-          title="How I Build, Test & "
-          titleAccent="Ship Systems"
-          subtitle="A disciplined 4-stage engineering lifecycle designed for scale, maintainability, and deterministic quality."
-        />
+    <section id="process" className="section-padding bg-ink-950 text-[#F6F4EE] relative overflow-hidden noise" aria-label="Engineering process">
+      <div className="absolute inset-0 bg-blueprint" aria-hidden="true" />
+      <div className="container-wide relative z-10">
+        <SectionHeader dark index="06" eyebrow="Method — how I ship" title="Build, test," serifAccent="ship, repeat" subtitle="A disciplined four-phase lifecycle for scale, maintainability and deterministic quality." />
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 relative">
+        <ol className="grid md:grid-cols-2 xl:grid-cols-4 gap-4 list-none">
           {steps.map((s) => {
             const Icon = s.icon
             return (
-              <div
-                key={s.step}
-                data-animate
-                className="surface-card p-6 sm:p-7 flex flex-col justify-between"
-              >
-                {/* Step Number Top Badge */}
-                <div>
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="w-12 h-12 rounded-2xl bg-brand-soft border border-brand-border flex items-center justify-center text-brand">
-                      <Icon size={22} />
-                    </div>
-                    <span className="font-mono text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                      PHASE {s.step}
-                    </span>
-                  </div>
-
-                  <h3 className="display-font text-xl font-bold text-slate-900 mb-1.5">
-                    {s.title}
-                  </h3>
-                  <p className="text-brand text-xs font-mono mb-3 font-semibold">
-                    {s.subtitle}
-                  </p>
-                  <p className="text-slate-500 text-xs sm:text-sm leading-relaxed mb-6">
-                    {s.description}
-                  </p>
-                </div>
-
-                {/* Bullets */}
-                <div className="pt-4 border-t border-slate-100 space-y-2">
-                  {s.bullets.map((b) => (
-                    <div key={b} className="flex items-center gap-2 text-xs text-slate-700 font-mono">
-                      <FiCheckCircle size={13} className="text-brand flex-shrink-0" />
-                      <span>{b}</span>
-                    </div>
+              <li key={s.n} data-reveal className="group relative rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-7 overflow-hidden hover:border-brand-mist/50 hover:bg-white/[0.06] transition-all duration-300">
+                <span className="display-font absolute -top-3 right-4 text-[5.5rem] font-extrabold text-white/[0.06] group-hover:text-brand-mist/15 transition-colors leading-none select-none" aria-hidden="true">{s.n}</span>
+                <span className="w-12 h-12 rounded-2xl bg-brand-mist text-ink-950 flex items-center justify-center mb-6"><Icon size={21} /></span>
+                <p className="font-mono text-[11px] tracking-[0.24em] text-brand-mist mb-1">PHASE {s.n}</p>
+                <h3 className="display-font text-2xl font-extrabold mb-1">{s.title}</h3>
+                <p className="font-mono text-xs text-white/45 mb-3">{s.sub}</p>
+                <p className="text-white/60 text-[13.5px] leading-relaxed mb-6">{s.desc}</p>
+                <ul className="pt-4 border-t border-white/10 space-y-2">
+                  {s.points.map((p) => (
+                    <li key={p} className="flex items-center gap-2 font-mono text-xs text-white/70"><FiCheckCircle size={13} className="text-brand-mist shrink-0" />{p}</li>
                   ))}
-                </div>
-              </div>
+                </ul>
+              </li>
             )
           })}
-        </div>
+        </ol>
       </div>
     </section>
   )
