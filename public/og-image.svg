@@ -1,19 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#020617"/>
-      <stop offset="100%" style="stop-color:#0f172a"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101715"/>
+      <stop offset="1" stop-color="#090E0D"/>
     </linearGradient>
-    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#60a5fa"/>
-      <stop offset="100%" style="stop-color:#a855f7"/>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0F766E"/>
+      <stop offset="1" stop-color="#5EEAD4"/>
     </linearGradient>
   </defs>
+
   <rect width="1200" height="630" fill="url(#bg)"/>
-  <circle cx="200" cy="150" r="120" fill="#3b82f6" opacity="0.08"/>
-  <circle cx="1000" cy="480" r="160" fill="#a855f7" opacity="0.08"/>
-  <text x="600" y="260" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="64" font-weight="800" fill="url(#accent)">Devin Gundaniya</text>
-  <text x="600" y="330" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="28" font-weight="500" fill="#94a3b8">Software Engineer &amp; AI Evaluation Engineer</text>
-  <text x="600" y="390" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="20" fill="#64748b">React · Node.js · Python · LLMs · Docker</text>
-  <rect x="450" y="440" width="300" height="4" rx="2" fill="url(#accent)" opacity="0.6"/>
+
+  <!-- blueprint grid -->
+  <g stroke="#ffffff" stroke-opacity="0.04">
+    <path d="M0 90H1200M0 180H1200M0 270H1200M0 360H1200M0 450H1200M0 540H1200"/>
+    <path d="M120 0V630M240 0V630M360 0V630M480 0V630M600 0V630M720 0V630M840 0V630M960 0V630M1080 0V630"/>
+  </g>
+
+  <circle cx="1030" cy="140" r="240" fill="#0F766E" opacity="0.14"/>
+  <circle cx="150" cy="540" r="180" fill="#5EEAD4" opacity="0.06"/>
+
+  <!-- wordmark -->
+  <text x="96" y="240" font-family="Outfit, Arial, sans-serif" font-size="108" font-weight="800" letter-spacing="-2" fill="#F6F4EE">Devin Gundaniya</text>
+  <text x="96" y="330" font-family="Outfit, Arial, sans-serif" font-size="40" font-weight="400" font-style="italic" fill="#5EEAD4">Software Engineer Ã— AI Evaluation Engineer</text>
+
+  <text x="96" y="470" font-family="'JetBrains Mono', monospace" font-size="26" letter-spacing="4" fill="#9fb3ae">REACT Â· NODE.JS Â· PYTHON Â· LLM BENCHMARKS Â· DOCKER</text>
+
+  <rect x="96" y="510" width="220" height="5" rx="2.5" fill="url(#accent)"/>
+
+  <text x="96" y="580" font-family="'JetBrains Mono', monospace" font-size="20" letter-spacing="3" fill="#5a6b68">devingundaniya.com</text>
 </svg>

@@ -1,11 +1,11 @@
 {
-  "name": "Devin Gundaniya",
+  "name": "Devin Gundaniya — Software Engineer & AI Evaluation Engineer",
   "short_name": "Devin",
-  "description": "Software Engineer & AI Evaluation Engineer portfolio",
+  "description": "Software Engineer & AI Evaluation Engineer — 4+ years building SaaS with React, Node.js, Python and LLM benchmarks (TerminalBench, Docker).",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4f6f5",
-  "theme_color": "#0f766e",
+  "background_color": "#F6F4EE",
+  "theme_color": "#090E0D",
   "icons": [
     {
       "src": "/favicon.ico",
