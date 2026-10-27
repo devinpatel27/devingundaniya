@@ -11,6 +11,7 @@ import Certificates from './components/sections/Certificates'
 import Contact from './components/sections/Contact'
 import Experience from './components/sections/Experience'
 import Hero from './components/sections/Hero'
+import AppShowcase from './components/sections/AppShowcase'
 import Process from './components/sections/Process'
 import ProjectsStack from './components/sections/ProjectsStack'
 import Services from './components/sections/Services'
@@ -97,6 +98,7 @@ function App() {
       <Navbar loaded={loaded} />
       <main id="main">
         <Hero started={loaded} />
+        <AppShowcase />
         <AboutScrolly />
         <ProjectsStack />
         <AiEvaluation />
