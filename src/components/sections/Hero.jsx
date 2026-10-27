@@ -102,7 +102,7 @@ export default function Hero({ started }) {
 
             <div className="hero-fade mt-8 flex flex-wrap items-center gap-3" style={{ opacity: 0 }}>
               <Magnetic>
-                <ScrollLink to="projects"><span className="btn-ink text-sm">Explore selected work <FiArrowUpRight size={16} /></span></ScrollLink>
+                <ScrollLink to="app-showcase"><span className="btn-ink text-sm">Explore the apps <FiArrowUpRight size={16} /></span></ScrollLink>
               </Magnetic>
               <Magnetic>
                 <ScrollLink to="contact"><span className="btn-ghost-dark text-sm">Get in touch</span></ScrollLink>
@@ -148,8 +148,8 @@ export default function Hero({ started }) {
         {/* Stats */}
         <div className="mt-12 sm:mt-14 pt-8 border-t border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-6">
           {stats.map((s, i) => (
-            <div key={s.label} className="hero-fade" style={{ opacity: 0 }}>
-              <div ref={(el) => { statsRef.current[i] = el }} className="display-font text-4xl sm:text-5xl font-extrabold tabular-nums">0{s.suffix}</div>
+            <div key={s.label} className="hero-fade hero-stat" style={{ opacity: 0 }}>
+              <div ref={(el) => { statsRef.current[i] = el }} className="display-font text-4xl sm:text-5xl font-extrabold tabular-nums">{s.value}{s.suffix}</div>
               <div className="mt-1 font-mono text-[11px] uppercase tracking-[0.22em] text-brand-mist">{s.label}</div>
               <div className="text-[13px] text-white/45">{s.desc}</div>
             </div>
