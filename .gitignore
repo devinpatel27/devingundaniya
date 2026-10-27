@@ -4,7 +4,6 @@ node_modules
 dist
 hostinger-public
 hostinger-upload.zip
-.env
-.env.local
 .DS_Store
 *.log
+config.bat
