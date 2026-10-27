@@ -1,7 +1,7 @@
 .app-showcase {
   background: radial-gradient(ellipse at 90% 0%, #dceae0 0, transparent 45%), #f6f4ee;
 }
-.showcase-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 40px; }
+.showcase-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 28px; }
 .showcase-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
 .showcase-selector button { display: flex; align-items: center; gap: 14px; padding: 13px 20px; border: 1px solid #d9ded5; border-radius: 100px; font-size: 13px; font-weight: 600; background: #fff9; transition: background .25s, color .25s, transform .25s; }
 .showcase-selector button:hover { transform: translateY(-2px); border-color: #0f766e; }

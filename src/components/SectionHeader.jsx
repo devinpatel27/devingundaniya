@@ -10,7 +10,7 @@ export default function SectionHeader({
 }) {
   return (
     <div
-      className={`${align === 'center' ? 'text-center items-center' : 'text-left items-start'} flex flex-col mb-12 sm:mb-16`}
+      className={`${align === 'center' ? 'text-center items-center' : 'text-left items-start'} flex flex-col mb-8 sm:mb-10`}
       data-reveal
     >
       <div className={`eyebrow mb-5 ${dark ? 'text-brand-mist' : 'text-brand-deep'}`}>

@@ -128,7 +128,7 @@
   }
 
   .section-padding {
-    @apply py-20 sm:py-28 md:py-36;
+    @apply py-12 sm:py-16 md:py-20;
   }
 
   .display-font {
