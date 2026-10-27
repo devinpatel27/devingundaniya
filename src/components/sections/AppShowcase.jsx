@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { FiArrowUpRight, FiBarChart2, FiCheck, FiChevronDown, FiCpu, FiGrid, FiMoreHorizontal, FiPlus, FiSearch, FiUsers, FiZap } from 'react-icons/fi'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { FiArrowUpRight, FiBarChart2, FiCheck, FiChevronDown, FiCpu, FiGrid, FiMoreHorizontal, FiPause, FiPlay, FiPlus, FiSearch, FiUsers, FiZap } from 'react-icons/fi'
 import ScrollLink from '../ScrollLink'
 import './AppShowcase.css'
 
@@ -87,34 +87,107 @@ function AnalyticsArtwork() {
   )
 }
 
-export default function AppShowcase() {
-  const [active, setActive] = useState(0)
-  const app = apps[active]
+function ProductArtwork({ app }) {
+  const viewportRef = useRef(null)
+  const canvasRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current
+    const canvas = canvasRef.current
+    const fit = () => {
+      const scale = Math.min(viewport.clientWidth / 650, viewport.clientHeight / canvas.offsetHeight, 1.2)
+      canvas.style.setProperty('--art-scale', scale)
+    }
+    const observer = new ResizeObserver(fit)
+    observer.observe(viewport)
+    observer.observe(canvas)
+    fit()
+    return () => observer.disconnect()
+  }, [])
 
   return (
-    <section id="app-showcase" className="app-showcase section-padding" aria-labelledby="showcase-title" style={{ '--app-accent': app.accent }}>
+    <div className="showcase-art">
+      <div className="showcase-art-viewport" ref={viewportRef}>
+        <div className="showcase-art-canvas" ref={canvasRef}>
+          {app.image ? <figure className="product-image"><img src={app.image} alt={app.imageAlt} width={app.id === 'cabotto' ? 1580 : 766} height={app.id === 'cabotto' ? 887 : 695} decoding="async" /><figcaption>{app.name} / Web & mobile experience</figcaption></figure> : app.id === 'crm' ? <CrmArtwork /> : <AnalyticsArtwork />}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function AppShowcase() {
+  const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const [pageVisible, setPageVisible] = useState(true)
+  const [reducedMotion, setReducedMotion] = useState(false)
+  const sectionRef = useRef(null)
+
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const updateMotion = () => {
+      setReducedMotion(motion.matches)
+      if (motion.matches) setPaused(true)
+    }
+    const updateVisibility = () => setPageVisible(!document.hidden)
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.15 })
+    observer.observe(sectionRef.current)
+    motion.addEventListener('change', updateMotion)
+    document.addEventListener('visibilitychange', updateVisibility)
+    updateMotion()
+    updateVisibility()
+    return () => {
+      observer.disconnect()
+      motion.removeEventListener('change', updateMotion)
+      document.removeEventListener('visibilitychange', updateVisibility)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (paused || hovered || focused || !visible || !pageVisible || reducedMotion) return
+    const timer = window.setTimeout(() => setActive(index => (index + 1) % apps.length), 7000)
+    return () => window.clearTimeout(timer)
+  }, [active, paused, hovered, focused, visible, pageVisible, reducedMotion])
+
+  const selectApp = index => {
+    setActive(index)
+    setPaused(true)
+  }
+
+  return (
+    <section ref={sectionRef} id="app-showcase" className="app-showcase section-padding" aria-labelledby="showcase-title" aria-roledescription="carousel">
       <div className="container-wide">
         <div className="showcase-heading" data-reveal>
           <div><p className="eyebrow text-brand-deep mb-5"><span className="eyebrow-line" /> From idea to experience</p><h2 id="showcase-title" className="display-font text-[clamp(2.5rem,5.5vw,5rem)] font-semibold leading-[1.02]">Different products.<br /><span className="serif-accent text-brand-deep">Distinct experiences.</span></h2></div>
           <p className="max-w-sm text-slate-600 text-[15px] leading-relaxed">Creator communities, climate connections, intelligent sales, and live analytics. Every product deserves an experience of its own.</p>
         </div>
-        <div className="showcase-selector" role="group" aria-label="Choose an app preview">
-          {apps.map((item, i) => <button key={item.id} type="button" aria-pressed={active === i} aria-controls="app-preview" onClick={() => setActive(i)} className={active === i ? 'is-active' : ''}><span className="font-mono text-[10px] opacity-50">0{i + 1}</span>{item.name}<FiArrowUpRight aria-hidden="true" /></button>)}
-        </div>
-        <div id="app-preview" className={`showcase-banner showcase-${app.id}`}>
-          <div className="showcase-copy">
-            <span className="showcase-kicker"><span /> {app.type}</span>
-            <h3 className="display-font whitespace-pre-line">{app.title}</h3>
-            <p>{app.description}</p>
-            <ScrollLink to="projects" className="showcase-link">Explore selected work <FiArrowUpRight /></ScrollLink>
-            <div className="showcase-tech">{app.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+        <div className="showcase-controls">
+          <div className="showcase-selector" role="group" aria-label="Choose an app preview">
+            {apps.map((item, i) => <button key={item.id} type="button" aria-pressed={active === i} aria-controls="app-preview" onClick={() => selectApp(i)} className={active === i ? 'is-active' : ''}><span className="font-mono text-[10px] opacity-50">0{i + 1}</span>{item.name}<FiArrowUpRight aria-hidden="true" /></button>)}
           </div>
-          <div className="showcase-art" key={app.id}>
-            {app.image ? <figure className="product-image"><img src={app.image} alt={app.imageAlt} width={app.id === 'cabotto' ? 1580 : 766} height={app.id === 'cabotto' ? 887 : 695} loading="lazy" decoding="async" /><figcaption>{app.name} / Web & mobile experience</figcaption></figure> : app.id === 'crm' ? <CrmArtwork /> : <AnalyticsArtwork />}
-          </div>
-          <div className="showcase-caption"><span>{app.caption} / {app.name.toUpperCase()}</span><span>{app.note}</span></div>
+          {!reducedMotion && <button type="button" className="showcase-rotation" onClick={() => setPaused(value => !value)} aria-label={paused ? 'Play automatic product rotation' : 'Pause automatic product rotation'}>{paused ? <FiPlay /> : <FiPause />}<span>{paused ? 'Play' : 'Auto'}</span></button>}
         </div>
-        <div className="showcase-features" aria-live="polite">{app.features.map((feature, i) => <div key={feature}><span className="font-mono text-xs text-brand">0{i + 1}</span><FiCheck className="text-brand" /><span>{feature}</span></div>)}</div>
+        <div id="app-preview" className="showcase-stage" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }}>
+          {apps.map((app, index) => (
+            <div key={app.id} className={`showcase-slide ${active === index ? 'is-active' : ''}`} aria-hidden={active !== index} inert={active !== index ? '' : undefined} style={{ '--app-accent': app.accent }}>
+              <div className={`showcase-banner showcase-${app.id}`}>
+                <div className="showcase-copy">
+                  <span className="showcase-kicker"><span /> {app.type}</span>
+                  <h3 className="display-font whitespace-pre-line">{app.title}</h3>
+                  <p>{app.description}</p>
+                  <ScrollLink to="projects" className="showcase-link">Explore selected work <FiArrowUpRight /></ScrollLink>
+                  <div className="showcase-tech">{app.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+                </div>
+                <ProductArtwork app={app} />
+                <div className="showcase-caption"><span>{app.caption} / {app.name.toUpperCase()}</span><span>{app.note}</span></div>
+              </div>
+              <div className="showcase-features">{app.features.map((feature, i) => <div key={feature}><span className="font-mono text-xs text-brand">0{i + 1}</span><FiCheck className="text-brand" /><span>{feature}</span></div>)}</div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   )
