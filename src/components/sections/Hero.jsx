@@ -35,16 +35,13 @@ export default function Hero({ started }) {
   useEffect(() => {
     if (!started) return
     const { gsap } = getGsap()
-    if (prefersReducedMotion()) {
-      gsap.set('.hero-line > span', { y: '0%' })
-      gsap.set('.hero-fade', { autoAlpha: 1, y: 0 })
-      return
-    }
+    // Mobile and reduced-motion visitors get the complete hero immediately.
+    if (prefersReducedMotion() || window.matchMedia('(max-width: 767px)').matches) return
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power4.out' }, delay: 0.15 })
-      tl.to('.hero-line > span', { y: '0%', duration: 1.1, stagger: 0.12 })
-        .fromTo('.hero-fade', { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.09, ease: 'power3.out' }, '-=0.6')
-        .fromTo('.hero-portrait', { autoAlpha: 0, y: 40, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1, ease: 'power3.out' }, '-=0.7')
+      tl.fromTo('.hero-line > span', { y: 14 }, { y: 0, duration: 0.8, stagger: 0.1 })
+        .fromTo('.hero-fade', { opacity: 0.65, y: 16 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.06 }, '-=0.5')
+        .fromTo('.hero-portrait', { y: 20, scale: 0.98 }, { y: 0, scale: 1, duration: 0.8 }, '-=0.6')
 
       statsRef.current.forEach((el, i) => {
         if (!el) return
@@ -73,7 +70,7 @@ export default function Hero({ started }) {
 
       <div className="container-wide relative z-10 pt-28 sm:pt-36 pb-10">
         {/* Top meta row */}
-        <div className="hero-fade flex flex-wrap items-center gap-3 mb-8 sm:mb-10" style={{ opacity: 0 }}>
+        <div className="hero-fade flex flex-wrap items-center gap-3 mb-8 sm:mb-10">
           <span className="badge-dark"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Available for full-time & freelance</span>
           <span className="hidden sm:inline-flex badge-dark !text-white/60">Ahmedabad, IN {time && `· ${time} IST`}</span>
           <span className="hidden md:inline-flex ml-auto font-mono text-[11px] tracking-[0.24em] text-white/40 uppercase">Folio — 2026 / Vol.01</span>
@@ -81,7 +78,7 @@ export default function Hero({ started }) {
 
         <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-12 items-center">
           <div className="min-w-0">
-            <p className="hero-fade font-mono text-[12px] tracking-[0.28em] uppercase text-brand-mist mb-5" style={{ opacity: 0 }}>
+            <p className="hero-fade font-mono text-[12px] tracking-[0.28em] uppercase text-brand-mist mb-5">
               — Software × AI Evaluation Engineer
             </p>
             <h1 className="display-font font-extrabold leading-[0.95] tracking-tight text-[clamp(2.6rem,6vw,5.25rem)]">
@@ -94,13 +91,13 @@ export default function Hero({ started }) {
               full-stack development with React, Node.js and Python, and LLM benchmark engineering with TerminalBench and Docker.
             </p>
 
-            <p className="hero-fade mt-7 max-w-xl text-white/65 text-[15px] sm:text-lg leading-relaxed" style={{ opacity: 0 }}>
+            <p className="hero-fade mt-7 max-w-xl text-white/65 text-[15px] sm:text-lg leading-relaxed">
               4+ years engineering scalable SaaS with <strong className="text-white">React, Node.js & Python</strong> — and
               designing deterministic <strong className="text-white">TerminalBench benchmarks</strong> that evaluate
               frontier AI coding agents in Linux & Docker.
             </p>
 
-            <div className="hero-fade mt-8 flex flex-wrap items-center gap-3" style={{ opacity: 0 }}>
+            <div className="hero-fade mt-8 flex flex-wrap items-center gap-3">
               <Magnetic>
                 <ScrollLink to="app-showcase"><span className="btn-ink text-sm">Explore the apps <FiArrowUpRight size={16} /></span></ScrollLink>
               </Magnetic>
@@ -113,7 +110,7 @@ export default function Hero({ started }) {
               </button>
             </div>
 
-            <div className="hero-fade mt-7 flex items-center gap-3" style={{ opacity: 0 }}>
+            <div className="hero-fade mt-7 flex items-center gap-3">
               <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/40">Connect</span>
               <span className="h-px w-10 bg-white/15" />
               {[
@@ -129,7 +126,7 @@ export default function Hero({ started }) {
           </div>
 
           {/* Portrait + terminal — photo stays fully visible, readout sits below it */}
-          <div className="hero-portrait relative w-full max-w-[440px] justify-self-center lg:justify-self-end" style={{ opacity: 0 }}>
+          <div className="hero-portrait relative w-full max-w-[440px] justify-self-center lg:justify-self-end">
             <div className="relative rounded-[1.6rem] overflow-hidden border border-white/12 bg-ink-900 shadow-ink">
               <div className="flex items-center gap-1.5 px-4 py-3 border-b border-white/10 bg-white/[0.03]">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" /><span className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" /><span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
@@ -148,7 +145,7 @@ export default function Hero({ started }) {
         {/* Stats */}
         <div className="mt-12 sm:mt-14 pt-8 border-t border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-6">
           {stats.map((s, i) => (
-            <div key={s.label} className="hero-fade hero-stat" style={{ opacity: 0 }}>
+            <div key={s.label} className="hero-fade hero-stat">
               <div ref={(el) => { statsRef.current[i] = el }} className="display-font text-4xl sm:text-5xl font-extrabold tabular-nums">{s.value}{s.suffix}</div>
               <div className="mt-1 font-mono text-[11px] uppercase tracking-[0.22em] text-brand-mist">{s.label}</div>
               <div className="text-[13px] text-white/45">{s.desc}</div>
@@ -156,7 +153,7 @@ export default function Hero({ started }) {
           ))}
         </div>
 
-        <div className="hero-fade mt-10 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.24em] text-white/40" style={{ opacity: 0 }}>
+        <div className="hero-fade mt-10 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.24em] text-white/40">
           <span className="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center animate-bounce"><FiArrowDown size={14} /></span>
           Scroll — the story unfolds
         </div>

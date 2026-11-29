@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Toaster } from 'react-hot-toast'
 import Cursor from './components/Cursor'
 import Footer from './components/Footer'
@@ -21,7 +21,15 @@ import { getGsap, prefersReducedMotion } from './lib/gsap'
 import { destroySmoothScroll, initSmoothScroll } from './lib/smoothScroll'
 
 function App() {
-  const [loaded, setLoaded] = useState(false)
+  const [loaded, setLoaded] = useState(() => prefersReducedMotion() || window.matchMedia('(max-width: 767px)').matches)
+  const finishLoading = useCallback(() => setLoaded(true), [])
+
+  useEffect(() => {
+    if (loaded) return
+    // Never leave the page behind an animation that did not finish.
+    const timeout = window.setTimeout(finishLoading, 3500)
+    return () => window.clearTimeout(timeout)
+  }, [loaded, finishLoading])
 
   useEffect(() => {
     initSmoothScroll()
@@ -87,7 +95,7 @@ function App() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[400] focus:bg-ink-950 focus:text-white focus:px-4 focus:py-2 focus:rounded-full focus:text-sm">
         Skip to content
       </a>
-      {!loaded && <Loader onDone={() => setLoaded(true)} />}
+      {!loaded && <Loader onDone={finishLoading} />}
       <Cursor />
       <Toaster
         position="top-right"

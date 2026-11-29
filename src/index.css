@@ -417,5 +417,6 @@
 
 .hero-stat { padding-left: 18px; border-left: 1px solid #5eead440; }
 #hero { background-image: radial-gradient(ellipse at 80% 40%, #173b2d88, transparent 60%); }
+#hero .hero-line > span { transform: none; }
 .surface-card:hover { transform: translateY(-4px); }
 .project-row:hover { background: #eaf2e87d; }

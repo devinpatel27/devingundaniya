@@ -46,7 +46,10 @@ export default function Loader({ onDone }) {
       })
     }, rootRef)
 
-    return () => ctx.revert()
+    return () => {
+      ctx.revert()
+      document.body.classList.remove('loader-locked')
+    }
   }, [onDone])
 
   return (
