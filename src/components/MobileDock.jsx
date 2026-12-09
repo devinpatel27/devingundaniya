@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { m } from 'framer-motion'
-import { FiHome, FiInstagram, FiLinkedin, FiPhone, FiShare2 } from 'react-icons/fi'
+import { FaWhatsapp } from 'react-icons/fa'
+import { FiHome, FiInstagram, FiLinkedin, FiShare2 } from 'react-icons/fi'
 import { dock } from '../data/site'
 import { onScrollProgress } from '../lib/scrollProgress'
 import { scrollToTop } from '../lib/smoothScroll'
@@ -10,14 +11,14 @@ const items = [
   { id: 'home', label: 'Home', icon: FiHome },
   { id: 'instagram', label: 'Instagram', icon: FiInstagram, href: dock.instagram, dot: true },
   { id: 'share', label: 'Share', icon: FiShare2, primary: true },
-  { id: 'call', label: 'Call', icon: FiPhone, href: `tel:${dock.phone}` },
+  { id: 'whatsapp', label: 'WhatsApp', icon: FaWhatsapp, href: `https://wa.me/${dock.phone.replace('+', '')}?text=${encodeURIComponent('Hi Devin, I found your portfolio and would like to connect.')}`, color: '#1fa855' },
   { id: 'linkedin', label: 'LinkedIn', icon: FiLinkedin, href: dock.linkedin },
 ]
 
 const buzz = () => { try { navigator.vibrate?.(8) } catch { /* not supported */ } }
 
 /**
- * Mobile-only bottom bar (hidden from md up): Home, Instagram, Share, Call, LinkedIn.
+ * Mobile-only bottom bar (hidden from md up): Home, Instagram, Share, WhatsApp, LinkedIn.
  * Engine: Framer Motion for the sliding highlight and tap feedback. It slides away while you
  * scroll down and comes back when you scroll up. No backdrop blur (keeps scrolling smooth).
  */
@@ -77,7 +78,7 @@ export default function MobileDock() {
                   className={`relative flex items-center justify-center rounded-full w-[52px] h-11 ${item.primary ? 'text-[#F6F4EE]' : 'text-ink-950'}`}
                 >
                   {item.primary && <span className="absolute inset-1 rounded-full bg-gradient-to-br from-brand to-brand-deep shadow-[0_6px_16px_-4px_rgba(15,118,110,0.7)]" aria-hidden="true" />}
-                  <Icon size={21} strokeWidth={2.2} className="relative" />
+                  <Icon size={21} strokeWidth={2.2} className="relative" style={item.color ? { color: item.color } : undefined} />
                   {item.dot && <span className="absolute top-2 right-3 w-2 h-2 rounded-full bg-signal ring-2 ring-[#F6F4EE] animate-pulse" aria-hidden="true" />}
                 </Tag>
               </m.span>

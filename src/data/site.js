@@ -4,19 +4,19 @@ import { FiGithub, FiLinkedin, FiMail } from 'react-icons/fi'
 
 /** Page chapters in order. `n` is the running folio number shown in section heads and the nav. */
 export const chapters = [
-  { id: 'about', label: 'About', n: '01' },
-  { id: 'expertise', label: 'Expertise', n: '02' },
-  { id: 'skills', label: 'Stack', n: '03' },
-  { id: 'experience', label: 'Journey', n: '04' },
-  { id: 'work', label: 'Work', n: '05' },
-  { id: 'arcade', label: 'Arcade', n: '06' },
+  { id: 'work', label: 'Work', n: '01' },
+  { id: 'arcade', label: 'Arcade', n: '02' },
+  { id: 'about', label: 'About', n: '03' },
+  { id: 'expertise', label: 'Expertise', n: '04' },
+  { id: 'skills', label: 'Stack', n: '05' },
+  { id: 'experience', label: 'Journey', n: '06' },
   { id: 'ai-eval', label: 'AI Lab', n: '07' },
   { id: 'testimonials', label: 'Voices', n: '08' },
   { id: 'contact', label: 'Contact', n: '09' },
 ]
 
 /** Chapters shown inline in the desktop navbar (the full list lives in the menu). */
-export const primaryNav = ['about', 'expertise', 'work', 'arcade', 'ai-eval'].map((id) => chapters.find((c) => c.id === id))
+export const primaryNav = ['work', 'arcade', 'about', 'expertise', 'ai-eval'].map((id) => chapters.find((c) => c.id === id))
 
 export const chapter = (id) => chapters.find((c) => c.id === id)
 

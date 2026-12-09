@@ -129,12 +129,12 @@ function App() {
         <main id="main" tabIndex={-1} className="outline-none">
           <Hero started={loaded} />
           <Suspense fallback={<SectionFallback />}>
+            <Work />
+            <GameArcade />
             <AboutScrolly />
             <Expertise />
             <Skills />
             <Experience />
-            <Work />
-            <GameArcade />
             <AiEvaluation />
             <Testimonials />
             <Contact />
