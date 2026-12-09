@@ -1,36 +1,29 @@
 import { useEffect, useState } from 'react'
+import { AnimatePresence, m } from 'framer-motion'
 import { FiArrowUpRight } from 'react-icons/fi'
 import Logo from './Logo'
-import Magnetic from './Magnetic'
 import ScrollLink from './ScrollLink'
+import { chapters, contact, primaryNav, socials } from '../data/site'
 import { getGsap } from '../lib/gsap'
-import { getLenis, scrollToId } from '../lib/smoothScroll'
+import { ease } from '../lib/motion/ease'
+import { onScrollProgress } from '../lib/scrollProgress'
+import { lockScroll, scrollToId, unlockScroll } from '../lib/smoothScroll'
 
-const navLinks = [
-  { label: 'Manifesto', to: 'about', index: '01' },
-  { label: 'Work', to: 'projects', index: '02' },
-  { label: 'AI Lab', to: 'ai-eval', index: '03' },
-  { label: 'Stack', to: 'skills', index: '04' },
-  { label: 'Journey', to: 'experience', index: '05' },
-  { label: 'Contact', to: 'contact', index: '06' },
-]
-
-const menuLinks = [{ label: 'Home', to: 'hero', index: '00' }, ...navLinks]
-
+/**
+ * Engines: GSAP for the one-off entrance; Framer Motion for the sliding active
+ * indicator (layoutId) and the menu's staggered links. Progress bar is pure CSS
+ * driven by --scroll-progress (see lib/scrollProgress.js).
+ */
 export default function Navbar({ loaded }) {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [progress, setProgress] = useState(0)
   const [active, setActive] = useState('hero')
+  const [hovered, setHovered] = useState(null)
   const [time, setTime] = useState('')
 
+  // One IST clock for the whole site
   useEffect(() => {
-    const tick = () => {
-      const now = new Date()
-      setTime(
-        now.toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true })
-      )
-    }
+    const tick = () => setTime(new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true }))
     tick()
     const t = setInterval(tick, 30000)
     return () => clearInterval(t)
@@ -39,169 +32,200 @@ export default function Navbar({ loaded }) {
   useEffect(() => {
     if (!loaded) return
     const { gsap } = getGsap()
-    gsap.fromTo('.site-nav-inner', { y: -32, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', delay: 0.15 })
+    gsap.fromTo('.site-nav-inner', { y: -32, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', delay: 0.1 })
   }, [loaded])
 
+  // Background change once scrolled (re-renders only when the boolean flips)
+  useEffect(() => onScrollProgress(({ y }) => setScrolled(y > 40)), [])
+
+  // Active chapter via IntersectionObserver; sections are lazy so we re-scan until all exist.
   useEffect(() => {
-    const ids = ['hero', ...navLinks.map((l) => l.to)]
-    const onScroll = () => {
-      const y = window.scrollY
-      const total = document.documentElement.scrollHeight - window.innerHeight
-      setProgress(total > 0 ? Math.min(100, (y / total) * 100) : 0)
-      setScrolled(y > 40)
-      let cur = 'hero'
-      for (const id of ids) {
+    const ids = ['hero', ...chapters.map((c) => c.id)]
+    const seen = new Set()
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: '-45% 0px -50% 0px' }
+    )
+    const scan = () => {
+      ids.forEach((id) => {
         const el = document.getElementById(id)
-        if (el && el.getBoundingClientRect().top <= 160) cur = id
-      }
-      setActive(cur)
+        if (el && !seen.has(id)) { seen.add(id); io.observe(el) }
+      })
+      return seen.size === ids.length
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
-    return () => window.removeEventListener('scroll', onScroll)
+    let tries = 0
+    const timer = window.setInterval(() => { if (scan() || ++tries > 20) window.clearInterval(timer) }, 500)
+    scan()
+    return () => { window.clearInterval(timer); io.disconnect() }
   }, [])
 
-  // Lock body scroll + pause Lenis while the fullscreen menu is open
+  // Shared scroll lock + Esc while the menu is open
   useEffect(() => {
-    const lenis = getLenis()
-    if (isOpen) {
-      document.body.classList.add('menu-open')
-      try { lenis?.stop() } catch { /* noop */ }
-    } else {
-      document.body.classList.remove('menu-open')
-      try { lenis?.start() } catch { /* noop */ }
-    }
+    if (!isOpen) return
+    lockScroll('menu')
     const onKey = (e) => e.key === 'Escape' && setIsOpen(false)
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => { unlockScroll('menu'); window.removeEventListener('keydown', onKey) }
   }, [isOpen])
 
-  // Close first (restarts Lenis), then scroll — scrolling while Lenis is stopped is a no-op
-  const handleNav = (to) => {
+  const navTo = (e, id) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
     setIsOpen(false)
-    window.setTimeout(() => scrollToId(to, -72), 90)
+    // Wait one frame so the menu's scroll lock is released before scrolling
+    window.setTimeout(() => {
+      scrollToId(id, -72)
+      window.history.replaceState(null, '', `#${id}`)
+    }, 60)
   }
 
   const toggleMenu = (e) => {
-    // Drop the sticky tap-focus ring seen on mobile after opening/closing
     e.currentTarget.blur()
     setIsOpen((v) => !v)
   }
 
+  const pill = hovered ?? active
+
   return (
     <>
-      <div className="scroll-progress-bar pointer-events-none" style={{ width: `${progress}%` }} aria-hidden="true" />
+      <div className="scroll-progress-bar pointer-events-none" aria-hidden="true" />
 
       <header className="fixed top-0 left-0 right-0 z-[90]">
         <div
-          className={`site-nav-inner transition-all duration-500 ${
-            scrolled || isOpen ? 'bg-ink-950/85 backdrop-blur-xl border-b border-white/10' : 'bg-transparent border-b border-transparent'
+          className={`site-nav-inner transition-[background-color,border-color] duration-500 ${
+            scrolled || isOpen ? 'bg-ink-950/95 border-b border-white/10' : 'bg-transparent border-b border-transparent'
           }`}
         >
-          <div className="container-wide flex items-center justify-between gap-3 h-16 sm:h-[76px]">
-            <ScrollLink to="hero" className="flex min-w-0 items-center gap-2.5 group" aria-label="Back to top">
-              <Logo className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl object-cover ring-1 ring-white/15" />
+          <div className="container-wide flex items-center justify-between gap-3 h-16 sm:h-[72px]">
+            <ScrollLink to="hero" className="flex min-w-0 items-center gap-2.5 group" aria-label="Devin Gundaniya — back to top">
+              <Logo className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl object-cover ring-1 ring-white/15 transition-transform duration-500 group-hover:rotate-[-8deg]" />
               <span className="leading-none min-w-0">
                 <span className="display-font block whitespace-nowrap text-sm sm:text-[15px] font-bold text-[#F6F4EE] tracking-tight">Devin Gundaniya</span>
-                <span className="mono-font block whitespace-nowrap text-[9px] sm:text-[10px] tracking-[0.18em] sm:tracking-[0.24em] text-brand-mist mt-1">AI · FULL-STACK</span>
+                <span className="mono-font block whitespace-nowrap text-[9px] sm:text-[10px] tracking-[0.2em] text-brand-mist mt-1">AI · FULL-STACK</span>
               </span>
             </ScrollLink>
 
-            <nav className="hidden lg:flex items-center gap-7" aria-label="Primary">
-              {navLinks.slice(0, 5).map((l) => (
-                <ScrollLink
-                  key={l.to}
-                  to={l.to}
-                  className={`link-sweep font-mono text-[12px] tracking-[0.14em] uppercase transition-colors ${
-                    active === l.to ? 'text-brand-mist' : 'text-white/60 hover:text-white'
-                  }`}
-                  data-active={active === l.to}
-                >
-                  <span className="opacity-40 mr-1.5 text-[10px]">{l.index}</span>{l.label}
-                </ScrollLink>
-              ))}
+            <nav className="hidden xl:block" aria-label="Primary">
+              <ul className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1" onMouseLeave={() => setHovered(null)}>
+                {primaryNav.map((c) => (
+                  <li key={c.id} className="relative">
+                    {pill === c.id && (
+                      <m.span
+                        layoutId="nav-pill"
+                        className="absolute inset-0 rounded-full bg-white/10 ring-1 ring-brand-mist/40"
+                        transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <a
+                      href={`#${c.id}`}
+                      onClick={(e) => navTo(e, c.id)}
+                      onMouseEnter={() => setHovered(c.id)}
+                      aria-current={active === c.id ? 'true' : undefined}
+                      className={`relative z-10 flex items-center gap-1.5 px-3.5 xl:px-4 py-2 rounded-full whitespace-nowrap font-mono text-[11.5px] tracking-[0.14em] uppercase transition-colors ${
+                        active === c.id ? 'text-brand-mist' : 'text-white/60 hover:text-white'
+                      }`}
+                    >
+                      <span className="opacity-40 text-[10px]">{c.n}</span>{c.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </nav>
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-              <span className="hidden md:flex items-center gap-2 font-mono text-[11px] text-white/50 tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                {time ? `${time} IST` : 'IND · OPEN'}
+              <span className="hidden xl:flex items-center gap-2 font-mono text-[11px] text-white/50 tracking-wider" aria-label={`Local time in India ${time}`}>
+                <span className="w-1.5 h-1.5 rounded-full bg-signal animate-pulse" />
+                {time ? `${time} IST` : 'IST'}
               </span>
-              <Magnetic>
-                <ScrollLink to="contact" className="hidden sm:inline-flex">
-                  <span className="btn-ink !py-2.5 !px-5 text-[13px]">
-                    Let&apos;s Talk <FiArrowUpRight size={15} />
-                  </span>
-                </ScrollLink>
-              </Magnetic>
+                <a href="#contact" onClick={(e) => navTo(e, 'contact')} className="hidden sm:inline-flex btn-ink !py-2.5 !px-5 text-[13px]" data-cursor-label="Say hi">
+                  Let&apos;s Talk <FiArrowUpRight size={15} />
+                </a>
               <button
                 type="button"
                 onClick={toggleMenu}
                 aria-expanded={isOpen}
                 aria-controls="fullscreen-menu"
                 aria-label={isOpen ? 'Close menu' : 'Open menu'}
-                className="lg:hidden h-11 w-11 rounded-full border border-white/15 bg-white/5 text-white flex flex-col items-center justify-center gap-[5px] backdrop-blur [touch-action:manipulation]"
+                className="h-11 w-11 lg:w-auto lg:px-4 rounded-full border border-white/15 bg-white/5 text-white flex items-center justify-center gap-2.5 [touch-action:manipulation] hover:border-brand-mist/60 transition-colors"
               >
-                <span className={`block h-[1.5px] w-5 bg-current transition-all duration-300 ${isOpen ? 'rotate-45 translate-y-[6.5px]' : ''}`} />
-                <span className={`block h-[1.5px] w-5 bg-current transition-all duration-300 ${isOpen ? 'opacity-0' : ''}`} />
-                <span className={`block h-[1.5px] w-5 bg-current transition-all duration-300 ${isOpen ? '-rotate-45 -translate-y-[6.5px]' : ''}`} />
-              </button>
-              <button
-                type="button"
-                onClick={toggleMenu}
-                className="hidden lg:inline-flex font-mono text-[12px] uppercase tracking-[0.18em] text-white/70 hover:text-white transition-colors"
-                aria-expanded={isOpen}
-                aria-controls="fullscreen-menu"
-              >
-                {isOpen ? 'Close' : 'Menu'} +
+                <span className="hidden lg:inline font-mono text-[11px] uppercase tracking-[0.18em]">{isOpen ? 'Close' : 'Menu'}</span>
+                <span className="relative flex h-3.5 w-5 flex-col justify-between" aria-hidden="true">
+                  <span className={`block h-[1.5px] w-5 bg-current transition-transform duration-300 ${isOpen ? 'translate-y-[6px] rotate-45' : ''}`} />
+                  <span className={`block h-[1.5px] w-5 bg-current transition-opacity duration-300 ${isOpen ? 'opacity-0' : ''}`} />
+                  <span className={`block h-[1.5px] w-5 bg-current transition-transform duration-300 ${isOpen ? '-translate-y-[6px] -rotate-45' : ''}`} />
+                </span>
               </button>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Fullscreen menu — pure CSS transition so open/close can never desync */}
-      <div
-        id="fullscreen-menu"
-        className={`fixed inset-0 z-[80] bg-ink-950 noise transition-[clip-path,visibility] duration-[650ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
-          isOpen ? 'visible' : 'invisible pointer-events-none'
-        }`}
-        style={{ clipPath: isOpen ? 'inset(0% 0 0% 0)' : 'inset(0 0 100% 0)' }}
-        aria-hidden={!isOpen}
-      >
-        <div className="h-full overflow-y-auto">
-          <div className="min-h-full flex flex-col justify-end pb-8 pt-24 container-wide">
-            <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/40 mb-5">Navigation — Select a chapter</p>
-            <nav className="flex flex-col" aria-label="Fullscreen">
-              {menuLinks.map((l, i) => (
-                <button
-                  key={l.to}
-                  type="button"
-                  onClick={() => handleNav(l.to)}
-                  tabIndex={isOpen ? 0 : -1}
-                  style={{ transitionDelay: isOpen ? `${140 + i * 55}ms` : '0ms' }}
-                  className={`group flex w-full items-baseline gap-4 py-2 sm:py-3 border-t border-white/10 last:border-b text-left transition-all duration-500 [touch-action:manipulation] ${
-                    isOpen ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-                  }`}
+      {/* Fullscreen chapter menu */}
+      <AnimatePresence>
+        {isOpen && (
+          <m.div
+            id="fullscreen-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
+            className="fixed inset-0 z-[80] bg-ink-950 noise"
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: 0.65, ease: ease.inOutQuart }}
+          >
+            <div className="absolute inset-0 bg-blueprint opacity-50" aria-hidden="true" />
+            <div className="relative h-full overflow-y-auto" data-lenis-prevent>
+              <div className="min-h-full container-wide grid lg:grid-cols-[1fr_320px] gap-10 items-end pb-8 pt-24">
+                <nav aria-label="Chapters">
+                  <p className="folio text-white/40 mb-5">Index — select a chapter</p>
+                  <ul>
+                    {chapters.map((c, i) => (
+                      <m.li
+                        key={c.id}
+                        initial={{ opacity: 0, y: 40 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.18 + i * 0.045, duration: 0.6, ease: ease.outExpo }}
+                        className="border-t border-white/10 last:border-b"
+                      >
+                        <a
+                          href={`#${c.id}`}
+                          onClick={(e) => navTo(e, c.id)}
+                          className="group flex items-baseline gap-4 py-2 sm:py-2.5"
+                        >
+                          <span className="font-mono text-xs text-brand-mist w-6">{c.n}</span>
+                          <span className={`display-font text-[clamp(1.8rem,6.5vw,4rem)] font-extrabold leading-none transition-[color,transform] duration-500 ease-out-expo group-hover:translate-x-3 group-hover:text-brand-mist ${active === c.id ? 'text-brand-mist' : 'text-[#F6F4EE]'}`}>
+                            {c.label}
+                          </span>
+                          <FiArrowUpRight className="ml-auto shrink-0 self-center text-white/30 group-hover:text-brand-mist group-hover:rotate-45 transition-all duration-500" size={26} />
+                        </a>
+                      </m.li>
+                    ))}
+                  </ul>
+                </nav>
+                <m.aside
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.5 }}
+                  className="font-mono text-xs text-white/55 space-y-4 lg:pb-2"
                 >
-                  <span className="font-mono text-xs text-brand-mist">{l.index}</span>
-                  <span className="display-font text-[clamp(1.9rem,8vw,4.5rem)] font-extrabold leading-none text-[#F6F4EE] group-hover:text-brand-mist group-active:text-brand-mist transition-colors duration-300">
-                    {l.label}
-                  </span>
-                  <FiArrowUpRight className="ml-auto shrink-0 self-center text-white/30 group-hover:text-brand-mist transition-colors" size={26} />
-                </button>
-              ))}
-            </nav>
-            <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-white/50">
-              <a className="underline underline-offset-4 hover:text-white py-1" href="mailto:hello@devingundaniya.com">hello@devingundaniya.com</a>
-              <span aria-hidden="true">·</span>
-              <a className="underline underline-offset-4 hover:text-white py-1" href="https://github.com/devinpatel27" target="_blank" rel="noreferrer">GitHub</a>
-              <span aria-hidden="true">·</span>
-              <a className="underline underline-offset-4 hover:text-white py-1" href="https://linkedin.com/in/devin-gundaniya" target="_blank" rel="noreferrer">LinkedIn</a>
+                  <p className="text-white/35 uppercase tracking-[0.24em] text-[10px]">Reach me</p>
+                  <a className="block text-white hover:text-brand-mist text-sm" href={`mailto:${contact.email}`}>{contact.email}</a>
+                  <a className="block hover:text-white" href={contact.phoneHref}>{contact.phone}</a>
+                  <div className="flex gap-4 pt-2">
+                    {socials.filter((s) => s.label !== 'Email').map((s) => (
+                      <a key={s.label} className="underline underline-offset-4 hover:text-white" href={s.href} target="_blank" rel="noreferrer">{s.label}</a>
+                    ))}
+                    <a className="underline underline-offset-4 hover:text-white" href={contact.resume} target="_blank" rel="noreferrer">Résumé</a>
+                  </div>
+                  <p className="pt-4 text-white/35">{contact.location} · {time} IST</p>
+                </m.aside>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
+          </m.div>
+        )}
+      </AnimatePresence>
     </>
   )
 }

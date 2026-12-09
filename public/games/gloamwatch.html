@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050a1c">
+<title>Gloamwatch</title>
+<meta name="claude:search" content="Gloamwatch is a lighthouse defense game: you aim a sweeping beam of light across a dark night sea to burn away shadow creatures crawling toward your island. Hold to focus the beam into a hot narrow ray that burns lamp oil, catch fireflies to refill it, and survive wave after wave. Moody top-down ocean at night with real-time light and darkness, glowing eyes and embers.">
+<style>
+  /* ============ Base: night sea, lamp gold ============ */
+  :root {
+    --ink: #f3ead6;
+    --gold: #ffd98a;
+    --deep: #050a1c;
+    --rose: #ff4d8d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden; background: var(--deep); color: var(--ink);
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none;
+  }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+  /* ============ HUD ============ */
+  .hud {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20; pointer-events: none;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: start;
+    padding: max(14px, env(safe-area-inset-top)) 16px 0;
+  }
+  .hud .left, .hud .center { opacity: 0; transform: translateY(-10px); transition: opacity .5s, transform .5s; }
+  .hud.playing .left, .hud.playing .center { opacity: 1; transform: none; }
+  .score { font-size: clamp(32px, 6.5vmin, 52px); font-weight: 700; line-height: 1; color: var(--gold); text-shadow: 0 0 18px rgba(255,200,110,.5); transform-origin: left center; }
+  .score.pop { animation: pop .3s cubic-bezier(.3,1.8,.5,1); }
+  @keyframes pop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+  .flames { display: flex; gap: 4px; margin-top: 8px; }
+  .flame { width: 22px; height: 22px; transition: transform .35s, opacity .35s, filter .35s; filter: drop-shadow(0 0 6px rgba(255,170,80,.8)); }
+  .flame path { fill: #ffb347; }
+  .flame.out { opacity: .25; transform: scale(.75); filter: none; }
+  .flame.out path { fill: #6b6f86; }
+  .flame.gain { animation: gain .6s cubic-bezier(.3,1.8,.5,1); }
+  @keyframes gain { 0% { transform: scale(1.8); } 100% { transform: scale(1); } }
+  .chain { margin-top: 6px; font-size: 13px; font-weight: 700; letter-spacing: .18em; color: var(--rose); opacity: 0; transition: opacity .2s; }
+  .chain.on { opacity: 1; }
+  .center { text-align: center; }
+  .wave { font-size: 13px; letter-spacing: .35em; color: var(--ink); opacity: .85; }
+  .oil { margin: 7px auto 0; width: min(170px, 38vw); height: 9px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,217,138,.35); overflow: hidden; }
+  .oilfill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff9a3d, #ffd98a); box-shadow: 0 0 10px rgba(255,200,110,.7); transition: background .3s; }
+  .oil.low .oilfill { background: #ff4d6d; animation: blink .5s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .oillabel { margin-top: 3px; font-size: 10px; letter-spacing: .3em; opacity: .5; }
+  .btns { display: flex; gap: 8px; justify-content: flex-end; }
+  .icon {
+    pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    background: rgba(10,18,44,.7); color: var(--gold); border: 1px solid rgba(255,217,138,.4);
+    display: grid; place-items: center; transition: transform .15s, box-shadow .2s;
+  }
+  .icon:hover { transform: scale(1.08); box-shadow: 0 0 14px rgba(255,217,138,.35); }
+  .icon:active { transform: scale(.92); }
+  .icon svg { width: 20px; height: 20px; }
+  #pauseBtn { display: none; }
+  .hud.playing #pauseBtn { display: grid; }
+
+  /* Touch-only focus button */
+  .focusbtn {
+    position: fixed; z-index: 21; right: max(20px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom));
+    width: 96px; height: 96px; border-radius: 50%; display: none; cursor: pointer;
+    font: 700 13px Georgia, serif; letter-spacing: .2em; color: #1b1205;
+    background: radial-gradient(circle at 40% 35%, #fff2c4, #ffb347 70%); border: 2px solid rgba(255,255,255,.6);
+    box-shadow: 0 0 30px rgba(255,180,80,.55); touch-action: none;
+  }
+  .focusbtn.held { transform: scale(.92); box-shadow: 0 0 50px rgba(255,200,110,.95); }
+  body.touch .hud.playing ~ .focusbtn.ready { display: block; }
+
+  /* Wave banner */
+  .banner { position: fixed; left: 0; right: 0; top: 30%; z-index: 15; text-align: center; pointer-events: none; opacity: 0; }
+  .banner .bt { font-size: clamp(30px, 7vmin, 56px); letter-spacing: .3em; color: var(--gold); text-shadow: 0 0 24px rgba(255,200,110,.6); }
+  .banner .bs { margin-top: 8px; font-size: 14px; letter-spacing: .25em; opacity: .8; }
+  .banner.show { animation: banner 2.4s ease forwards; }
+  @keyframes banner {
+    0% { opacity: 0; transform: scale(1.3); letter-spacing: .6em; }
+    15% { opacity: 1; transform: scale(1); }
+    75% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(.95) translateY(-10px); }
+  }
+
+  /* ============ Screens ============ */
+  .screen {
+    position: fixed; inset: 0; z-index: 10; padding: 24px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .5s, visibility 0s linear .5s;
+  }
+  .screen.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .5s; }
+  .dim { background: radial-gradient(ellipse at center, rgba(5,10,28,.55), rgba(2,4,12,.9)); }
+  .panel {
+    text-align: center; min-width: min(340px, 88vw); max-width: 92vw; padding: 30px 30px 22px; border-radius: 18px;
+    background: linear-gradient(170deg, rgba(20,30,64,.92), rgba(8,12,30,.95));
+    border: 1px solid rgba(255,217,138,.3); box-shadow: 0 0 60px rgba(255,180,80,.12), 0 24px 70px rgba(0,0,0,.6);
+    transform: translateY(26px) scale(.9); transition: transform .6s cubic-bezier(.2,1.4,.4,1);
+  }
+  .screen.show .panel { transform: none; }
+  .ptitle { font-size: 26px; letter-spacing: .22em; color: var(--gold); }
+  .sub { margin-top: 8px; font-size: 14px; font-style: italic; opacity: .75; }
+  .bigscore { margin: 16px 0 0; font-size: 72px; line-height: 1; color: #fff2c4; text-shadow: 0 0 30px rgba(255,200,110,.6); }
+  .newbest {
+    display: inline-block; margin: 8px 0 4px; padding: 4px 14px; border-radius: 999px; font-size: 12px; letter-spacing: .25em;
+    color: #1b1205; background: linear-gradient(90deg, #ffb347, #fff2c4, #ffb347); background-size: 200% 100%; animation: shine 1.6s linear infinite;
+  }
+  .newbest.hidden { visibility: hidden; }
+  @keyframes shine { to { background-position: 200% 0; } }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin: 14px 0 20px; }
+  .stats div { display: flex; flex-direction: column; align-items: center; }
+  .stats b { font-size: 21px; color: #fff; font-weight: 400; }
+  .stats span { font-size: 10px; letter-spacing: .16em; opacity: .55; text-transform: uppercase; }
+  .row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .hint { margin-top: 14px; font-size: 12px; opacity: .55; line-height: 1.7; text-align: center; letter-spacing: .05em; }
+
+  .btn {
+    pointer-events: auto; font: inherit; font-size: 15px; letter-spacing: .25em; cursor: pointer;
+    color: #1b1205; background: linear-gradient(180deg, #fff2c4, #ffb347); border: none; border-radius: 999px;
+    padding: 13px 32px; box-shadow: 0 0 24px rgba(255,180,80,.45); transition: transform .12s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(255,180,80,.75); }
+  .btn:active { transform: translateY(2px) scale(.97); }
+  .btn.ghost { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1px rgba(255,217,138,.5); }
+  .btn.big { font-size: 19px; padding: 17px 54px; animation: breathe 2.6s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { box-shadow: 0 0 22px rgba(255,180,80,.4); } 50% { box-shadow: 0 0 56px rgba(255,200,110,.9); } }
+
+  /* ============ Menu ============ */
+  #menu { justify-content: space-between; cursor: pointer; padding: max(10vh, 60px) 24px max(9vh, 44px); }
+  .titlewrap { text-align: center; }
+  .title { display: flex; justify-content: center; font-size: clamp(38px, 10vmin, 92px); letter-spacing: .12em; color: #fff2c4; }
+  .title span { display: inline-block; animation: flicker 3.2s infinite; }
+  @keyframes flicker {
+    0%, 100% { opacity: 1; text-shadow: 0 0 22px rgba(255,190,100,.85), 0 0 60px rgba(255,160,70,.4); }
+    45% { opacity: .92; text-shadow: 0 0 12px rgba(255,190,100,.5); }
+    48% { opacity: .55; text-shadow: none; }
+    52% { opacity: 1; text-shadow: 0 0 26px rgba(255,200,110,.95), 0 0 70px rgba(255,160,70,.5); }
+  }
+  .tagline { margin-top: 12px; font-size: 15px; font-style: italic; letter-spacing: .12em; opacity: .8; }
+  .menubottom { display: flex; flex-direction: column; align-items: center; }
+  .menubest { margin-top: 16px; font-size: 13px; letter-spacing: .3em; opacity: .75; }
+  .menubest b { color: var(--gold); font-weight: 400; font-size: 16px; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- HUD -->
+<div class="hud" id="hud">
+  <div class="left">
+    <div class="score" id="score">0</div>
+    <div class="flames" id="flames">
+      <svg class="flame" viewBox="0 0 24 24"><path d="M12 2c1 4-3 6-3 10a3 3 0 0 0 6 0c0-1.5-.5-2.5-1-3.5 2 1 4 3.5 4 6.5a6 6 0 0 1-12 0C6 10 11 7 12 2z"/></svg>
+      <svg class="flame" viewBox="0 0 24 24"><path d="M12 2c1 4-3 6-3 10a3 3 0 0 0 6 0c0-1.5-.5-2.5-1-3.5 2 1 4 3.5 4 6.5a6 6 0 0 1-12 0C6 10 11 7 12 2z"/></svg>
+      <svg class="flame" viewBox="0 0 24 24"><path d="M12 2c1 4-3 6-3 10a3 3 0 0 0 6 0c0-1.5-.5-2.5-1-3.5 2 1 4 3.5 4 6.5a6 6 0 0 1-12 0C6 10 11 7 12 2z"/></svg>
+    </div>
+    <div class="chain" id="chain"></div>
+  </div>
+  <div class="center">
+    <div class="wave" id="waveLabel">WAVE 1</div>
+    <div class="oil" id="oil"><div class="oilfill" id="oilFill"></div></div>
+    <div class="oillabel">LAMP OIL</div>
+  </div>
+  <div class="btns">
+    <button class="icon" id="pauseBtn" aria-label="Pause">
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+    </button>
+    <button class="icon" id="muteBtn" aria-label="Toggle sound">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
+        <g id="waves"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g>
+        <g id="xmark" style="display:none"><path d="M16 9l5 6M21 9l-5 6"/></g>
+      </svg>
+    </button>
+  </div>
+</div>
+<button class="focusbtn" id="focusBtn" aria-label="Focus the beam">FOCUS</button>
+
+<div class="banner" id="banner"><div class="bt" id="bannerT"></div><div class="bs" id="bannerS"></div></div>
+
+<!-- Start screen -->
+<div class="screen show" id="menu">
+  <div class="titlewrap">
+    <div class="title" id="title"></div>
+    <div class="tagline">Keep the light. Hold back the dark.</div>
+  </div>
+  <div class="menubottom">
+    <button class="btn big" id="playBtn">LIGHT THE LAMP</button>
+    <div class="menubest">BEST <b id="menuBest">0</b></div>
+    <div class="hint">Aim with the mouse, a finger, or ← → keys<br>Hold click · Space · FOCUS for a burning ray (uses oil)<br>Catch fireflies in the beam to refill · P pause · M mute</div>
+  </div>
+</div>
+
+<!-- Pause screen -->
+<div class="screen dim" id="pause">
+  <div class="panel">
+    <div class="ptitle">PAUSED</div>
+    <div class="sub">The sea holds its breath.</div>
+    <div class="row" style="margin-top:22px"><button class="btn" id="resumeBtn">RESUME</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="restartBtn">RESTART</button><button class="btn ghost" id="pMenuBtn">MENU</button></div>
+  </div>
+</div>
+
+<!-- Game over screen -->
+<div class="screen dim" id="over">
+  <div class="panel">
+    <div class="ptitle">THE LIGHT GOES OUT</div>
+    <div class="sub" id="overSub">You held back the dark for a while.</div>
+    <div class="bigscore" id="finalScore">0</div>
+    <div class="newbest hidden" id="newBest">NEW BEST</div>
+    <div class="stats">
+      <div><b id="stWave">0</b><span>Waves</span></div>
+      <div><b id="stKills">0</b><span>Banished</span></div>
+      <div><b id="stChain">0</b><span>Best chain</span></div>
+      <div><b id="stBest">0</b><span>Best</span></div>
+    </div>
+    <div class="row"><button class="btn" id="retryBtn">RELIGHT</button><button class="btn ghost" id="oMenuBtn">MENU</button></div>
+    <div class="hint">Enter to relight</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+   *  Utilities
+   * ========================================================= */
+  const TAU = Math.PI * 2;
+  const $ = id => document.getElementById(id);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const pick = arr => arr[(Math.random() * arr.length) | 0];
+  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+  const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+  const wrapAngle = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
+  const rgbCache = new Map();
+  const rgba = (hex, a) => {
+    let c = rgbCache.get(hex);
+    if (!c) { const n = parseInt(hex.slice(1), 16); c = [(n >> 16) & 255, (n >> 8) & 255, n & 255]; rgbCache.set(hex, c); }
+    return `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  };
+  const storage = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { /* storage blocked: ignore */ } }
+  };
+  const KEY_BEST = 'gloamwatch_best', KEY_MUTE = 'gloamwatch_muted';
+  const GOLD = '#ffd98a', LAMP = '#fff2c4', EMBER = '#ffb347', FIREFLY = '#c8ff6b', DANGER = '#ff4d6d';
+
+  /* =========================================================
+   *  Audio: ocean bed, beam hum, foghorn and SFX (Web Audio)
+   * ========================================================= */
+  const Snd = (() => {
+    let ac = null, master = null, noiseBuf = null, humGain = null, humFilter = null, oceanGain = null;
+    let muted = storage.get(KEY_MUTE, '0') === '1';
+
+    function getNoise() {
+      if (!noiseBuf) {
+        noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      return noiseBuf;
+    }
+    function unlock() {
+      if (!ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        try { ac = new AC(); } catch (e) { ac = null; return; }
+        master = ac.createGain(); master.gain.value = muted ? 0 : 0.8;
+        const comp = ac.createDynamicsCompressor();
+        master.connect(comp); comp.connect(ac.destination);
+        // Ocean: low filtered noise that swells slowly
+        const sea = ac.createBufferSource(); sea.buffer = getNoise(); sea.loop = true;
+        const seaF = ac.createBiquadFilter(); seaF.type = 'lowpass'; seaF.frequency.value = 420;
+        oceanGain = ac.createGain(); oceanGain.gain.value = 0.05;
+        const lfo = ac.createOscillator(); lfo.frequency.value = 0.11;
+        const lfoG = ac.createGain(); lfoG.gain.value = 0.035;
+        lfo.connect(lfoG); lfoG.connect(oceanGain.gain); lfo.start();
+        sea.connect(seaF); seaF.connect(oceanGain); oceanGain.connect(master); sea.start();
+        // Beam hum: two low saws through a lowpass
+        humFilter = ac.createBiquadFilter(); humFilter.type = 'lowpass'; humFilter.frequency.value = 260;
+        humGain = ac.createGain(); humGain.gain.value = 0;
+        [55, 82.4].forEach(f => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(humFilter); o.start(); });
+        humFilter.connect(humGain); humGain.connect(master);
+      }
+      if (ac.state === 'suspended') ac.resume().catch(() => {});
+    }
+    function env(g, t, a, peak, d) {
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + a);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+    }
+    function tone(f, dur, type, vol, slide, delay) {
+      if (!ac || muted) return;
+      const t = ac.currentTime + (delay || 0);
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+      env(g, t, 0.008, vol, dur);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+    }
+    function noise(dur, f1, f2, vol, type, delay) {
+      if (!ac || muted) return;
+      const t = ac.currentTime + (delay || 0);
+      const s = ac.createBufferSource(); s.buffer = getNoise();
+      const f = ac.createBiquadFilter(); f.type = type || 'bandpass'; f.Q.value = 0.9;
+      f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      const g = ac.createGain(); env(g, t, 0.01, vol, dur);
+      s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+    }
+    function horn(base, dur, vol) {
+      if (!ac || muted) return;
+      const t = ac.currentTime;
+      const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.25);
+      g.gain.setValueAtTime(vol, t + dur);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.7);
+      [base, base * 1.012, base * 1.5].forEach((fr, i) => {
+        const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr;
+        const og = ac.createGain(); og.gain.value = i === 2 ? 0.3 : 1;
+        o.connect(og); og.connect(f); o.start(t); o.stop(t + dur + 0.8);
+      });
+      f.connect(g); g.connect(master);
+    }
+    return {
+      unlock,
+      isMuted: () => muted,
+      setMuted(m) { muted = m; storage.set(KEY_MUTE, m ? '1' : '0'); if (ac) master.gain.setTargetAtTime(m ? 0 : 0.8, ac.currentTime, 0.05); },
+      setHum(level, cutoff) {
+        if (!ac) return;
+        const t = ac.currentTime;
+        humGain.gain.setTargetAtTime(muted ? 0 : level, t, 0.08);
+        humFilter.frequency.setTargetAtTime(cutoff, t, 0.1);
+      },
+      foghorn()   { horn(73, 1.1, 0.16); },
+      deathHorn() { horn(55, 1.8, 0.2); },
+      pop(n)      { const k = Math.pow(2, Math.min(n, 8) * 2 / 12); tone(520 * k, 0.2, 'sine', 0.14, 180 * k); tone(1560 * k, 0.25, 'triangle', 0.04, null, 0.03); },
+      sizzle()    { noise(0.06, 4500, 3000, 0.025, 'highpass'); },
+      islandHit() { noise(0.7, 700, 70, 0.35, 'lowpass'); tone(92, 0.55, 'sine', 0.3, 40); tone(233, 0.45, 'sawtooth', 0.035); tone(247, 0.45, 'sawtooth', 0.035); },
+      firefly()   { tone(1320, 0.14, 'sine', 0.06, 1760); tone(1980, 0.18, 'sine', 0.04, null, 0.08); },
+      oil()       { [660, 880, 1100].forEach((f, i) => tone(f, 0.16, 'triangle', 0.06, null, i * 0.05)); },
+      sputter()   { for (let i = 0; i < 3; i++) noise(0.05, 800, 300, 0.08, 'lowpass', i * 0.07); },
+      clear()     { [392, 494, 587, 784].forEach((f, i) => tone(f, 0.45, 'triangle', 0.07, null, i * 0.09)); },
+      flameUp()   { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.4, 'sine', 0.07, null, i * 0.07)); },
+      ui()        { tone(640, 0.08, 'triangle', 0.07, 900); },
+      start()     { [294, 392, 494, 587].forEach((f, i) => tone(f, 0.35, 'triangle', 0.07, null, i * 0.08)); },
+      newBest()   { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.4, 'sine', 0.08, null, 0.5 + i * 0.09)); }
+    };
+  })();
+
+  /* =========================================================
+   *  Canvas & sizing. World origin = the lighthouse, at screen centre.
+   *  A half-resolution canvas holds the darkness, with light carved out.
+   * ========================================================= */
+  const canvas = $('game');
+  const ctx = canvas.getContext('2d');
+  const dark = document.createElement('canvas');
+  const dctx = dark.getContext('2d');
+  let DPR = 1, LDPR = 0.5, CW = 1, CH = 1, SCALE = 1, HW = 300, HH = 300;
+  let waveMarks = [], vignette = null, seaGrad = null;
+  const ISLAND_R = 46;
+  const islandPts = Array.from({ length: 20 }, (_, i) => ISLAND_R * (0.92 + Math.sin(i * 2.3) * 0.06 + Math.random() * 0.08));
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    LDPR = DPR * 0.5;
+    CW = Math.max(1, window.innerWidth); CH = Math.max(1, window.innerHeight);
+    canvas.width = Math.round(CW * DPR); canvas.height = Math.round(CH * DPR);
+    dark.width = Math.max(1, Math.round(CW * LDPR)); dark.height = Math.max(1, Math.round(CH * LDPR));
+    SCALE = Math.min(CW, CH) / 620;
+    HW = CW / 2 / SCALE; HH = CH / 2 / SCALE;
+    seaGrad = ctx.createRadialGradient(CW / 2, CH / 2, 0, CW / 2, CH / 2, Math.max(CW, CH) * 0.7);
+    seaGrad.addColorStop(0, '#13244f'); seaGrad.addColorStop(1, '#060c22');
+    vignette = ctx.createRadialGradient(CW / 2, CH / 2, Math.min(CW, CH) * 0.35, CW / 2, CH / 2, Math.max(CW, CH) * 0.75);
+    vignette.addColorStop(0, 'rgba(0,0,0,0)'); vignette.addColorStop(1, 'rgba(0,0,0,0.6)');
+    waveMarks = [];
+    const n = clamp(Math.round(HW * HH / 1800), 50, 260);
+    for (let i = 0; i < n; i++) waveMarks.push({ x: rand(-HW, HW), y: rand(-HH, HH), len: rand(14, 30), ph: rand(0, TAU) });
+  }
+
+  // Pre-rendered glow sprites (one per colour)
+  const glowCache = new Map();
+  function glowSprite(color) {
+    let c = glowCache.get(color);
+    if (c) return c;
+    c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, rgba(color, 1)); gr.addColorStop(0.25, rgba(color, 0.6)); gr.addColorStop(0.6, rgba(color, 0.12)); gr.addColorStop(1, rgba(color, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    glowCache.set(color, c);
+    return c;
+  }
+  function drawGlow(x, y, r, color, alpha) {
+    if (alpha <= 0 || r <= 0) return;
+    ctx.globalAlpha = Math.min(1, alpha);
+    ctx.drawImage(glowSprite(color), x - r, y - r, r * 2, r * 2);
+  }
+
+  /* =========================================================
+   *  Game state
+   * ========================================================= */
+  const TYPES = {
+    gloom:  { hp: 1.0, speed: 36, r: 14, eye: '#ff4d8d', score: 10 },
+    darter: { hp: 0.6, speed: 80, r: 10, eye: '#4df2ff', score: 15 },
+    hulk:   { hp: 5.0, speed: 20, r: 26, eye: '#ff9a3d', score: 40 }
+  };
+
+  let state = 'menu';            // menu | playing | paused | dying | over
+  let time = 0, gtime = 0, timeScale = 1;
+  let shake = 0, flash = 0, redFlash = 0;
+  const beam = { ang: -Math.PI / 2, target: -Math.PI / 2, focus: false, half: 0.36, range: 300, oil: 100, regen: 0, power: 1, dieT: 0, sputterT: 0 };
+  let creatures = [], particles = [], fireflies = [], texts = [], rings = [];
+  let score = 0, wave = 0, toSpawn = 0, spawnT = 0, spawnEvery = 1.5, waveState = 'calm', calmT = 0;
+  let flames = 3, kills = 0, chain = 0, bestChain = 0, lastKillT = -9, waveLostFlame = false;
+  let fireflyT = 3, menuSpawnT = 0, sizzleT = 0, dyingT = 0, canRestartAt = 0, overCountT = 1;
+  let best = parseInt(storage.get(KEY_BEST, '0'), 10) || 0;
+  let focusHeld = false, aimTouchId = null;
+  const keys = { left: false, right: false };
+
+  function inBeam(x, y, r) {
+    const d = Math.hypot(x, y);
+    if (d < 1) return true;
+    if (d > beam.range + r) return false;
+    const da = Math.abs(wrapAngle(Math.atan2(y, x) - beam.ang));
+    return da < beam.half + Math.asin(Math.min(1, r / d)) * 0.8;
+  }
+
+  function resetWorld() {
+    creatures = []; particles = []; fireflies = []; texts = []; rings = [];
+    score = 0; wave = 0; toSpawn = 0; spawnT = 0; waveState = 'calm'; calmT = 1.4;
+    flames = 3; kills = 0; chain = 0; bestChain = 0; lastKillT = -9; waveLostFlame = false;
+    fireflyT = 4; timeScale = 1; shake = 0; redFlash = 0;
+    beam.oil = 100; beam.power = 1; beam.dieT = 0; beam.focus = false; beam.regen = 0;
+    setFlames(false); updateHUD(false);
+    $('waveLabel').textContent = 'WAVE 1';
+  }
+
+  /* =========================================================
+   *  Effects
+   * ========================================================= */
+  function embers(x, y, n, color, sMin, sMax, life) {
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, TAU), s = rand(sMin, sMax);
+      particles.push({ kind: 'ember', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0, max: life * rand(0.6, 1.3), size: rand(1.5, 3.5), color });
+    }
+    if (particles.length > 700) particles.splice(0, particles.length - 700);
+  }
+  function smoke(x, y, n, size) {
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, TAU), s = rand(10, 50);
+      particles.push({ kind: 'smoke', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0, max: rand(0.6, 1.2), size: size * rand(0.5, 1), color: '#1a1030' });
+    }
+  }
+  function ring(x, y, r0, r1, max, color, width) { rings.push({ x, y, r0, r1, max, color, width, life: 0 }); }
+  function floatText(x, y, text, color, size, max) { texts.push({ x, y, text, color, size, life: 0, max: max || 1 }); }
+
+  /* =========================================================
+   *  Spawning & waves
+   * ========================================================= */
+  function spawnCreature(type, ang, dist) {
+    const T = TYPES[type];
+    const a = ang == null ? rand(0, TAU) : ang;
+    const R = dist == null ? Math.hypot(HW, HH) + 40 : dist;
+    const mul = state === 'menu' ? 1.2 : Math.min(1.8, 1 + (wave - 1) * 0.05);
+    creatures.push({
+      type, x: Math.cos(a) * R, y: Math.sin(a) * R, hp: T.hp, max: T.hp, r: T.r, speed: T.speed * mul, eye: T.eye,
+      phase: rand(0, TAU), lit: 0, hitT: 0, blink: rand(2, 6), born: gtime
+    });
+  }
+
+  function chooseType() {
+    const r = Math.random();
+    const pHulk = wave >= 3 ? Math.min(0.2, 0.04 + wave * 0.015) : 0;
+    const pDart = wave >= 2 ? Math.min(0.35, 0.1 + wave * 0.03) : 0;
+    return r < pHulk ? 'hulk' : r < pHulk + pDart ? 'darter' : 'gloom';
+  }
+
+  function showBanner(t, s) {
+    const b = $('banner');
+    $('bannerT').textContent = t; $('bannerS').textContent = s || '';
+    b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+  }
+
+  function startWave() {
+    wave++;
+    toSpawn = 4 + wave * 3;
+    spawnEvery = Math.max(0.38, 1.7 - wave * 0.11);
+    spawnT = 0.8;
+    waveState = 'active';
+    waveLostFlame = false;
+    $('waveLabel').textContent = 'WAVE ' + wave;
+    const subs = ['Something stirs beneath the waves', 'They are drawn to the light', 'The tide grows restless', 'Eyes in the dark', 'The gloam deepens'];
+    showBanner('WAVE ' + wave, wave === 1 ? 'Sweep the beam across the dark' : pick(subs));
+    Snd.foghorn();
+  }
+
+  function clearWave() {
+    const bonus = 25 * wave * (waveLostFlame ? 1 : 2);
+    score += bonus;
+    showBanner('DAWN HOLDS', (waveLostFlame ? '' : 'Untouched! ') + '+' + bonus);
+    Snd.clear();
+    if (wave % 5 === 0 && flames < 3) {
+      flames++; setFlames(true);
+      setTimeout(() => { if (state === 'playing') showBanner('THE FLAME GROWS', 'One flame rekindled'); }, 2400);
+      Snd.flameUp();
+    }
+    waveState = 'calm'; calmT = 3.2;
+    updateHUD(true);
+  }
+
+  function updateWaves(dt) {
+    if (waveState === 'calm') {
+      calmT -= dt;
+      if (calmT <= 0) startWave();
+    } else if (toSpawn > 0) {
+      spawnT -= dt;
+      if (spawnT <= 0) {
+        const a = rand(0, TAU);
+        spawnCreature(chooseType(), a); toSpawn--;
+        // Sometimes a small pack arrives from the same direction
+        if (toSpawn > 0 && Math.random() < 0.3) {
+          const n = Math.min(toSpawn, 1 + ((Math.random() * 2) | 0));
+          for (let i = 0; i < n; i++) spawnCreature(chooseType(), a + rand(-0.25, 0.25), Math.hypot(HW, HH) + 40 + rand(20, 90));
+          toSpawn -= n;
+        }
+        spawnT = spawnEvery * rand(0.6, 1.4);
+      }
+    } else if (creatures.length === 0) {
+      clearWave();
+    }
+  }
+
+  /* =========================================================
+   *  Core events
+   * ========================================================= */
+  function banish(c, idx) {
+    creatures.splice(idx, 1);
+    const T = TYPES[c.type];
+    embers(c.x, c.y, c.type === 'hulk' ? 34 : 18, EMBER, 40, 200, 0.9);
+    embers(c.x, c.y, 8, c.eye, 30, 120, 0.6);
+    smoke(c.x, c.y, 6, c.r);
+    ring(c.x, c.y, c.r * 0.5, c.r * 3, 0.45, GOLD, 2);
+    if (c.type === 'hulk') {
+      const a = Math.atan2(c.y, c.x), d = Math.hypot(c.x, c.y) + 8;
+      spawnCreature('gloom', a + 0.18, d); spawnCreature('gloom', a - 0.18, d);
+      shake = Math.max(shake, 6);
+    }
+    if (state !== 'playing') { Snd.pop(0); return; }
+    chain = gtime - lastKillT < 1.6 ? chain + 1 : 1;
+    lastKillT = gtime;
+    bestChain = Math.max(bestChain, chain);
+    const mult = Math.min(5, chain);
+    const pts = T.score * mult;
+    score += pts; kills++;
+    floatText(c.x, c.y - c.r - 6, mult > 1 ? `+${pts}  ×${mult}` : '+' + pts, mult > 1 ? '#ff9ac0' : LAMP, mult > 1 ? 17 : 14, 0.9);
+    Snd.pop(chain);
+    updateHUD(true);
+  }
+
+  function islandHit(c, idx) {
+    creatures.splice(idx, 1);
+    smoke(c.x, c.y, 14, c.r * 1.4);
+    embers(c.x, c.y, 14, c.eye, 40, 160, 0.6);
+    if (state !== 'playing') return;
+    flames--; waveLostFlame = true; chain = 0;
+    setFlames(false);
+    shake = 18; redFlash = 1;
+    ring(0, 0, ISLAND_R, ISLAND_R * 3.5, 0.6, DANGER, 3);
+    Snd.islandHit();
+    updateHUD(false);
+    if (flames <= 0) die();
+  }
+
+  function die() {
+    state = 'dying'; dyingT = 2.6; timeScale = 0.6; beam.dieT = 0; beam.focus = false;
+    hud.classList.remove('playing');
+    Snd.deathHorn();
+  }
+
+  /* =========================================================
+   *  Update
+   * ========================================================= */
+  function updateBeam(dt) {
+    if (state === 'menu' || state === 'over') {
+      beam.target = beam.ang + 0.6;
+      beam.focus = false; beam.power = 1;
+    } else if (state === 'playing') {
+      if (keys.left || keys.right) beam.target = beam.ang + ((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) * 1.2;
+      if (focusHeld && beam.oil <= 0) {
+        beam.sputterT -= dt;
+        if (beam.sputterT <= 0) { beam.sputterT = 0.6; Snd.sputter(); }
+      }
+      beam.focus = focusHeld && beam.oil > 0;
+      if (beam.focus) { beam.oil = Math.max(0, beam.oil - 22 * dt); beam.regen = 0.8; }
+      else { beam.regen -= dt; if (beam.regen <= 0) beam.oil = Math.min(100, beam.oil + 7 * dt); }
+      beam.power = beam.oil <= 0 && focusHeld ? 0.75 + Math.random() * 0.25 : 1;
+    } else if (state === 'dying') {
+      beam.dieT += dt;
+      beam.power = beam.dieT < 1.3 ? (Math.random() < 0.45 ? 1 : 0.15) : Math.max(0, 1 - (beam.dieT - 1.3) * 1.5);
+      beam.focus = false;
+    }
+    const maxTurn = (beam.focus ? 2.6 : 5) * dt;
+    beam.ang = wrapAngle(beam.ang + clamp(wrapAngle(beam.target - beam.ang), -maxTurn, maxTurn));
+    const k = 1 - Math.exp(-dt * 12);
+    beam.half += ((beam.focus ? 0.13 : 0.36) - beam.half) * k;
+    beam.range += ((beam.focus ? 440 : 300) - beam.range) * k;
+    if (beam.focus && Math.random() < dt * 30) {
+      const a = beam.ang + rand(-beam.half, beam.half), d = rand(60, beam.range);
+      particles.push({ kind: 'glint', x: Math.cos(a) * d, y: Math.sin(a) * d, vx: 0, vy: 0, life: 0, max: 0.3, size: rand(1, 2.2), color: LAMP });
+    }
+  }
+
+  function updateCreatures(dt) {
+    const dps = beam.focus ? 4.6 : 1.5;
+    let burning = false;
+    for (let i = creatures.length - 1; i >= 0; i--) {
+      const c = creatures[i];
+      const d = Math.hypot(c.x, c.y) || 1, ux = -c.x / d, uy = -c.y / d;
+      const lit = beam.power > 0.5 && state !== 'dying' && inBeam(c.x, c.y, c.r);
+      c.lit = lit ? Math.min(1, c.lit + dt * 6) : Math.max(0, c.lit - dt * 3);
+      const sp = c.speed * (lit ? (c.type === 'hulk' ? 0.6 : 0.35) : 1);
+      c.x += ux * sp * dt; c.y += uy * sp * dt;
+      if (c.type === 'darter') { const w = Math.sin(gtime * 5 + c.phase) * 70; c.x += -uy * w * dt; c.y += ux * w * dt; }
+      c.blink -= dt; if (c.blink < -0.15) c.blink = rand(2, 6);
+      c.hitT = Math.max(0, c.hitT - dt * 5);
+      if (lit) {
+        burning = true;
+        c.hp -= dps * dt; c.hitT = 1;
+        if (Math.random() < dt * (beam.focus ? 30 : 12)) embers(c.x + rand(-c.r, c.r) * 0.6, c.y + rand(-c.r, c.r) * 0.6, 1, EMBER, 20, 70, 0.5);
+        if (c.hp <= 0) { banish(c, i); continue; }
+      }
+      if (d < ISLAND_R + c.r * 0.4) islandHit(c, i);
+    }
+    if (burning) { sizzleT -= dt; if (sizzleT <= 0) { sizzleT = 0.09; Snd.sizzle(); } }
+  }
+
+  function updateFireflies(dt) {
+    if (state === 'playing' || state === 'menu') {
+      fireflyT -= dt;
+      if (fireflyT <= 0 && fireflies.length < 4) {
+        const a = rand(0, TAU), d = rand(140, Math.min(300, Math.min(HW, HH) * 0.9));
+        fireflies.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, ph: rand(0, TAU), litT: 0, caught: false, life: 0 });
+        fireflyT = rand(4, 7);
+      }
+    }
+    for (let i = fireflies.length - 1; i >= 0; i--) {
+      const f = fireflies[i];
+      f.life += dt;
+      if (f.caught) {
+        const d = Math.hypot(f.x, f.y) || 1, s = 420 * dt;
+        f.x -= f.x / d * s; f.y -= f.y / d * s;
+        if (Math.random() < dt * 40) particles.push({ kind: 'ember', x: f.x, y: f.y, vx: 0, vy: 0, life: 0, max: 0.35, size: 2, color: FIREFLY });
+        if (d < 20) {
+          fireflies.splice(i, 1);
+          if (state === 'playing') {
+            beam.oil = Math.min(100, beam.oil + 25);
+            floatText(0, -ISLAND_R - 16, '+OIL', FIREFLY, 15, 0.9);
+            ring(0, 0, 10, 70, 0.5, FIREFLY, 2);
+            Snd.oil();
+          }
+        }
+        continue;
+      }
+      f.x += Math.sin(gtime * 0.9 + f.ph) * 22 * dt; f.y += Math.cos(gtime * 1.3 + f.ph * 2) * 22 * dt;
+      if (inBeam(f.x, f.y, 6) && beam.power > 0.5) {
+        f.litT += dt;
+        if (f.litT > 0.2) { f.caught = true; Snd.firefly(); }
+      } else f.litT = 0;
+      if (f.life > 15) fireflies.splice(i, 1);
+    }
+  }
+
+  function updateFx(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const q = particles[i];
+      q.life += dt;
+      if (q.life >= q.max) { particles.splice(i, 1); continue; }
+      const k = Math.exp(-2.2 * dt);
+      q.vx *= k; q.vy *= k;
+      q.x += q.vx * dt; q.y += q.vy * dt;
+    }
+    for (let i = rings.length - 1; i >= 0; i--) { rings[i].life += dt; if (rings[i].life >= rings[i].max) rings.splice(i, 1); }
+    for (let i = texts.length - 1; i >= 0; i--) { texts[i].life += dt; if (texts[i].life >= texts[i].max) texts.splice(i, 1); }
+    for (const w of waveMarks) {
+      w.x += 7 * dt;
+      if (w.x > HW + 30) { w.x = -HW - 30; w.y = rand(-HH, HH); }
+    }
+  }
+
+  function update(dt) {
+    time += dt;
+    if (state === 'paused') { Snd.setHum(0, 200); return; }
+    timeScale += (1 - timeScale) * (1 - Math.exp(-dt * 1.2));
+    const g = dt * timeScale;
+    gtime += g;
+
+    updateBeam(g);
+    if (state === 'playing') updateWaves(g);
+    if (state === 'menu') {
+      menuSpawnT -= g;
+      if (menuSpawnT <= 0) { spawnCreature(pick(['gloom', 'gloom', 'darter', 'hulk'])); menuSpawnT = rand(1, 2); }
+    }
+    updateCreatures(g);
+    updateFireflies(g);
+    updateFx(g);
+
+    Snd.setHum(state === 'playing' ? (beam.focus ? 0.07 : 0.025) * beam.power : state === 'menu' ? 0.012 : 0, beam.focus ? 900 : 260);
+    shake *= Math.exp(-dt * 7); if (shake < 0.05) shake = 0;
+    flash = Math.max(0, flash - dt * 2);
+    redFlash = Math.max(0, redFlash - dt * 1.8);
+
+    if (state === 'playing') {
+      $('oilFill').style.width = beam.oil.toFixed(1) + '%';
+      oilEl.classList.toggle('low', beam.oil < 20);
+      if (chain > 1 && gtime - lastKillT > 1.6) { chain = 0; chainEl.classList.remove('on'); }
+    }
+    if (state === 'dying') { dyingT -= dt; if (dyingT <= 0) showGameOver(); }
+    if (state === 'over' && overCountT < 1) {
+      overCountT = Math.min(1, overCountT + dt / 0.9);
+      $('finalScore').textContent = Math.round(score * easeOutCubic(overCountT));
+    }
+  }
+
+  /* =========================================================
+   *  Rendering
+   * ========================================================= */
+  function conePath(c, range, half) {
+    c.beginPath(); c.moveTo(0, 0);
+    c.arc(0, 0, range, beam.ang - half, beam.ang + half);
+    c.closePath();
+  }
+
+  function renderWorldUnderDark() {
+    // Sea ripples
+    ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    for (const w of waveMarks) {
+      ctx.strokeStyle = `rgba(140,180,255,${0.18 + 0.12 * Math.sin(time * 1.4 + w.ph)})`;
+      ctx.beginPath();
+      for (let k = 0; k <= 6; k++) {
+        const x = w.x + (k / 6) * w.len, y = w.y + Math.sin(k * 1.2 + time * 2 + w.ph) * 2;
+        k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+
+    // Island
+    const foam = ISLAND_R + 8 + Math.sin(time * 1.6) * 2;
+    ctx.strokeStyle = 'rgba(200,225,255,0.35)'; ctx.lineWidth = 2; ctx.setLineDash([5, 7]); ctx.lineDashOffset = -time * 8;
+    ctx.beginPath(); ctx.arc(0, 0, foam, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    const blob = (scale, col) => {
+      ctx.beginPath();
+      islandPts.forEach((r, i) => { const a = i / islandPts.length * TAU; const x = Math.cos(a) * r * scale, y = Math.sin(a) * r * scale; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+    };
+    blob(1, '#2a2d42'); blob(0.82, '#3a3a55'); blob(0.62, '#24402f');
+
+    // Creatures: shadow blobs that only show where light falls
+    for (const c of creatures) {
+      const s = 0.6 + 0.4 * (c.hp / c.max);
+      const R = c.r * s;
+      const d = Math.hypot(c.x, c.y) || 1, ox = c.x / d, oy = c.y / d;
+      // trailing tendrils
+      ctx.strokeStyle = '#140c24'; ctx.lineWidth = R * 0.25; ctx.lineCap = 'round';
+      for (let t = -1; t <= 1; t++) {
+        ctx.beginPath(); ctx.moveTo(c.x, c.y);
+        const px = -oy, py = ox;
+        for (let k = 1; k <= 4; k++) {
+          const along = R * 0.6 * k, wig = Math.sin(gtime * 6 + k + t * 2 + c.phase) * R * 0.25 + t * R * 0.35 * k * 0.4;
+          ctx.lineTo(c.x + ox * along + px * wig, c.y + oy * along + py * wig);
+        }
+        ctx.stroke();
+      }
+      ctx.lineCap = 'butt';
+      ctx.beginPath();
+      for (let k = 0; k < 12; k++) {
+        const a = k / 12 * TAU, rr = R * (1 + 0.16 * Math.sin(gtime * 4 + k * 1.7 + c.phase));
+        const x = c.x + Math.cos(a) * rr, y = c.y + Math.sin(a) * rr;
+        k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#140c24'; ctx.fill();
+      if (c.lit > 0) { ctx.strokeStyle = `rgba(255,220,150,${c.lit * 0.75})`; ctx.lineWidth = 2; ctx.stroke(); }
+      if (c.hitT > 0) { ctx.fillStyle = `rgba(255,240,210,${c.hitT * 0.25 * (0.5 + 0.5 * Math.sin(time * 40))})`; ctx.fill(); }
+    }
+    for (const q of particles) {
+      if (q.kind !== 'smoke') continue;
+      const t = q.life / q.max;
+      ctx.globalAlpha = 0.6 * (1 - t);
+      ctx.fillStyle = q.color;
+      ctx.beginPath(); ctx.arc(q.x, q.y, q.size * (0.6 + t), 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Lighthouse (top-down)
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.arc(3, 4, 18, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#b8423a'; ctx.beginPath(); ctx.arc(0, 0, 18, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ece4d0'; ctx.beginPath(); ctx.arc(0, 0, 13, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#b8423a'; ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, TAU); ctx.fill();
+    // lens hood pointing along the beam
+    ctx.save(); ctx.rotate(beam.ang);
+    ctx.fillStyle = '#2b2a3a'; ctx.fillRect(2, -6, 9, 12);
+    ctx.restore();
+
+    // Warm haze inside the beam
+    if (beam.power > 0.05) {
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, beam.range);
+      const a = (beam.focus ? 0.38 : 0.24) * beam.power;
+      g.addColorStop(0, `rgba(255,226,160,${a})`); g.addColorStop(1, 'rgba(255,200,120,0)');
+      ctx.fillStyle = g; conePath(ctx, beam.range, beam.half); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  function renderDarkness(sx, sy) {
+    dctx.setTransform(1, 0, 0, 1, 0, 0);
+    dctx.globalCompositeOperation = 'source-over';
+    dctx.clearRect(0, 0, dark.width, dark.height);
+    const base = state === 'menu' ? 0.8 : Math.min(0.92, 0.86 + wave * 0.004);
+    const alpha = state === 'dying' || state === 'over' ? Math.min(0.97, base + (1 - beam.power) * 0.1) : base;
+    dctx.fillStyle = `rgba(3,5,16,${alpha})`;
+    dctx.fillRect(0, 0, dark.width, dark.height);
+    const s = LDPR * SCALE;
+    dctx.setTransform(s, 0, 0, s, LDPR * (CW / 2 + sx), LDPR * (CH / 2 + sy));
+    dctx.globalCompositeOperation = 'destination-out';
+    // Ambient lamp glow around the island
+    const amb = (105 + Math.sin(time * 9) * 3 + Math.sin(time * 23) * 2) * (0.4 + 0.6 * beam.power);
+    let g = dctx.createRadialGradient(0, 0, 0, 0, 0, amb);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,0.75)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    dctx.fillStyle = g; dctx.beginPath(); dctx.arc(0, 0, amb, 0, TAU); dctx.fill();
+    // The beam (soft outer cone, then the core)
+    if (beam.power > 0.02) {
+      g = dctx.createRadialGradient(0, 0, 0, 0, 0, beam.range * 1.05);
+      g.addColorStop(0, `rgba(0,0,0,${0.5 * beam.power})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+      dctx.fillStyle = g; conePath(dctx, beam.range * 1.05, beam.half * 1.45); dctx.fill();
+      g = dctx.createRadialGradient(0, 0, 0, 0, 0, beam.range);
+      g.addColorStop(0, `rgba(0,0,0,${beam.power})`); g.addColorStop(0.75, `rgba(0,0,0,${0.85 * beam.power})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+      dctx.fillStyle = g; conePath(dctx, beam.range, beam.half); dctx.fill();
+    }
+    // Fireflies light a little pocket of sea
+    for (const f of fireflies) {
+      g = dctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, 34);
+      g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      dctx.fillStyle = g; dctx.beginPath(); dctx.arc(f.x, f.y, 34, 0, TAU); dctx.fill();
+    }
+    dctx.globalCompositeOperation = 'source-over';
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(dark, 0, 0, canvas.width, canvas.height);
+  }
+
+  function renderWorldOverDark() {
+    ctx.globalCompositeOperation = 'lighter';
+    // Glowing eyes: the only hint of what lurks in the dark
+    for (const c of creatures) {
+      if (c.blink < 0) continue;
+      const d = Math.hypot(c.x, c.y) || 1, fx = -c.x / d, fy = -c.y / d, px = -fy, py = fx;
+      const s = 0.6 + 0.4 * (c.hp / c.max), R = c.r * s;
+      const squint = 1 - c.lit * 0.45;
+      for (const side of [-1, 1]) {
+        const ex = c.x + fx * R * 0.35 + px * R * 0.38 * side, ey = c.y + fy * R * 0.35 + py * R * 0.38 * side;
+        drawGlow(ex, ey, (c.type === 'hulk' ? 11 : 8) * squint, c.eye, 0.9);
+        drawGlow(ex, ey, 2.4 * squint, '#ffffff', 0.9);
+      }
+    }
+    for (const f of fireflies) {
+      const p = 0.7 + 0.3 * Math.sin(time * 7 + f.ph);
+      drawGlow(f.x, f.y, 16 * p, FIREFLY, 0.9);
+      drawGlow(f.x, f.y, 4, '#ffffff', 0.9);
+    }
+    for (const q of particles) {
+      if (q.kind === 'smoke') continue;
+      const t = q.life / q.max;
+      drawGlow(q.x, q.y, q.size * (q.kind === 'glint' ? 3 : 3.5) * (1 - t * 0.5), q.color, 1 - t);
+    }
+    // Lamp core
+    drawGlow(0, 0, (beam.focus ? 46 : 36) * beam.power + 6, LAMP, 0.95 * Math.max(0.2, beam.power));
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+
+    for (const r of rings) {
+      const t = r.life / r.max;
+      ctx.globalAlpha = 1 - t; ctx.strokeStyle = r.color; ctx.lineWidth = r.width * (1 - t * 0.5);
+      ctx.beginPath(); ctx.arc(r.x, r.y, lerp(r.r0, r.r1, easeOutCubic(t)), 0, TAU); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const tx of texts) {
+      const t = tx.life / tx.max, sc = easeOutBack(Math.min(1, t * 4));
+      ctx.globalAlpha = 1 - Math.max(0, (t - 0.6) / 0.4);
+      ctx.save(); ctx.translate(tx.x, tx.y - 28 * easeOutCubic(t)); ctx.scale(sc, sc);
+      ctx.font = `700 ${tx.size}px Georgia, serif`;
+      ctx.shadowColor = tx.color; ctx.shadowBlur = 10;
+      ctx.fillStyle = tx.color; ctx.fillText(tx.text, 0, 0);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function render() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = seaGrad; ctx.fillRect(0, 0, CW, CH);
+    const sx = shake ? rand(-shake, shake) : 0, sy = shake ? rand(-shake, shake) : 0;
+    const s = DPR * SCALE;
+    ctx.setTransform(s, 0, 0, s, DPR * (CW / 2 + sx), DPR * (CH / 2 + sy));
+    renderWorldUnderDark();
+    renderDarkness(sx, sy);
+    ctx.setTransform(s, 0, 0, s, DPR * (CW / 2 + sx), DPR * (CH / 2 + sy));
+    renderWorldOverDark();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = vignette; ctx.fillRect(0, 0, CW, CH);
+    if (redFlash > 0) {
+      const g = ctx.createRadialGradient(CW / 2, CH / 2, Math.min(CW, CH) * 0.2, CW / 2, CH / 2, Math.max(CW, CH) * 0.7);
+      g.addColorStop(0, 'rgba(255,60,90,0)'); g.addColorStop(1, `rgba(255,60,90,${0.5 * redFlash})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+    }
+    if (flash > 0) { ctx.fillStyle = `rgba(255,240,200,${flash * 0.6})`; ctx.fillRect(0, 0, CW, CH); }
+  }
+
+  /* =========================================================
+   *  Screens & HUD
+   * ========================================================= */
+  const hud = $('hud'), scoreEl = $('score'), chainEl = $('chain'), oilEl = $('oil'), focusBtn = $('focusBtn');
+  const menuEl = $('menu'), pauseEl = $('pause'), overEl = $('over');
+  const flameEls = Array.from(document.querySelectorAll('.flame'));
+
+  function showScreen(el) { [menuEl, pauseEl, overEl].forEach(s => s.classList.toggle('show', s === el)); }
+
+  function setFlames(gained) {
+    flameEls.forEach((f, i) => {
+      const was = f.classList.contains('out');
+      f.classList.toggle('out', i >= flames);
+      if (gained && was && i < flames) { f.classList.remove('gain'); void f.offsetWidth; f.classList.add('gain'); }
+    });
+  }
+
+  function updateHUD(pop) {
+    scoreEl.textContent = score;
+    if (pop) { scoreEl.classList.remove('pop'); void scoreEl.offsetWidth; scoreEl.classList.add('pop'); }
+    if (chain > 1) { chainEl.textContent = 'CHAIN ×' + Math.min(5, chain); chainEl.classList.add('on'); }
+    else chainEl.classList.remove('on');
+  }
+
+  function startGame() {
+    if (state === 'playing' || state === 'dying') return;
+    if (state === 'over' && time < canRestartAt) return;
+    // Banish whatever the attract mode left on screen, with a flourish
+    for (let i = creatures.length - 1; i >= 0; i--) { const c = creatures[i]; embers(c.x, c.y, 10, EMBER, 30, 140, 0.7); }
+    resetWorld();
+    state = 'playing';
+    showScreen(null);
+    hud.classList.add('playing');
+    focusBtn.classList.add('ready');
+    flash = 0.5;
+    ring(0, 0, 20, 300, 0.9, GOLD, 3);
+    Snd.start();
+  }
+
+  function goMenu() {
+    resetWorld();
+    state = 'menu';
+    hud.classList.remove('playing');
+    focusBtn.classList.remove('ready');
+    $('menuBest').textContent = best;
+    showScreen(menuEl);
+  }
+
+  function pauseGame() {
+    if (state !== 'playing') return;
+    state = 'paused';
+    focusHeld = false; keys.left = keys.right = false; focusBtn.classList.remove('held');
+    showScreen(pauseEl);
+  }
+  function resumeGame() {
+    if (state !== 'paused') return;
+    state = 'playing';
+    showScreen(null);
+  }
+
+  function showGameOver() {
+    state = 'over';
+    focusBtn.classList.remove('ready');
+    const isNew = score > best;
+    if (isNew) { best = score; storage.set(KEY_BEST, best); Snd.newBest(); }
+    $('newBest').classList.toggle('hidden', !isNew);
+    $('stWave').textContent = Math.max(0, waveState === 'calm' ? wave : wave - 1);
+    $('stKills').textContent = kills;
+    $('stChain').textContent = bestChain;
+    $('stBest').textContent = best;
+    $('overSub').textContent = wave <= 1 ? 'The dark came quickly tonight.' : `You held back the dark through ${wave - 1} wave${wave - 1 === 1 ? '' : 's'}.`;
+    $('finalScore').textContent = '0';
+    overCountT = 0;
+    canRestartAt = time + 0.6;
+    showScreen(overEl);
+  }
+
+  function setMuteIcon() {
+    const m = Snd.isMuted();
+    $('waves').style.display = m ? 'none' : '';
+    $('xmark').style.display = m ? '' : 'none';
+  }
+  function toggleMute() { Snd.unlock(); Snd.setMuted(!Snd.isMuted()); setMuteIcon(); }
+
+  /* =========================================================
+   *  Input
+   * ========================================================= */
+  const toWorld = e => ({ x: (e.clientX - CW / 2) / SCALE, y: (e.clientY - CH / 2) / SCALE });
+  function aimAt(e) { const p = toWorld(e); if (Math.hypot(p.x, p.y) > 6) beam.target = Math.atan2(p.y, p.x); }
+
+  canvas.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    Snd.unlock();
+    if (e.pointerType !== 'mouse') document.body.classList.add('touch');
+    if (state !== 'playing') return;
+    aimAt(e);
+    if (e.pointerType === 'mouse') { if (e.button === 0) focusHeld = true; }
+    else aimTouchId = e.pointerId;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* not supported */ }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (state !== 'playing') return;
+    if (e.pointerType === 'mouse' || e.pointerId === aimTouchId) aimAt(e);
+  });
+  const release = e => {
+    if (e.pointerType === 'mouse') focusHeld = false;
+    if (e.pointerId === aimTouchId) aimTouchId = null;
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  window.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') focusHeld = false; });
+
+  // Touch focus button (hold)
+  focusBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); Snd.unlock(); focusHeld = true; focusBtn.classList.add('held'); try { focusBtn.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } });
+  const unfocus = () => { focusHeld = false; focusBtn.classList.remove('held'); };
+  focusBtn.addEventListener('pointerup', unfocus);
+  focusBtn.addEventListener('pointercancel', unfocus);
+  focusBtn.addEventListener('contextmenu', e => e.preventDefault());
+
+  menuEl.addEventListener('pointerdown', e => { e.preventDefault(); if (e.pointerType !== 'mouse') document.body.classList.add('touch'); Snd.unlock(); startGame(); });
+
+  function bindBtn(id, fn) {
+    const b = $(id);
+    b.addEventListener('click', e => { e.stopPropagation(); Snd.unlock(); Snd.ui(); fn(); b.blur(); });
+    b.addEventListener('pointerdown', e => e.stopPropagation());
+  }
+  bindBtn('pauseBtn', () => (state === 'paused' ? resumeGame() : pauseGame()));
+  bindBtn('muteBtn', toggleMute);
+  bindBtn('resumeBtn', resumeGame);
+  bindBtn('restartBtn', () => { state = 'over'; canRestartAt = 0; startGame(); });
+  bindBtn('pMenuBtn', goMenu);
+  bindBtn('retryBtn', startGame);
+  bindBtn('oMenuBtn', goMenu);
+
+  window.addEventListener('keydown', e => {
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keys.left = true; e.preventDefault(); return; }
+    if (k === 'ArrowRight' || k === 'd' || k === 'D') { keys.right = true; e.preventDefault(); return; }
+    if (k === ' ' || k === 'Enter') {
+      e.preventDefault();
+      Snd.unlock();
+      if (state === 'playing') { if (k === ' ') focusHeld = true; return; }
+      if (e.repeat) return;
+      if (state === 'menu' || state === 'over') startGame();
+      else if (state === 'paused') resumeGame();
+    } else if (k === 'p' || k === 'P' || k === 'Escape') {
+      e.preventDefault();
+      if (state === 'playing') pauseGame(); else if (state === 'paused') resumeGame();
+    } else if (k === 'm' || k === 'M') toggleMute();
+  });
+  window.addEventListener('keyup', e => {
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') keys.left = false;
+    if (k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = false;
+    if (k === ' ') { focusHeld = false; e.preventDefault(); }
+  });
+
+  // Auto-pause when the tab is hidden or the window loses focus
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+  window.addEventListener('blur', () => { focusHeld = false; keys.left = keys.right = false; pauseGame(); });
+  window.addEventListener('resize', resize);
+  window.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* =========================================================
+   *  Boot & main loop
+   * ========================================================= */
+  'GLOAMWATCH'.split('').forEach((ch, i) => {
+    const s = document.createElement('span');
+    s.textContent = ch;
+    s.style.animationDelay = (i * 0.37 % 3.2) + 's';
+    $('title').appendChild(s);
+  });
+  $('menuBest').textContent = best;
+  setMuteIcon();
+  resize();
+  resetWorld();
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    update(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

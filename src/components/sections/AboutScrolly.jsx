@@ -1,94 +1,118 @@
-import { useEffect, useRef } from 'react'
-import { FiArrowUpRight, FiBriefcase, FiCheckCircle, FiCode, FiCpu, FiZap } from 'react-icons/fi'
+import { useRef } from 'react'
+import { FiArrowUpRight, FiDownload } from 'react-icons/fi'
+import ChapterHead from '../ChapterHead'
 import ScrollLink from '../ScrollLink'
-import SectionHeader from '../SectionHeader'
-import { getGsap } from '../../lib/gsap'
+import { contact } from '../../data/site'
+import { useGsap } from '../../lib/motion/hooks'
 
-const highlights = [
-  { icon: FiBriefcase, title: '4+ Years Production', description: 'Full-stack SaaS, microservices & high-throughput realtime systems.', tag: 'Full-Stack' },
-  { icon: FiCpu, title: 'AI Evaluation Engineering', description: 'TerminalBench tasks, Docker testbeds & deterministic assertions.', tag: 'Frontier AI' },
-  { icon: FiCode, title: 'MERN & Python', description: 'React, Next.js, Node, FastAPI, Postgres, Mongo & Redis caching.', tag: 'Architecture' },
-  { icon: FiZap, title: 'Speed & Scale', description: 'Sub-second APIs, WebSocket streaming & maintainable code.', tag: 'Performance' },
+const creed = 'I engineer production-grade full-stack applications with React, Node.js, and Python — and design deterministic benchmarks that evaluate frontier AI coding agents across Linux, Docker, and Git. Every system is built for speed, scale, and airtight reliability.'
+const hot = new Set(['production-grade', 'React,', 'Node.js,', 'Python', 'benchmarks', 'AI', 'coding', 'agents', 'speed,', 'scale,', 'reliability.'])
+
+const notes = [
+  {
+    k: 'Full-stack',
+    body: (
+      <>With over <strong className="text-ink-950">4+ years</strong> of hands-on software development, I build scalable SaaS architectures, real-time streaming platforms and enterprise data portals with <strong className="text-ink-950">React.js, Node.js, Python, MongoDB and PostgreSQL</strong>.</>
+    ),
+  },
+  {
+    k: 'AI evaluation',
+    body: (
+      <>In the AI domain I specialise in <strong className="text-ink-950">AI Evaluation Engineering</strong> — realistic software-engineering benchmarks, hermetic Docker/Linux sandboxes and automated verification suites that evaluate frontier LLMs on coding, debugging and repository-repair tasks.</>
+    ),
+  },
+  {
+    k: 'The bar',
+    body: <>Whether it&apos;s a user-centric web app or a bulletproof testbed for AI coding agents, I focus on clean code, zero-flakiness deterministic testing and high reliability.</>,
+  },
 ]
 
-const coreTech = ['React.js', 'Next.js', 'Node.js', 'Python 3', 'FastAPI', 'Docker', 'Linux', 'MongoDB', 'PostgreSQL', 'Redis', 'TerminalBench', 'LLM Eval', 'OpenAI API', 'TypeScript', 'Tailwind', 'Socket.io']
+const highlights = [
+  { title: '4+ Years Production', text: 'Full-stack SaaS, microservices & high-throughput realtime systems.' },
+  { title: 'AI Evaluation Engineering', text: 'TerminalBench tasks, Docker testbeds & deterministic assertions.' },
+  { title: 'MERN & Python', text: 'React, Next.js, Node, FastAPI, Postgres, Mongo & Redis caching.' },
+  { title: 'Speed & Scale', text: 'Sub-second APIs, WebSocket streaming & maintainable code.' },
+]
 
-const scrollyWords = ['I', 'engineer', 'production-grade', 'full-stack', 'applications', 'with', 'React,', 'Node.js,', 'and', 'Python', '—', 'and', 'design', 'deterministic', 'benchmarks', 'that', 'evaluate', 'frontier', 'AI', 'coding', 'agents', 'across', 'Linux,', 'Docker,', 'and', 'Git.', 'Every', 'system', 'is', 'built', 'for', 'speed,', 'scale,', 'and', 'airtight', 'reliability.']
-
+/**
+ * § 01 About. Engine: GSAP (word scrub only). On desktop the creed card is CSS-sticky beside the
+ * notes while its words light up with scroll; no GSAP pin, so no extra page height.
+ */
 export default function AboutScrolly() {
-  const textRef = useRef(null)
-  const containerRef = useRef(null)
+  const ref = useRef(null)
 
-  useEffect(() => {
-    const { gsap } = getGsap()
-    const container = containerRef.current
-    const textEl = textRef.current
-    if (!container || !textEl) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const words = textEl.querySelectorAll('.scrolly-word')
-    const ctx = gsap.context(() => {
-      gsap.fromTo(words, { opacity: 0.18 }, {
-        opacity: 1, stagger: 0.06, ease: 'none',
-        scrollTrigger: { trigger: textEl, start: 'top 80%', end: 'bottom 45%', scrub: 0.8 },
-      })
-    }, container)
-    return () => ctx.revert()
+  useGsap(ref, ({ gsap, mm }) => {
+    const words = ref.current.querySelectorAll('.creed-word')
+    const scrub = (st) => gsap.fromTo(words, { opacity: 0.14 }, { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger: st })
+
+    // Desktop: the creed card is CSS-sticky beside the notes; its words light up as the notes scroll past.
+    mm.add('(min-width: 1024px)', () => {
+      scrub({ trigger: '.creed-notes', start: 'top 65%', end: 'bottom 75%', scrub: true })
+    })
+    mm.add('(max-width: 1023px)', () => {
+      scrub({ trigger: '.creed-text', start: 'top 85%', end: 'bottom 50%', scrub: true })
+    })
   }, [])
 
   return (
-    <section id="about" ref={containerRef} className="section-padding relative bg-paper-soft overflow-hidden" aria-label="About and philosophy">
-      <div className="absolute inset-0 bg-dots-light opacity-60" aria-hidden="true" />
-      <div className="container-max relative z-10">
-        <SectionHeader
-          index="01"
-          eyebrow="Philosophy & approach"
+    <section id="about" ref={ref} className="relative bg-paper-soft py-20 sm:py-28 overflow-clip" aria-label="About">
+      <div className="absolute inset-0 bg-dots-light opacity-50" aria-hidden="true" />
+      <div className="container-wide relative z-10">
+        <ChapterHead
+          id="about"
           title="Engineering with"
-          serifAccent="precision & intelligence"
-          subtitle="Dual specialization — production SaaS and frontier AI evaluation — held to one bar: deterministic quality."
+          accent="precision & intelligence"
+          note="Dual specialization — production SaaS and frontier AI evaluation — held to one bar: deterministic quality."
         />
 
-        <div data-reveal className="max-w-5xl mx-auto rounded-[1.8rem] bg-ink-950 text-[#F6F4EE] p-8 sm:p-12 md:p-14 relative overflow-hidden noise shadow-ink">
-          <div className="absolute inset-0 bg-blueprint" aria-hidden="true" />
-          <div className="relative">
-            <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-brand-mist mb-6">● Core engineering creed</p>
-            <p ref={textRef} className="display-font text-[clamp(1.5rem,3.6vw,2.6rem)] font-bold leading-[1.25] flex flex-wrap gap-x-2.5 gap-y-1">
-              {scrollyWords.map((w, i) => {
-                const hot = ['production-grade', 'React,', 'Node.js,', 'Python', 'benchmarks', 'AI', 'coding', 'agents', 'speed,', 'scale,', 'reliability.'].includes(w)
-                return <span key={i} className={`scrolly-word ${hot ? 'text-brand-mist' : ''}`}>{w}</span>
-              })}
-            </p>
-            <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-white/50">
-              <span>Full-stack SaaS + deterministic AI eval</span>
-              <ScrollLink to="projects" className="inline-flex items-center gap-1.5 text-brand-mist hover:text-white transition-colors">See the proof <FiArrowUpRight size={14} /></ScrollLink>
+        <div className="grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-10 lg:gap-16 items-start">
+          {/* Creed (CSS-sticky on desktop) */}
+          <div className="creed-pin lg:sticky lg:top-28 self-start">
+            <div className="rounded-[1.8rem] bg-ink-950 text-[#F6F4EE] p-8 sm:p-12 relative overflow-hidden noise shadow-ink">
+              <div className="absolute inset-0 bg-blueprint" aria-hidden="true" />
+              <div className="relative">
+                <p className="folio text-brand-mist mb-6">Core engineering creed</p>
+                <p className="creed-text display-font text-[clamp(1.5rem,2.9vw,2.5rem)] font-bold leading-[1.22]">
+                  {creed.split(' ').map((w, i) => (
+                    <span key={i} className={`creed-word ${hot.has(w) ? 'text-brand-mist' : ''}`}>{w} </span>
+                  ))}
+                </p>
+                <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-white/50">
+                  <span>Full-stack SaaS + deterministic AI eval</span>
+                  <ScrollLink to="work" className="inline-flex items-center gap-1.5 text-brand-mist hover:text-white transition-colors">See the proof <FiArrowUpRight size={14} /></ScrollLink>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-8">
-          {highlights.map((h) => {
-            const Icon = h.icon
-            return (
-              <article key={h.title} data-reveal className="surface-card group p-6 flex flex-col justify-between min-h-[240px] hover:-translate-y-1.5">
-                <div>
-                  <div className="flex items-center justify-between mb-5">
-                    <span className="w-12 h-12 rounded-2xl bg-ink-950 text-brand-mist flex items-center justify-center group-hover:bg-brand group-hover:text-white transition-colors"><Icon size={21} /></span>
-                    <span className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-paper text-slate-600 border border-ink-950/10">{h.tag}</span>
+          {/* Margin notes */}
+          <div className="creed-notes">
+            <ol className="space-y-8">
+              {notes.map((n, i) => (
+                <li key={n.k} className="creed-note grid grid-cols-[2.5rem_1fr] gap-3">
+                  <span className="font-mono text-xs text-brand-deep pt-1">{String(i + 1).padStart(2, '0')}</span>
+                  <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-slate-500 mb-2">{n.k}</p>
+                    <p className="text-slate-600 text-[15.5px] leading-relaxed">{n.body}</p>
                   </div>
-                  <h3 className="display-font text-[19px] font-bold leading-tight mb-2">{h.title}</h3>
-                  <p className="text-slate-500 text-[13.5px] leading-relaxed">{h.description}</p>
-                </div>
-                <p className="pt-4 mt-4 border-t border-ink-950/10 flex items-center gap-1.5 font-mono text-[11px] text-brand-deep font-semibold"><FiCheckCircle size={13} /> Production verified</p>
-              </article>
-            )
-          })}
-        </div>
+                </li>
+              ))}
+            </ol>
 
-        <div data-reveal className="mt-6 rounded-[1.4rem] bg-white border border-ink-950/10 p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center gap-5">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-slate-500 shrink-0">Primary stack —</p>
-          <div className="flex flex-wrap gap-1.5">
-            {coreTech.map((t) => (
-              <span key={t} className="px-2.5 py-1 rounded-lg font-mono text-xs bg-paper-soft border border-ink-950/10 text-slate-700 hover:border-brand hover:text-brand-deep transition-colors">{t}</span>
-            ))}
+            <dl className="creed-note mt-10 grid grid-cols-2 gap-px bg-ink-950/10 rounded-2xl overflow-hidden border border-ink-950/10">
+              {highlights.map((h) => (
+                <div key={h.title} className="bg-paper-soft p-4 sm:p-5">
+                  <dt className="display-font font-bold text-[15px] leading-tight text-ink-950">{h.title}</dt>
+                  <dd className="mt-1.5 text-[12.5px] leading-snug text-slate-500">{h.text}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="creed-note mt-8">
+                <a href={contact.resume} target="_blank" rel="noreferrer" className="btn-primary text-sm" data-cursor-label="PDF">
+                  <FiDownload size={15} /> Download résumé
+                </a>
+            </div>
           </div>
         </div>
       </div>

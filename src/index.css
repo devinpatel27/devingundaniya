@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Metric-matched local fallbacks so the swap to the web fonts doesn't shift layout */
+@font-face {
+  font-family: 'Outfit Fallback';
+  src: local('Arial');
+  ascent-override: 100%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: 'Jakarta Fallback';
+  src: local('Arial');
+  ascent-override: 96%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+  size-adjust: 106%;
+}
+
 @layer base {
   :root {
     --paper: #efede6;
@@ -11,9 +29,16 @@
     --brand: #0f766e;
     --brand-deep: #0b4f4a;
     --brand-mist: #5eead4;
+    --signal: #ff6b4a;
     --line-dark: rgba(255, 255, 255, 0.12);
     --line-light: rgba(9, 14, 13, 0.12);
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Shared scroll lock (see lockScroll() in src/lib/smoothScroll.js) */
+  html.scroll-locked,
+  html.scroll-locked body {
+    overflow: hidden;
   }
 
   * {
@@ -51,7 +76,7 @@
   body {
     background: var(--paper-soft);
     color: #0f172a;
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Jakarta Fallback', sans-serif;
     overflow-x: hidden;
     line-height: 1.65;
   }
@@ -68,15 +93,11 @@
   h4,
   h5,
   h6 {
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Outfit', 'Outfit Fallback', sans-serif;
     letter-spacing: -0.03em;
     text-wrap: balance;
   }
 
-  body.menu-open,
-  body.loader-locked {
-    overflow: hidden;
-  }
 
   ::selection {
     background: #0f766e;
@@ -132,8 +153,33 @@
   }
 
   .display-font {
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Outfit', 'Outfit Fallback', sans-serif;
     letter-spacing: -0.035em;
+  }
+
+  /* Editorial folio: "§ 03 — Experience" running heads */
+  .folio {
+    @apply inline-flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.24em];
+  }
+  .folio::before {
+    content: '§';
+    @apply font-serifAccent text-[15px] normal-case tracking-normal opacity-70;
+  }
+  .hairline {
+    @apply h-px w-full bg-current opacity-15;
+  }
+
+  /* Split-text (SplitText.jsx): words are masks, inner spans/chars move */
+  .split-word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.2em;
+    margin-bottom: -0.2em;
+  }
+  .split-char,
+  .split-inner {
+    display: inline-block;
   }
   .serif-accent {
     font-family: 'Instrument Serif', Georgia, serif;
@@ -161,6 +207,7 @@
     transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s, border-color 0.3s;
   }
   .surface-card:hover {
+    transform: translateY(-4px);
     border-color: rgba(15, 118, 110, 0.35);
     box-shadow: 0 18px 40px -12px rgba(9, 14, 13, 0.14);
   }
@@ -310,40 +357,53 @@
   background-image: radial-gradient(circle, rgba(9, 14, 13, 0.07) 1px, transparent 1px);
 }
 
-/* Custom cursor */
-.cursor-dot,
-.cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  z-index: 200;
-  border-radius: 999px;
-  transform: translate(-50%, -50%);
+/* Site cursor: your own SVG arrow (public/cursors). Hotspot = arrow tip.
+   Touch devices ignore cursors, so nothing changes on phones. */
+html,
+body {
+  cursor: url('/cursors/cursor.svg') 2 2, auto;
 }
-.cursor-dot {
-  width: 8px;
-  height: 8px;
-  background: #5eead4;
-  mix-blend-mode: difference;
+a,
+button,
+summary,
+label,
+select,
+[role='button'],
+[data-cursor-label] {
+  cursor: url('/cursors/cursor-pointer.svg') 2 2, pointer;
 }
-.cursor-ring {
-  width: 36px;
-  height: 36px;
-  border: 1px solid rgba(94, 234, 212, 0.7);
-  transition: width 0.3s, height 0.3s, background 0.3s, border 0.3s;
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']),
+textarea {
+  cursor: text;
 }
-.cursor-ring.is-hover {
-  width: 64px;
-  height: 64px;
-  background: rgba(94, 234, 212, 0.12);
-  border-color: rgba(94, 234, 212, 0.9);
+/* Modal backdrops use Tailwind's cursor-default: keep your arrow there too */
+.cursor-default {
+  cursor: url('/cursors/cursor.svg') 2 2, default;
 }
-@media (pointer: coarse), (max-width: 1024px) {
-  .cursor-dot,
-  .cursor-ring {
-    display: none;
+
+/* Arcade slider */
+.arcade-track {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  overscroll-behavior-x: contain;
+}
+.arcade-track::-webkit-scrollbar {
+  height: 4px;
+}
+.arcade-track::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}
+@media (hover: hover) and (pointer: fine) {
+  .arcade-track {
+    cursor: grab;
   }
+}
+.arcade-track.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+.arcade-track.is-dragging * {
+  pointer-events: none;
 }
 
 /* Loader */
@@ -358,14 +418,17 @@
   padding: 2rem;
 }
 
+/* Driven by --scroll-progress (lib/scrollProgress.js): GPU transform, no layout */
 .scroll-progress-bar {
   position: fixed;
   top: 0;
   left: 0;
+  width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, #0f766e, #5eead4);
+  background: linear-gradient(90deg, #0f766e, #5eead4 70%, #ff6b4a);
   z-index: 120;
-  transition: width 0.1s linear;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--scroll-progress, 0));
 }
 
 .contact-input {
@@ -390,7 +453,7 @@
   transition: background 0.35s, padding 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .project-row:hover {
-  background: rgba(9, 14, 13, 0.025);
+  background: #eaf2e87d;
 }
 @media (min-width: 1024px) {
   .project-row:hover .project-title {
@@ -410,6 +473,15 @@
   }
 }
 
+/* Journey timeline node (lit by ScrollTrigger in Experience.jsx) */
+.tl-node.is-on {
+  border-color: #0f766e;
+  box-shadow: 0 0 0 6px rgba(15, 118, 110, 0.12);
+}
+.tl-node.is-on > span {
+  background: #0f766e;
+}
+
 /* Marquee edge fade */
 .marquee-fade {
   mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
@@ -417,6 +489,3 @@
 
 .hero-stat { padding-left: 18px; border-left: 1px solid #5eead440; }
 #hero { background-image: radial-gradient(ellipse at 80% 40%, #173b2d88, transparent 60%); }
-#hero .hero-line > span { transform: none; }
-.surface-card:hover { transform: translateY(-4px); }
-.project-row:hover { background: #eaf2e87d; }
