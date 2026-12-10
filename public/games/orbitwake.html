@@ -8,138 +8,90 @@
 <meta name="claude:search" content="Orbitwake is a one-button arcade game where a small comet orbits glowing stars and launches toward the next one with a tap. Each star collapses soon after you arrive, so you must time your jumps, chain perfect hits for combos, and avoid drifting debris. Neon space art on a deep indigo sky, with particles and synthesized sound. An endless orbit-hopping score chaser.">
 
 <style>
-  /* ============ Base ============ */
-  :root {
-    --ink: #f6eefc;
-    --accent: #ffd27a;
-    --hot: #ff8a5c;
-    --teal: #5ef2d6;
-    --bg: #0b0820;
-  }
+  @font-face { font-family: "Outfit"; font-weight: 500; font-display: swap; src: url(fonts/outfit-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Outfit"; font-weight: 700; font-display: swap; src: url(fonts/outfit-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2"); }
+  @font-face { font-family: "JB Mono"; font-weight: 700; font-display: swap; src: url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2"); }
+  /* ============ Base: an observatory star chart ============ */
+  :root { --ink: #EDE6D6; --gold: #E8C882; --gold-dim: rgba(232,200,130,.35); --bg: #070B1C; --plate: #0A1128; --hot: #FF8A6B; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    width: 100%; height: 100%; overflow: hidden;
-    background: var(--bg); color: var(--ink);
-    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
-    user-select: none; -webkit-user-select: none;
-    -webkit-tap-highlight-color: transparent; touch-action: none;
+    width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+    font-family: "Outfit", system-ui, sans-serif; font-weight: 500;
+    user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none;
   }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .mono { font-family: "JB Mono", monospace; letter-spacing: .16em; text-transform: uppercase; }
+  .serif { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; }
 
   /* ============ HUD ============ */
-  .hud {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
-    display: flex; justify-content: space-between; align-items: flex-start;
-    padding: max(14px, env(safe-area-inset-top)) 16px 0;
-    pointer-events: none;
-  }
+  .hud { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: flex-start;
+    padding: max(14px, env(safe-area-inset-top)) 16px 0; pointer-events: none; }
   .hud .left { opacity: 0; transform: translateY(-10px); transition: opacity .4s, transform .4s; }
   .hud.playing .left { opacity: 1; transform: none; }
-  .score {
-    font-size: clamp(36px, 7vmin, 58px); font-weight: 900; line-height: 1; letter-spacing: 2px;
-    color: #fff6e0; text-shadow: 0 0 18px rgba(255, 210, 122, .55); transform-origin: left center;
-  }
-  .score.pop { animation: pop .35s cubic-bezier(.3, 1.8, .5, 1); }
-  @keyframes pop { 0% { transform: scale(1.45); } 100% { transform: scale(1); } }
-  .hudbest { font-size: 11px; letter-spacing: 3px; opacity: .55; margin-top: 6px; }
-  .combo {
-    margin-top: 6px; font-size: 13px; font-weight: 800; letter-spacing: 3px; color: var(--accent);
-    opacity: 0; transform: translateX(-8px); transition: opacity .25s, transform .25s;
-  }
+  .score { font-weight: 700; font-size: clamp(40px, 8vmin, 60px); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ink); transform-origin: left center; }
+  .score.pop { animation: pop .3s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes pop { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
+  .hudbest { font-family: "JB Mono", monospace; font-size: 10px; letter-spacing: .18em; opacity: .55; margin-top: 6px; }
+  .combo { margin-top: 8px; display: inline-block; padding: 3px 8px; border: 1px solid var(--gold); color: var(--gold); font-family: "JB Mono", monospace;
+    font-size: 11px; letter-spacing: .16em; opacity: 0; transform: translateX(-8px); transition: opacity .25s, transform .25s; }
   .combo.on { opacity: 1; transform: none; }
   .btns { display: flex; gap: 8px; }
-  .icon {
-    pointer-events: auto; width: 44px; height: 44px; border-radius: 50%;
-    border: 1px solid rgba(255,255,255,.18); background: rgba(20,12,48,.55);
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-    color: #fff; display: grid; place-items: center; cursor: pointer;
-    transition: transform .15s, background .2s;
-  }
-  .icon:hover { transform: scale(1.08); background: rgba(70,46,140,.65); }
+  .icon { pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--gold-dim); background: rgba(7,11,28,.7);
+    color: var(--gold); display: grid; place-items: center; cursor: pointer; transition: transform .15s, border-color .2s; }
+  .icon:hover { border-color: var(--gold); }
   .icon:active { transform: scale(.92); }
   .icon svg { width: 20px; height: 20px; }
   #pauseBtn { display: none; }
   .hud.playing #pauseBtn { display: grid; }
 
-  /* ============ Screens ============ */
-  .screen {
-    position: fixed; inset: 0; z-index: 10; padding: 24px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    opacity: 0; visibility: hidden; pointer-events: none;
-    transition: opacity .4s ease, visibility 0s linear .4s;
-  }
+  /* ============ Screens: chart plates ============ */
+  .screen { position: fixed; inset: 0; z-index: 10; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s ease, visibility 0s linear .4s; }
   .screen.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .4s ease; }
-  .dim { background: radial-gradient(ellipse at center, rgba(14,8,40,.55), rgba(4,2,14,.88)); }
-  .panel {
-    background: linear-gradient(160deg, rgba(44,28,98,.85), rgba(16,10,40,.92));
-    border: 1px solid rgba(255,255,255,.12); border-radius: 24px;
-    padding: 28px 30px 22px; text-align: center; min-width: min(330px, 88vw); max-width: 92vw;
-    box-shadow: 0 24px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12);
-    transform: scale(.82) translateY(24px);
-    transition: transform .55s cubic-bezier(.2, 1.5, .4, 1);
-  }
-  .screen.show .panel { transform: none; }
-  .ptitle { font-size: 30px; font-weight: 900; letter-spacing: .18em; color: #fff6e0; }
-  .cause { margin-top: 6px; font-size: 13px; letter-spacing: .12em; color: #ff9fb6; opacity: .9; }
-  .bigscore {
-    margin: 14px 0 2px; font-size: 76px; font-weight: 900; line-height: 1;
-    background: linear-gradient(180deg, #fff6e0, #ffd27a 50%, #ff8a5c);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 16px rgba(255,138,92,.4));
-  }
-  .newbest {
-    display: inline-block; margin: 4px 0 6px; padding: 4px 14px; border-radius: 999px;
-    font-size: 12px; font-weight: 900; letter-spacing: .25em; color: #1a0f2e;
-    background: linear-gradient(90deg, #5ef2d6, #ffd27a, #ff5fa2, #5ef2d6); background-size: 300% 100%;
-    animation: shine 2s linear infinite, wobble 1s ease-in-out infinite;
-  }
+  .dim { background: rgba(3,5,14,.72); }
+  .panel { position: relative; background: var(--plate); border: 1px solid var(--gold-dim); padding: 30px 28px 24px; text-align: center;
+    min-width: min(330px, 88vw); max-width: 92vw; transform: translateY(18px); opacity: .0; transition: transform .5s cubic-bezier(.2,.9,.3,1), opacity .4s; }
+  .panel::before, .panel::after { content: ""; position: absolute; width: 14px; height: 14px; border: 1px solid var(--gold); }
+  .panel::before { top: 6px; left: 6px; border-right: 0; border-bottom: 0; }
+  .panel::after { bottom: 6px; right: 6px; border-left: 0; border-top: 0; }
+  .screen.show .panel { transform: none; opacity: 1; }
+  .ptitle { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: 44px; line-height: 1; color: var(--gold); }
+  .cause { margin-top: 8px; font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--hot); }
+  .bigscore { margin: 16px 0 4px; font-weight: 700; font-size: 84px; line-height: 1; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .newbest { display: inline-block; margin: 4px 0 6px; padding: 3px 10px; border: 1px solid var(--gold); color: var(--gold);
+    font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .2em; }
   .newbest.hidden { visibility: hidden; }
-  @keyframes shine { to { background-position: 300% 0; } }
-  @keyframes wobble { 0%,100% { transform: rotate(-3deg) scale(1); } 50% { transform: rotate(3deg) scale(1.08); } }
-  .stats { display: flex; justify-content: center; gap: 22px; margin: 12px 0 18px; }
-  .stats div { display: flex; flex-direction: column; align-items: center; }
-  .stats b { font-size: 22px; color: #fff; }
-  .stats span { font-size: 10px; letter-spacing: .2em; opacity: .55; text-transform: uppercase; }
-  .row { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
-  .hint { margin-top: 14px; font-size: 11px; letter-spacing: .14em; opacity: .5; text-align: center; line-height: 1.7; }
+  .stats { display: flex; justify-content: center; gap: 0; margin: 14px 0 20px; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim); }
+  .stats div { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 0; }
+  .stats div + div { border-left: 1px solid var(--gold-dim); }
+  .stats b { font-weight: 700; font-size: 22px; color: var(--ink); }
+  .stats span { font-family: "JB Mono", monospace; font-size: 9px; letter-spacing: .18em; opacity: .55; text-transform: uppercase; margin-top: 2px; }
+  .row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .hint { margin-top: 14px; font-family: "JB Mono", monospace; font-size: 10px; letter-spacing: .14em; opacity: .5; text-align: center; line-height: 1.8; text-transform: uppercase; }
 
-  .btn {
-    pointer-events: auto; font: inherit; font-weight: 900; letter-spacing: .2em; font-size: 15px;
-    color: #1a0f2e; background: linear-gradient(180deg, #ffe7aa, #ff9a62);
-    border: none; border-radius: 999px; padding: 13px 34px; cursor: pointer; margin: 4px;
-    box-shadow: 0 6px 0 #b8502e, 0 10px 30px rgba(255,138,92,.4);
-    transition: transform .12s, box-shadow .12s, filter .2s;
-  }
-  .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
-  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b8502e, 0 4px 16px rgba(255,138,92,.35); }
-  .btn.ghost { background: rgba(255,255,255,.08); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
-  .btn.ghost:active { box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
-  .btn.big { font-size: 20px; padding: 18px 58px; animation: pulse 1.8s ease-in-out infinite; }
-  @keyframes pulse {
-    0%,100% { box-shadow: 0 6px 0 #b8502e, 0 10px 30px rgba(255,138,92,.4); }
-    50%     { box-shadow: 0 6px 0 #b8502e, 0 10px 55px rgba(255,138,92,.9); }
-  }
+  .btn { pointer-events: auto; font-family: "JB Mono", monospace; font-weight: 700; letter-spacing: .18em; font-size: 13px; text-transform: uppercase;
+    color: #0A1128; background: var(--gold); border: 1px solid var(--gold); border-radius: 3px; padding: 14px 26px; cursor: pointer; min-width: 132px;
+    transition: transform .12s, background .2s; }
+  .btn:hover { background: #F2D9A2; }
+  .btn:active { transform: translateY(2px); }
+  .btn.ghost { background: transparent; color: var(--gold); }
+  .btn.ghost:hover { background: rgba(232,200,130,.1); }
+  .btn.big { font-size: 14px; padding: 18px 44px; }
 
   /* ============ Menu ============ */
-  #menu {
-    justify-content: space-between; cursor: pointer;
-    padding: max(11vh, 70px) 24px max(8vh, 40px);
-    background: linear-gradient(180deg, rgba(8,5,24,.6), rgba(8,5,24,0) 32%, rgba(8,5,24,0) 62%, rgba(8,5,24,.65));
-  }
+  #menu { justify-content: space-between; cursor: pointer; padding: max(10vh, 64px) 24px max(7vh, 36px);
+    background: linear-gradient(180deg, rgba(7,11,28,.75), rgba(7,11,28,0) 34%, rgba(7,11,28,0) 60%, rgba(7,11,28,.8)); }
   .titlewrap { text-align: center; }
-  .title { display: flex; justify-content: center; font-size: clamp(42px, 11vmin, 104px); font-weight: 900; letter-spacing: .06em; }
-  .title span {
-    display: inline-block;
-    background: linear-gradient(180deg, #fff6e0, #ffd27a 45%, #ff8a5c);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 14px rgba(255,138,92,.45));
-    animation: bob 2.6s ease-in-out infinite;
-  }
-  @keyframes bob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-10px) rotate(-2deg); } }
-  .tagline { margin-top: 10px; font-size: 13px; letter-spacing: .32em; opacity: .75; text-transform: uppercase; }
+  .plate-no { font-family: "JB Mono", monospace; font-size: 10px; letter-spacing: .3em; color: var(--gold); opacity: .8; }
+  .title { display: flex; justify-content: center; margin-top: 6px; font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: clamp(64px, 17vmin, 120px); line-height: .95; color: var(--ink); }
+  .title span { display: inline-block; animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes rise { from { transform: translateY(24px); opacity: 0; filter: blur(6px); } }
+  .tagline { margin-top: 10px; font-size: 16px; opacity: .7; }
+  .rule { width: 180px; height: 1px; margin: 16px auto 0; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
   .menubottom { display: flex; flex-direction: column; align-items: center; }
-  .menubest { margin-top: 16px; font-size: 12px; letter-spacing: .3em; opacity: .7; }
-  .menubest b { color: var(--accent); font-size: 15px; }
+  .menubest { margin-top: 14px; font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .24em; opacity: .7; }
+  .menubest b { color: var(--gold); }
 </style>
 </head>
 <body>
@@ -169,27 +121,29 @@
 <!-- Start screen -->
 <div class="screen show" id="menu">
   <div class="titlewrap">
+    <div class="plate-no">STAR CHART · PLATE IV</div>
     <div class="title" id="title"></div>
-    <div class="tagline">Ride the gravity of dying stars</div>
+    <div class="tagline">Ride the gravity of dying stars.</div>
+    <div class="rule"></div>
   </div>
   <div class="menubottom">
-    <button class="btn big" id="playBtn">PLAY</button>
+    <button class="btn big" id="playBtn">Begin the voyage</button>
     <div class="menubest">BEST <b id="menuBest">0</b></div>
-    <div class="hint">TAP · CLICK · SPACE to launch from orbit<br>P / ESC pause &nbsp;·&nbsp; M mute</div>
+    <div class="hint" id="menuHint"></div>
   </div>
 </div>
 
 <!-- Pause screen -->
 <div class="screen dim" id="pause">
   <div class="panel">
-    <div class="ptitle">PAUSED</div>
-    <div class="hint" style="margin:8px 0 18px">The stars will wait for you.</div>
+    <div class="ptitle">Paused</div>
+    <div class="hint" style="margin:10px 0 20px">The stars will wait for you.</div>
     <div class="row">
-      <button class="btn" id="resumeBtn">RESUME</button>
+      <button class="btn" id="resumeBtn">Resume</button>
     </div>
     <div class="row" style="margin-top:6px">
-      <button class="btn ghost" id="restartBtn">RESTART</button>
-      <button class="btn ghost" id="pMenuBtn">MENU</button>
+      <button class="btn ghost" id="restartBtn">Restart</button>
+      <button class="btn ghost" id="pMenuBtn">Menu</button>
     </div>
   </div>
 </div>
@@ -197,7 +151,7 @@
 <!-- Game over screen -->
 <div class="screen dim" id="over">
   <div class="panel">
-    <div class="ptitle">STAR LOST</div>
+    <div class="ptitle">Star lost</div>
     <div class="cause" id="cause">Lost to the void</div>
     <div class="bigscore" id="finalScore">0</div>
     <div class="newbest hidden" id="newBest">NEW BEST</div>
@@ -207,10 +161,10 @@
       <div><b id="statBest">0</b><span>Best</span></div>
     </div>
     <div class="row">
-      <button class="btn" id="retryBtn">RETRY</button>
-      <button class="btn ghost" id="oMenuBtn">MENU</button>
+      <button class="btn" id="retryBtn">Retry</button>
+      <button class="btn ghost" id="oMenuBtn">Menu</button>
     </div>
-    <div class="hint">SPACE to retry</div>
+    <div class="hint" id="overHint"></div>
   </div>
 </div>
 
@@ -384,9 +338,9 @@
 
   function buildBackground() {
     bgGrad = ctx.createLinearGradient(0, 0, 0, CH);
-    bgGrad.addColorStop(0, '#160c36');
-    bgGrad.addColorStop(0.55, '#0c0824');
-    bgGrad.addColorStop(1, '#05040f');
+    bgGrad.addColorStop(0, '#0E1838');
+    bgGrad.addColorStop(0.55, '#080E24');
+    bgGrad.addColorStop(1, '#03050E');
     vignette = ctx.createRadialGradient(CW / 2, CH / 2, Math.min(CW, CH) * 0.3, CW / 2, CH / 2, Math.max(CW, CH) * 0.75);
     vignette.addColorStop(0, 'rgba(0,0,0,0)');
     vignette.addColorStop(1, 'rgba(0,0,0,0.55)');
@@ -403,10 +357,10 @@
       });
     }
     nebulae = [
-      { x: 0.18, y: 0.25, r: 0.55, c: '#6a2f9e', z: 0.04, a: 0.32 },
-      { x: 0.85, y: 0.55, r: 0.65, c: '#1f5a9a', z: 0.07, a: 0.3 },
-      { x: 0.45, y: 0.95, r: 0.5,  c: '#9a2f68', z: 0.05, a: 0.26 },
-      { x: 0.65, y: 0.1,  r: 0.4,  c: '#2f8f8a', z: 0.09, a: 0.18 }
+      { x: 0.18, y: 0.25, r: 0.55, c: '#2C3F8A', z: 0.04, a: 0.22 },
+      { x: 0.85, y: 0.55, r: 0.65, c: '#1B4F7A', z: 0.07, a: 0.2 },
+      { x: 0.45, y: 0.95, r: 0.5,  c: '#5A3A6E', z: 0.05, a: 0.16 },
+      { x: 0.65, y: 0.1,  r: 0.4,  c: '#6E5A2C', z: 0.09, a: 0.12 }
     ];
   }
 
@@ -435,8 +389,8 @@
   /* =========================================================
    *  Game state
    * ========================================================= */
-  const WELL_COLORS = ['#5ef2d6', '#ff5fa2', '#9d7bff', '#6ec8ff', '#ffb35e'];
-  const COMET = '#ffb35e', COMET_TAIL = '#ff8a5c', DANGER = '#ff4d6d';
+  const WELL_COLORS = ['#9FD4FF', '#E6E9FF', '#FFE2A0', '#FFB27A', '#FF8A78'];
+  const COMET = '#FFE7B0', COMET_TAIL = '#E8C882', DANGER = '#FF5A5F';
   const COLLAPSE_TIME = 0.45;
 
   let state = 'menu';            // menu | playing | paused | dying | over
@@ -464,7 +418,8 @@
       phase: rand(0, TAU), moveAmp: 0, moveSpeed: 0,
       state: 'idle', life: 0, maxLife: 1, tick: 0, delay: 0, dieT: 0, infinite: false,
       s: 0, sv: 0, flash: 0,
-      ringed: Math.random() < 0.35, ringTilt: rand(-0.7, 0.7)
+      ringed: Math.random() < 0.35, ringTilt: rand(-0.7, 0.7),
+      cat: 'OW-' + String(1000 + ((Math.random() * 8999) | 0))
     };
   }
 
@@ -501,7 +456,7 @@
     gtime = 0; timeScale = 1; shake = 0; launched = false; trailAcc = 0;
     rockTimer = 4;
     const first = makeWell(WORLD_W / 2, 0, 24, 0);
-    first.color = '#5ef2d6'; first.dark = 'rgb(20,48,80)';
+    first.color = '#9FD4FF'; first.dark = 'rgb(22,40,70)';
     first.infinite = true; first.state = 'active';
     wells.push(first);
     genX = first.x; genY = first.y;
@@ -573,8 +528,8 @@
     if (perfect) {
       combo = Math.min(combo + 1, 9); perfects++;
       shake = Math.max(shake, 7);
-      ring(w.x, w.y, w.r, w.cap * 1.6, 0.6, '#ffd27a', 3);
-      floatText(w.x, w.y - w.r - 34, 'PERFECT', '#ffd27a', 20, 1.2);
+      ring(w.x, w.y, w.r, w.cap * 1.6, 0.6, '#E8C882', 3);
+      floatText(w.x, w.y - w.r - 34, 'PERFECT', '#E8C882', 20, 1.2);
       SFX.perfect(combo);
     } else {
       combo = 1;
@@ -586,8 +541,8 @@
     burst(w.x + dx * 0.6, w.y + dy * 0.6, 22, w.color, 60, 220, 2, 4.5, 0.6);
 
     if (hops % 10 === 0) {
-      floatText(w.x, w.y + w.r + 46, hops + ' STARS', '#5ef2d6', 22, 1.6);
-      ring(w.x, w.y, 10, 260, 1.0, '#5ef2d6', 2);
+      floatText(w.x, w.y + w.r + 46, hops + ' STARS', '#9FD4FF', 22, 1.6);
+      ring(w.x, w.y, 10, 260, 1.0, '#9FD4FF', 2);
       SFX.milestone();
     }
     updateHUD(true);
@@ -848,6 +803,12 @@
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
+    // engraved celestial grid: declination circles around a far pole + meridians
+    const step = CH * 0.26, off = ((camY * SCALE * 0.08) % step + step) % step;
+    const pcx = CW * 0.5, pcy = CH * 1.9 + off;
+    ctx.strokeStyle = 'rgba(232,200,130,0.07)'; ctx.lineWidth = 1;
+    for (let k = 0; k < 9; k++) { ctx.beginPath(); ctx.arc(pcx, pcy, CH * 0.9 + k * step, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); }
+    for (let k = -4; k <= 4; k++) { const a = -Math.PI / 2 + k * 0.16; ctx.beginPath(); ctx.moveTo(pcx + Math.cos(a) * CH * 0.9, pcy + Math.sin(a) * CH * 0.9); ctx.lineTo(pcx + Math.cos(a) * CH * 4, pcy + Math.sin(a) * CH * 4); ctx.stroke(); }
   }
 
   function renderCurtains() {
@@ -857,7 +818,7 @@
     ctx.fillRect(-4000, top, 4000, h);
     ctx.fillRect(WORLD_W, top, 4000, h);
     const a = 0.16 + 0.06 * Math.sin(time * 1.5);
-    ctx.strokeStyle = rgba('#9d7bff', a);
+    ctx.strokeStyle = rgba('#E8C882', a);
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(0, top); ctx.lineTo(0, top + h);
@@ -910,17 +871,29 @@
     // Capture field (only for stars still waiting for you)
     if (w.state === 'idle') {
       ctx.save();
-      ctx.strokeStyle = rgba(w.color, 0.2 + 0.08 * Math.sin(time * 2 + w.phase));
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 8]);
-      ctx.lineDashOffset = -time * 14;
+      const ga = 0.28 + 0.08 * Math.sin(time * 2 + w.phase), rot = time * 0.12 + w.phase;
+      ctx.strokeStyle = rgba('#E8C882', ga); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(x, y, w.cap, 0, TAU); ctx.stroke();
+      for (let k = 0; k < 36; k++) { // degree ticks, longer at the cardinals
+        const a = rot + (k / 36) * TAU, L = k % 9 === 0 ? 9 : 4;
+        ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * w.cap, y + Math.sin(a) * w.cap); ctx.lineTo(x + Math.cos(a) * (w.cap - L), y + Math.sin(a) * (w.cap - L)); ctx.stroke();
+      }
+      ctx.fillStyle = rgba('#E8C882', 0.7); ctx.font = '700 9px "JB Mono", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(w.cat, x + w.cap * 0.74 + 6, y - w.cap * 0.74);
+      ctx.beginPath(); ctx.moveTo(x + w.cap * 0.71, y - w.cap * 0.71); ctx.lineTo(x + w.cap * 0.74 + 3, y - w.cap * 0.74); ctx.stroke();
       ctx.restore();
     }
 
     // Glow
     ctx.globalCompositeOperation = 'lighter';
     drawGlow(x, y, R * (3.4 + 0.25 * Math.sin(time * 2 + w.phase)), col, 0.6);
+    const sp = R * (4.2 + 0.3 * Math.sin(time * 3 + w.phase));
+    for (const [dx, dy, len] of [[1, 0, sp], [0, 1, sp], [0.707, 0.707, sp * 0.45], [0.707, -0.707, sp * 0.45]]) {
+      const g2 = ctx.createLinearGradient(x - dx * len, y - dy * len, x + dx * len, y + dy * len);
+      g2.addColorStop(0, rgba(col, 0)); g2.addColorStop(0.5, rgba('#ffffff', 0.55)); g2.addColorStop(1, rgba(col, 0));
+      ctx.globalAlpha = 1; ctx.strokeStyle = g2; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x - dx * len, y - dy * len); ctx.lineTo(x + dx * len, y + dy * len); ctx.stroke();
+    }
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
 
@@ -979,7 +952,7 @@
     // Aim guide along the launch tangent (shrinks as difficulty rises)
     const L = lerp(150, 55, diff());
     const sp = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / sp, uy = p.vy / sp;
-    ctx.fillStyle = '#ffe3a1';
+    ctx.fillStyle = '#E8C882';
     for (let s = 14; s < L; s += 12) {
       ctx.globalAlpha = (1 - s / L) * 0.6;
       ctx.beginPath(); ctx.arc(p.x + ux * s, p.y + uy * s, 1.8, 0, TAU); ctx.fill();
@@ -1065,7 +1038,7 @@
       ctx.save();
       ctx.translate(tx.x, tx.y - 36 * easeOutCubic(t));
       ctx.scale(sc, sc);
-      ctx.font = `900 ${tx.size}px "Trebuchet MS", system-ui, sans-serif`;
+      ctx.font = `700 ${tx.size}px Outfit, system-ui, sans-serif`;
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,6,30,0.7)';
       ctx.strokeText(tx.text, 0, 0);
       ctx.fillStyle = tx.color;
@@ -1079,13 +1052,13 @@
     if (state !== 'playing' || launched || player.state !== 'orbit') return;
     const w = player.well;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '900 16px "Trebuchet MS", system-ui, sans-serif';
+    ctx.font = '700 12px "JB Mono", monospace';
     ctx.globalAlpha = 0.55 + 0.45 * Math.sin(time * 4);
-    ctx.fillStyle = '#ffe3a1';
-    ctx.fillText('TAP TO LAUNCH', w.x, w.y + w.r + 78);
-    ctx.font = '700 12px "Trebuchet MS", system-ui, sans-serif';
-    ctx.globalAlpha = 0.6;
-    ctx.fillStyle = '#f6eefc';
+    ctx.fillStyle = '#E8C882';
+    ctx.fillText(TOUCH ? 'TAP TO LAUNCH' : 'SPACE OR CLICK TO LAUNCH', w.x, w.y + w.r + 78);
+    ctx.font = 'italic 400 17px "Instrument Serif", Georgia, serif';
+    ctx.globalAlpha = 0.7;
+    ctx.fillStyle = '#EDE6D6';
     ctx.fillText('follow the dotted line to the next star', w.x, w.y + w.r + 100);
     ctx.globalAlpha = 1;
   }
@@ -1160,7 +1133,7 @@
     hud.classList.add('playing');
     updateHUD(false);
     flash = 0.35;
-    ring(player.well.x, player.well.y, 10, 220, 0.8, '#ffd27a', 2);
+    ring(player.well.x, player.well.y, 10, 220, 0.8, '#E8C882', 2);
     SFX.duck(false);
     SFX.start();
   }
@@ -1264,10 +1237,13 @@
    * ========================================================= */
   // Animated title letters
   const title = $('title');
-  'ORBITWAKE'.split('').forEach((ch, i) => {
+  const TOUCH = matchMedia('(pointer: coarse)').matches;
+  $('menuHint').textContent = TOUCH ? 'Tap anywhere to launch from orbit' : 'Space or click to launch · P pause · M mute';
+  $('overHint').textContent = TOUCH ? '' : 'Space to retry';
+  'Orbitwake'.split('').forEach((ch, i) => {
     const s = document.createElement('span');
     s.textContent = ch;
-    s.style.animationDelay = (i * 0.11) + 's';
+    s.style.animationDelay = (i * 0.06) + 's';
     title.appendChild(s);
   });
   $('menuBest').textContent = best;

@@ -9,6 +9,4 @@ hostinger-upload.zip
 config.bat
 
 # Local environment files (keep real keys out of git)
-.env
-.env.local
 .env.*.local

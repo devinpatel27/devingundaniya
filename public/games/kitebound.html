@@ -7,7 +7,12 @@
 <title>Kitebound</title>
 <meta name="claude:search" content="Kitebound is a paper-craft arcade game where you steer a kite up through the sky by dragging, moving the mouse or using the arrow keys. Dodge gulls, diving crows and grumpy storm clouds that strike lightning, ride out wind gusts, and collect paper stars as the sky turns from day to sunset to night. An endless dodge-and-collect flyer with near-miss combos.">
 <style>
-  /* ============ Base: warm paper-craft theme ============ */
+  @font-face { font-family: "Outfit"; font-weight: 500; font-display: swap; src: url(fonts/outfit-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Outfit"; font-weight: 700; font-display: swap; src: url(fonts/outfit-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Outfit"; font-weight: 900; font-display: swap; src: url(fonts/outfit-latin-900-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2"); }
+  @font-face { font-family: "JB Mono"; font-weight: 700; font-display: swap; src: url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2"); }
+  /* ============ Base: cut-paper postcard theme ============ */
   :root {
     --ink: #3b2a3f;
     --paper: #fff8ec;
@@ -18,7 +23,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%; overflow: hidden; background: #7cc6f0; color: var(--ink);
-    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    font-family: "Outfit", system-ui, sans-serif; font-weight: 700;
     user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none;
   }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
@@ -73,18 +78,28 @@
   .screen.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .4s; }
   .dim { background: rgba(59,42,63,.35); }
   .panel {
-    position: relative; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 20px;
-    padding: 26px 28px 22px; text-align: center; min-width: min(330px, 88vw); max-width: 92vw;
-    box-shadow: 6px 8px 0 rgba(59,42,63,.3);
-    transform: rotate(-4deg) scale(.8) translateY(30px); transition: transform .55s cubic-bezier(.2,1.5,.4,1);
+    position: relative; background: var(--paper); border-radius: 6px; padding: 30px 26px 22px; text-align: left; width: min(360px, 92vw);
+    box-shadow: 0 18px 40px rgba(59,42,63,.28);
+    transform: rotate(-4deg) scale(.86) translateY(30px); transition: transform .55s cubic-bezier(.2,1.5,.4,1);
+  }
+  .panel::after { /* airmail border */
+    content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none; padding: 7px;
+    background: repeating-linear-gradient(-45deg, #e4574a 0 12px, var(--paper) 12px 18px, #3c6fb4 18px 30px, var(--paper) 30px 36px);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   }
   .panel::before { /* a strip of tape holding the card */
-    content: ""; position: absolute; top: -14px; left: 50%; width: 92px; height: 26px; translate: -50% 0; rotate: -3deg;
-    background: rgba(255,209,102,.8); border: 1.5px solid rgba(59,42,63,.25);
+    content: ""; position: absolute; top: -12px; left: 34px; width: 80px; height: 24px; rotate: -6deg; z-index: 2;
+    background: rgba(255,224,150,.85); box-shadow: 0 1px 2px rgba(59,42,63,.2);
   }
+  .stamp { position: absolute; top: 22px; right: 22px; width: 92px; padding: 8px 6px 6px; text-align: center; background: #fffdf6; color: var(--coral);
+    border: 2px solid var(--coral); outline: 4px dotted var(--paper); outline-offset: -1px; rotate: 4deg; box-shadow: 0 2px 6px rgba(59,42,63,.18); }
+  .stamp small { display: block; font-family: "JB Mono", monospace; font-size: 8px; letter-spacing: .14em; color: var(--ink); opacity: .6; }
+  .stamp .bigscore { margin: 2px 0 0; font-size: 34px; color: var(--coral); text-shadow: none; }
+  .postmark { position: absolute; top: 74px; right: 92px; width: 70px; height: 70px; border-radius: 50%; border: 1.5px solid rgba(59,42,63,.35); rotate: -12deg;
+    display: grid; place-items: center; font-family: "JB Mono", monospace; font-size: 8px; letter-spacing: .12em; color: rgba(59,42,63,.5); text-align: center; line-height: 1.4; pointer-events: none; }
   .screen.show .panel { transform: rotate(-1deg); }
-  .ptitle { font-size: 28px; font-weight: 900; letter-spacing: .08em; }
-  .sub { margin-top: 4px; font-size: 13px; opacity: .7; }
+  .ptitle { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; font-size: 38px; line-height: 1.02; max-width: 60%; }
+  .sub { margin-top: 6px; font-weight: 500; font-size: 14px; opacity: .7; max-width: 62%; }
   .bigscore { margin: 12px 0 0; font-size: 72px; font-weight: 900; line-height: 1; color: var(--coral); text-shadow: 3px 4px 0 rgba(59,42,63,.25); }
   .newbest {
     display: inline-block; margin: 8px 0 4px; padding: 4px 14px; border-radius: 999px; border: 2px solid var(--ink);
@@ -92,15 +107,15 @@
   }
   .newbest.hidden { visibility: hidden; }
   @keyframes wobble { 0%,100% { transform: rotate(-4deg) scale(1); } 50% { transform: rotate(4deg) scale(1.08); } }
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin: 12px 0 18px; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin: 22px 0 18px; padding-top: 12px; border-top: 1.5px dashed rgba(59,42,63,.3); }
   .stats div { display: flex; flex-direction: column; align-items: center; }
   .stats b { font-size: 20px; }
-  .stats span { font-size: 10px; letter-spacing: .1em; opacity: .6; text-transform: uppercase; }
-  .row { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+  .stats span { font-family: "JB Mono", monospace; font-size: 9px; letter-spacing: .12em; opacity: .6; text-transform: uppercase; }
+  .row { display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
   .hint { margin-top: 12px; font-size: 12px; opacity: .65; line-height: 1.6; text-align: center; }
 
   .btn {
-    pointer-events: auto; font: inherit; font-weight: 900; letter-spacing: .14em; font-size: 15px; cursor: pointer;
+    pointer-events: auto; font: inherit; font-weight: 900; letter-spacing: .04em; font-size: 16px; cursor: pointer;
     color: #fffaf0; background: var(--coral); border: 2.5px solid var(--ink); border-radius: 14px;
     padding: 12px 30px; margin: 4px; box-shadow: 4px 5px 0 var(--ink); transition: transform .12s, box-shadow .12s;
   }
@@ -112,26 +127,20 @@
 
   /* ============ Menu ============ */
   #menu { justify-content: space-between; cursor: pointer; padding: max(10vh, 64px) 24px max(14vh, 70px); }
-  .title { display: flex; justify-content: center; font-size: clamp(44px, 11vmin, 100px); font-weight: 900; letter-spacing: .02em; }
-  .title span {
-    display: inline-block; color: #fffaf0; -webkit-text-stroke: 2.5px var(--ink);
-    text-shadow: 4px 6px 0 rgba(59,42,63,.35); animation: bob 2.8s ease-in-out infinite;
+  .title { display: flex; justify-content: center; gap: 3px; font-size: clamp(34px, 9.4vmin, 76px); font-weight: 900; }
+  .title span { /* each letter cut from a scrap of coloured paper */
+    display: inline-grid; place-items: center; width: 1.02em; height: 1.18em; color: var(--ink); background: var(--paper);
+    box-shadow: 2px 4px 0 rgba(59,42,63,.22); clip-path: polygon(3% 6%, 96% 0, 100% 92%, 6% 100%); animation: flutter 3s ease-in-out infinite;
   }
-  .title span:nth-child(3n+1) { color: var(--sun); }
-  .title span:nth-child(3n+2) { color: var(--coral); }
-  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-12px) rotate(4deg); } }
-  .tagline {
-    margin-top: 14px; text-align: center; font-weight: 800; font-size: 15px; color: var(--ink);
-    background: var(--paper); display: inline-block; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 10px;
-    box-shadow: 3px 4px 0 rgba(59,42,63,.3); rotate: -2deg;
-  }
+  .title span:nth-child(3n+1) { background: var(--sun); }
+  .title span:nth-child(3n+2) { background: var(--coral); color: var(--paper); }
+  .title span:nth-child(4n) { background: #7fd1c8; }
+  @keyframes flutter { 0%,100% { transform: translateY(0) rotate(var(--r)); } 50% { transform: translateY(-6px) rotate(calc(var(--r) * -1)); } }
+  .tagline { margin-top: 16px; text-align: center; font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; font-size: 24px; color: var(--ink); }
   .titlewrap { display: flex; flex-direction: column; align-items: center; }
   .menubottom { display: flex; flex-direction: column; align-items: center; }
-  .menubest { margin-top: 14px; font-weight: 900; color: #fffaf0; text-shadow: 1px 2px 0 rgba(59,42,63,.4); letter-spacing: .1em; }
-  .menuhint {
-    margin-top: 10px; padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: center; line-height: 1.6;
-    color: var(--ink); background: rgba(255,248,236,.85); border: 1.5px solid rgba(59,42,63,.3);
-  }
+  .menubest { margin-top: 14px; padding: 4px 10px; background: var(--paper); font-family: "JB Mono", monospace; font-size: 11px; color: var(--ink); letter-spacing: .18em; rotate: -2deg; box-shadow: 1px 2px 0 rgba(59,42,63,.2); }
+  .menuhint { margin-top: 10px; font-family: "JB Mono", monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); opacity: .75; }
 </style>
 </head>
 <body>
@@ -170,28 +179,29 @@
     <div class="tagline">Ride the wind. Mind the storm.</div>
   </div>
   <div class="menubottom">
-    <button class="btn big" id="playBtn">FLY</button>
+    <button class="btn big" id="playBtn">Fly</button>
     <div class="menubest">BEST <span id="menuBest">0</span></div>
-    <div class="menuhint">Drag · move the mouse · arrow keys to steer<br>P / Esc pause · M mute</div>
+    <div class="menuhint" id="menuHint"></div>
   </div>
 </div>
 
 <!-- Pause screen -->
 <div class="screen dim" id="pause">
   <div class="panel">
-    <div class="ptitle">PAUSED</div>
+    <div class="ptitle">Paused</div>
     <div class="sub">The wind is holding its breath.</div>
-    <div class="row" style="margin-top:18px"><button class="btn" id="resumeBtn">RESUME</button></div>
-    <div class="row"><button class="btn ghost" id="restartBtn">RESTART</button><button class="btn ghost" id="pMenuBtn">MENU</button></div>
+    <div class="row" style="margin-top:18px"><button class="btn" id="resumeBtn">Resume</button></div>
+    <div class="row"><button class="btn ghost" id="restartBtn">Restart</button><button class="btn ghost" id="pMenuBtn">Menu</button></div>
   </div>
 </div>
 
 <!-- Game over screen -->
 <div class="screen dim" id="over">
   <div class="panel">
-    <div class="ptitle">STRING SNAPPED</div>
+    <div class="stamp"><small>SCORE</small><div class="bigscore" id="finalScore">0</div><small id="stampAlt">0 M</small></div>
+    <div class="postmark">AIRMAIL<br>KITE&nbsp;POST<br>★</div>
+    <div class="ptitle">Greetings from up high</div>
     <div class="sub" id="overSub">Your kite drifts off into the sky.</div>
-    <div class="bigscore" id="finalScore">0</div>
     <div class="newbest hidden" id="newBest">NEW BEST</div>
     <div class="stats">
       <div><b id="stHeight">0</b><span>Metres</span></div>
@@ -199,8 +209,8 @@
       <div><b id="stStars">0</b><span>Stars</span></div>
       <div><b id="stBest">0</b><span>Best</span></div>
     </div>
-    <div class="row"><button class="btn" id="retryBtn">FLY AGAIN</button><button class="btn ghost" id="oMenuBtn">MENU</button></div>
-    <div class="hint">Space to fly again</div>
+    <div class="row"><button class="btn" id="retryBtn">Fly again</button><button class="btn ghost" id="oMenuBtn">Menu</button></div>
+    <div class="hint" id="overHint"></div>
   </div>
 </div>
 
@@ -233,7 +243,7 @@
 
   const INK = '#3b2a3f', CORAL = '#ff6f61', SUN = '#ffd166', TEAL = '#4ecdc4', PAPER = '#fff8ec';
   const SHADOW = 'rgba(59,42,63,0.22)';
-  const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+  const FONT = 'Outfit, system-ui, sans-serif';
 
   /* =========================================================
    *  Audio: synthesized SFX, wind bed and a tiny generative tune
@@ -854,6 +864,12 @@
       ctx.lineTo(rx, VIEW_H + 500); ctx.closePath();
       ctx.fillStyle = col; ctx.fill();
     };
+    // distant tree line
+    for (let i = 0; i < 14; i++) {
+      const tx = lx + (i + 0.5) * (rx - lx) / 14, ty = hy - 14 + Math.sin(i * 1.7) * 8, tr = 9 + (i * 5) % 7;
+      ctx.fillStyle = '#8fc77d'; ctx.fillRect(tx - 1.5, ty, 3, 18);
+      ctx.beginPath(); ctx.arc(tx, ty, tr, 0, TAU); ctx.fill();
+    }
     hill(-30, WORLD_W * 0.15, '#a9d98f');
     ctx.save(); ctx.translate(4, 5); hill(0, WORLD_W / 2, SHADOW); ctx.restore();
     hill(0, WORLD_W / 2, '#7cc06a');
@@ -1087,7 +1103,11 @@
       ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
     }
     if (flash > 0) { ctx.fillStyle = `rgba(255,252,235,${Math.min(1, flash) * 0.7})`; ctx.fillRect(0, 0, CW, CH); }
+    if (!grain) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), d = g.createImageData(128, 128);
+      for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 20; } g.putImageData(d, 0, 0); grain = ctx.createPattern(c, 'repeat'); }
+    ctx.fillStyle = grain; ctx.fillRect(0, 0, CW, CH);
   }
+  let grain = null;
 
   function render() {
     computeSky();
@@ -1174,7 +1194,7 @@
     if (isNew) { best = sc; storage.set(KEY_BEST, best); Snd.newBest(); }
     Snd.over();
     $('newBest').classList.toggle('hidden', !isNew);
-    $('stHeight').textContent = Math.floor(altitude / 8);
+    $('stHeight').textContent = Math.floor(altitude / 8); $('stampAlt').textContent = Math.floor(altitude / 8) + ' M';
     $('stNear').textContent = nearCount;
     $('stStars').textContent = starCount;
     $('stBest').textContent = best;
@@ -1259,10 +1279,14 @@
   /* =========================================================
    *  Boot & main loop
    * ========================================================= */
+  const TOUCH = matchMedia('(pointer: coarse)').matches;
+  $('menuHint').textContent = TOUCH ? 'Drag anywhere to steer' : 'Mouse or arrow keys to steer · P pause · M mute';
+  $('overHint').textContent = TOUCH ? '' : 'Space to fly again';
   'KITEBOUND'.split('').forEach((ch, i) => {
     const s = document.createElement('span');
     s.textContent = ch;
-    s.style.animationDelay = (i * 0.13) + 's';
+    s.style.setProperty('--r', ((i % 2 ? 1 : -1) * (2 + (i * 7) % 4)) + 'deg');
+    s.style.animationDelay = (i * 0.17) + 's';
     $('title').appendChild(s);
   });
   $('menuBest').textContent = best;

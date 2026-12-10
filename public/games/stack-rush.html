@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F2E8DA">
+<title>Stack Rush</title>
+<meta name="description" content="Tap to drop sliding blocks and build the tallest tower. Nail perfect drops for combos, then share your tower to your Story.">
+<link rel="preload" href="fonts/outfit-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Outfit"; font-weight: 900; font-display: swap; src: url(fonts/outfit-latin-900-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Outfit"; font-weight: 700; font-display: swap; src: url(fonts/outfit-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Outfit"; font-weight: 500; font-display: swap; src: url(fonts/outfit-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "JB Mono"; font-weight: 700; font-display: swap; src: url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2"); }
+  :root { --ink: #2B2622; --paper: #F2E8DA; --accent: #E4572E; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink);
+    font-family: "Outfit", system-ui, sans-serif; font-weight: 500; user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent; touch-action: none; }
+  body.night { --ink: #F4ECDF; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* HUD */
+  .hud { position: fixed; z-index: 5; top: max(16px, env(safe-area-inset-top)); left: 20px; pointer-events: none; transition: opacity .3s, color .6s; opacity: 0; color: var(--ink); }
+  .hud.on { opacity: 1; }
+  .hud .n { font-weight: 900; font-size: 64px; line-height: .9; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .hud .n.bump { animation: bump .28s cubic-bezier(.3,1.7,.5,1); }
+  @keyframes bump { from { transform: translateY(-6px) scale(1.12); } to { transform: none; } }
+  .hud .meta { font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .12em; opacity: .6; margin-top: 6px; }
+  .combo { position: fixed; z-index: 5; left: 20px; top: calc(max(16px, env(safe-area-inset-top)) + 92px); font-family: "JB Mono", monospace; font-size: 12px; letter-spacing: .14em;
+    padding: 5px 9px; border-radius: 6px; background: var(--accent); color: #fff; opacity: 0; transform: translateX(-8px); transition: opacity .2s, transform .2s; pointer-events: none; }
+  .combo.on { opacity: 1; transform: none; }
+  .tools { position: fixed; z-index: 6; top: max(16px, env(safe-area-inset-top)); right: 16px; display: flex; gap: 8px; }
+  .ib { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--ink); background: transparent; color: var(--ink);
+    cursor: pointer; transition: color .6s, border-color .6s, transform .1s; }
+  .ib:active { transform: scale(.92); }
+  .ib.hide { display: none; }
+
+  /* Menu */
+  .menu { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; padding: max(70px, 12vh) 24px 0; pointer-events: none; transition: opacity .35s; }
+  .menu.off { opacity: 0; }
+  .logo { display: flex; flex-direction: column; align-items: center; gap: 2px; transform: rotate(-4deg); }
+  .logo .row { display: flex; gap: 4px; }
+  .logo b { display: grid; place-items: center; width: 52px; height: 58px; border-radius: 6px; font-weight: 900; font-size: 44px; color: #fff; line-height: 1;
+    box-shadow: 4px 5px 0 rgba(0,0,0,.22), inset 0 -6px 0 rgba(0,0,0,.14), inset 0 4px 0 rgba(255,255,255,.22); animation: drop .6s cubic-bezier(.3,1.5,.5,1) both; }
+  .logo .row:last-child b { width: 46px; height: 52px; font-size: 38px; }
+  @keyframes drop { from { transform: translateY(-80px); opacity: 0; } }
+  .menu .tag { margin-top: 22px; font-size: 16px; opacity: .7; }
+  .hint { position: absolute; bottom: max(36px, calc(env(safe-area-inset-bottom) + 20px)); display: flex; align-items: center; gap: 10px; font-family: "JB Mono", monospace;
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+  .hint .dot { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; animation: tap 1.4s ease-in-out infinite; }
+  .hint .dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+  @keyframes tap { 0%, 100% { transform: scale(1); } 40% { transform: scale(.82); } }
+  .best-line { margin-top: 10px; font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .16em; opacity: .55; }
+
+  /* Bottom sheet */
+  .sheet-wrap { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center; background: rgba(30,24,20,.28);
+    opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s linear .3s; }
+  .sheet-wrap.show { opacity: 1; visibility: visible; transition: opacity .3s; }
+  .sheet { width: min(460px, 100%); background: #FBF6EE; color: #2B2622; border-radius: 22px 22px 0 0; padding: 26px 22px max(22px, env(safe-area-inset-bottom));
+    transform: translateY(100%); transition: transform .45s cubic-bezier(.2,.9,.25,1); box-shadow: 0 -20px 50px rgba(0,0,0,.18); }
+  .sheet-wrap.show .sheet { transform: none; }
+  .sheet .grip { width: 40px; height: 4px; border-radius: 2px; background: rgba(0,0,0,.15); margin: -12px auto 16px; }
+  .sheet .k { font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .16em; opacity: .55; }
+  .sheet .big { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 2px; }
+  .sheet .big strong { font-weight: 900; font-size: 92px; line-height: .9; letter-spacing: -.04em; }
+  .sheet .big span { font-size: 18px; opacity: .6; }
+  .sheet .line { font-size: 16px; opacity: .75; }
+  .stamp { display: inline-block; margin-left: 8px; padding: 3px 8px; border: 2px solid var(--accent); color: var(--accent); border-radius: 6px; font-family: "JB Mono", monospace;
+    font-size: 11px; letter-spacing: .14em; transform: rotate(-6deg); vertical-align: middle; }
+  .hide { display: none !important; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 54px; border-radius: 14px; border: 2px solid #2B2622; font: inherit; font-weight: 700;
+    font-size: 16px; cursor: pointer; background: transparent; color: #2B2622; }
+  .btn.primary { background: #2B2622; color: #FBF6EE; }
+  .btn:active { transform: translateY(2px); }
+  .toast { position: fixed; left: 50%; bottom: 120px; translate: -50% 0; z-index: 20; padding: 10px 14px; border-radius: 10px; background: #2B2622; color: #FBF6EE;
+    font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
+</svg>
+<canvas id="c"></canvas>
+
+<div class="hud" id="hud"><div class="n" id="score">0</div><div class="meta" id="hudBest">BEST 0</div></div>
+<div class="combo" id="combo"></div>
+<div class="tools">
+  <button class="ib hide" id="pauseBtn" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+  <button class="ib" id="mute" aria-label="Toggle sound"><svg><use href="#i-sound"/></svg></button>
+</div>
+
+<div class="menu" id="menu">
+  <div class="logo" aria-label="Stack Rush">
+    <div class="row" id="logo1"></div>
+    <div class="row" id="logo2"></div>
+  </div>
+  <div class="tag">Drop it. Stack it. Don't miss.</div>
+  <div class="best-line" id="menuBest"></div>
+  <div class="hint"><span class="dot"></span><span id="hintText">Tap to start</span></div>
+</div>
+
+<div class="sheet-wrap" id="over">
+  <div class="sheet">
+    <div class="grip"></div>
+    <div class="k">TOWER HEIGHT</div>
+    <div class="big"><strong id="final">0</strong><span>blocks</span></div>
+    <div class="line"><span id="overLine"></span><span class="stamp hide" id="newBest">NEW BEST</span></div>
+    <div class="row2">
+      <button class="btn" id="shareBtn"><svg><use href="#i-share"/></svg>Share</button>
+      <button class="btn primary" id="againBtn"><svg><use href="#i-again"/></svg>Again</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="paused">
+  <div class="sheet">
+    <div class="grip"></div>
+    <div class="k">PAUSED</div>
+    <div class="big"><strong id="pausedN">0</strong><span>blocks so far</span></div>
+    <div class="row2" style="grid-template-columns:1fr">
+      <button class="btn primary" id="resumeBtn"><svg><use href="#i-play"/></svg>Resume</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const TOUCH = matchMedia('(pointer: coarse)').matches;
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* storage unavailable */ } },
+  };
+  const toast = (msg) => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400); };
+
+  /* ---------- Colour: a hand-tuned ramp, not random hues ---------- */
+  const RAMP = ['#E4572E', '#F0A202', '#9BBF4E', '#2BA59A', '#2F6FD6', '#6E56CF', '#D1478B'];
+  const hex2rgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const RAMP_RGB = RAMP.map(hex2rgb);
+  const rgb = (c) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+  const tint = (c, k) => k >= 0 ? c.map((v) => v + (255 - v) * k) : c.map((v) => v * (1 + k));
+  let rampOffset = 0;
+  function blockRGB(i) {
+    const t = (i + rampOffset) / 6, a = Math.floor(t) % RAMP.length, b = (a + 1) % RAMP.length, k = t - Math.floor(t);
+    return RAMP_RGB[a].map((v, j) => lerp(v, RAMP_RGB[b][j], k));
+  }
+  // Sky goes day → dusk → night as you climb
+  const SKY = [[0, '#F2E8DA', '#EBDCC8'], [18, '#F6D9C2', '#EFC1A6'], [34, '#E3A08C', '#B98AA6'], [50, '#3D3468', '#5A4A7E'], [70, '#16152B', '#2A2650']];
+  function skyAt(h) {
+    let i = 0; while (i < SKY.length - 2 && h > SKY[i + 1][0]) i++;
+    const [h0, a0, b0] = SKY[i], [h1, a1, b1] = SKY[i + 1], k = clamp((h - h0) / (h1 - h0), 0, 1);
+    const mix = (x, y) => rgb(hex2rgb(x).map((v, j) => lerp(v, hex2rgb(y)[j], k)));
+    return [mix(a0, a1), mix(b0, b1), i + k];
+  }
+
+  /* ---------- Sound ---------- */
+  let ac = null, muted = store.get('stack_muted', '0') === '1';
+  const unlock = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; } } if (ac && ac.state === 'suspended') ac.resume(); };
+  function tone(f, d, type = 'sine', v = 0.15, slide) {
+    if (!ac || muted) return;
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+  const sfx = {
+    drop: (c) => { tone(110, 0.12, 'sine', 0.22, 60); tone(330 * Math.pow(2, SCALE[Math.min(c, 10)] / 12), 0.14, 'triangle', 0.1); },
+    perfect: (c) => { const b = 523 * Math.pow(2, SCALE[Math.min(c, 8)] / 12); tone(b, 0.14, 'sine', 0.13); setTimeout(() => tone(b * 1.5, 0.2, 'sine', 0.1), 70); },
+    cut: () => tone(200, 0.16, 'square', 0.04, 90),
+    over: () => { tone(260, 0.5, 'triangle', 0.12, 70); tone(70, 0.6, 'sine', 0.25, 40); },
+  };
+  const setMuteIcon = () => { $('mute').innerHTML = `<svg><use href="#i-${muted ? 'mute' : 'sound'}"/></svg>`; };
+  setMuteIcon();
+  $('mute').addEventListener('click', () => { unlock(); muted = !muted; store.set('stack_muted', muted ? '1' : '0'); setMuteIcon(); });
+
+  /* ---------- Logo (letters are blocks from the ramp) ---------- */
+  'STACK'.split('').forEach((ch, i) => { const b = document.createElement('b'); b.textContent = ch; b.style.background = RAMP[i]; b.style.animationDelay = `${i * 60}ms`; $('logo1').appendChild(b); });
+  'RUSH'.split('').forEach((ch, i) => { const b = document.createElement('b'); b.textContent = ch; b.style.background = RAMP[(i + 3) % RAMP.length]; b.style.animationDelay = `${300 + i * 60}ms`; $('logo2').appendChild(b); });
+  $('hintText').textContent = TOUCH ? 'Tap anywhere to start' : 'Click or press Space';
+
+  /* ---------- Canvas ---------- */
+  const cv = $('c'), ctx = cv.getContext('2d');
+  const W = 400, BH = 30, DX = 26, DY = -15, BASE_W = 220;
+  let DPR = 1, CW = 0, CH = 0, S = 1, VH = 720, OX = 0;
+  function resize() {
+    DPR = Math.min(2, devicePixelRatio || 1); CW = innerWidth; CH = innerHeight;
+    cv.width = CW * DPR; cv.height = CH * DPR;
+    S = Math.min(CW / W, CH / 660); VH = CH / S; OX = (CW - W * S) / 2 - DX * S / 2;
+  }
+  addEventListener('resize', resize); resize();
+
+  // Paper grain, generated once
+  const grain = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), d = g.createImageData(128, 128);
+    for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 18; } g.putImageData(d, 0, 0); return ctx.createPattern(c, 'repeat'); })();
+  const STARS = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: rand(0.6, 1.8), p: rand(0, 6) }));
+  const CLOUDS = Array.from({ length: 6 }, (_, i) => ({ x: Math.random(), h: 4 + i * 6 + rand(0, 4), w: rand(70, 130), v: rand(4, 10) }));
+
+  /* ---------- State ---------- */
+  let state = 'menu', blocks = [], debris = [], parts = [], rings = [], texts = [];
+  let cur = null, level = 0, combo = 0, camY = 0, shake = 0, t = 0;
+  let best = parseInt(store.get('stack_best', '0'), 10) || 0;
+  const showBest = () => { $('menuBest').textContent = best ? `YOUR BEST · ${best}` : ''; $('hudBest').textContent = `BEST ${best}`; };
+  showBest();
+
+  function reset() {
+    rampOffset = (Math.random() * RAMP.length * 6) | 0;
+    blocks = [{ x: (W - BASE_W) / 2, w: BASE_W, y: 0, i: 0, sq: 0 }];
+    debris = []; parts = []; rings = []; texts = [];
+    level = 0; combo = 0; camY = 0;
+    spawn(); setScore(false);
+  }
+  function spawn() {
+    const top = blocks[blocks.length - 1], fromLeft = blocks.length % 2 === 0;
+    const speed = clamp(150 + level * 7, 150, 430);
+    cur = { x: fromLeft ? -top.w : W, w: top.w, y: top.y + BH, i: blocks.length, vx: fromLeft ? speed : -speed };
+  }
+  function setScore(pop) {
+    const s = $('score'); s.textContent = level;
+    if (pop) { s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); }
+  }
+
+  function drop() {
+    if ((state !== 'play' && state !== 'menu') || !cur) return;
+    const demo = state === 'menu';
+    const top = blocks[blocks.length - 1];
+    if (Math.abs(cur.x - top.x) < 6) {
+      cur.x = top.x; combo++;
+      if (combo >= 3) { const grow = Math.min(10, BASE_W - cur.w); cur.x -= grow / 2; cur.w += grow; }
+      rings.push({ x: cur.x, w: cur.w, y: cur.y + BH, life: 0 });
+      if (!demo) { texts.push({ text: combo > 1 ? `PERFECT ×${combo}` : 'PERFECT', y: cur.y + BH, life: 0 }); sfx.perfect(combo); }
+      burst(cur.x + cur.w / 2, cur.y + BH, 14, rgb(tint(blockRGB(cur.i), 0.4)));
+    } else {
+      const l = Math.max(cur.x, top.x), r = Math.min(cur.x + cur.w, top.x + top.w), keep = r - l;
+      if (keep <= 0) { debris.push({ ...cur, vx: cur.vx * 0.3, vy: 0, rot: 0, vr: rand(-2, 2) }); cur = null; return gameOver(); }
+      const left = cur.x < top.x;
+      debris.push({ x: left ? cur.x : r, w: cur.w - keep, y: cur.y, i: cur.i, vx: left ? -60 : 60, vy: 0, rot: 0, vr: (left ? -1 : 1) * rand(1.5, 3) });
+      cur.x = l; cur.w = keep; combo = 0;
+      if (!demo) { sfx.cut(); shake = 4; }
+    }
+    blocks.push({ x: cur.x, w: cur.w, y: cur.y, i: cur.i, sq: 1 });
+    level++;
+    if (demo) { spawn(); return; }
+    setScore(true); sfx.drop(combo);
+    $('combo').textContent = `COMBO ×${combo}`; $('combo').classList.toggle('on', combo > 1);
+    spawn();
+  }
+  function burst(x, y, n, color) {
+    for (let k = 0; k < n; k++) { const a = rand(0, Math.PI * 2), s = rand(40, 190); parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s + 60, life: 0, max: rand(0.4, 0.8), size: rand(2.5, 5), color }); }
+  }
+
+  function gameOver() {
+    state = 'over'; shake = 10; sfx.over();
+    const isBest = level > best;
+    if (isBest) { best = level; store.set('stack_best', best); }
+    $('pauseBtn').classList.add('hide');
+    setTimeout(() => {
+      $('final').textContent = level;
+      $('overLine').textContent = level >= 50 ? 'A proper skyscraper.' : level >= 25 ? 'That tower has a view.' : level >= 10 ? 'Solid. Go higher.' : 'Warm-up round.';
+      $('newBest').classList.toggle('hide', !isBest);
+      $('over').classList.add('show'); $('combo').classList.remove('on'); showBest();
+    }, 900);
+  }
+  function start() {
+    unlock(); reset(); state = 'play';
+    $('menu').classList.add('off'); $('over').classList.remove('show');
+    $('hud').classList.add('on'); $('pauseBtn').classList.remove('hide');
+  }
+  function pause(on) {
+    if (on && state === 'play') { state = 'paused'; $('pausedN').textContent = level; $('paused').classList.add('show'); }
+    else if (!on && state === 'paused') { state = 'play'; $('paused').classList.remove('show'); last = performance.now(); }
+  }
+
+  /* ---------- Update ---------- */
+  function update(dt) {
+    t += dt;
+    if ((state === 'play' || state === 'menu') && cur) {
+      cur.x += cur.vx * dt;
+      const min = -cur.w * 0.6, max = W - cur.w * 0.4;
+      if (cur.x < min) { cur.x = min; cur.vx = Math.abs(cur.vx); }
+      if (cur.x > max) { cur.x = max; cur.vx = -Math.abs(cur.vx); }
+      if (state === 'menu') { const top = blocks[blocks.length - 1]; if (level >= 26) reset(); else if (Math.abs(cur.x - top.x) < 4) drop(); }
+    }
+    const topY = cur ? cur.y : blocks[blocks.length - 1].y;
+    camY += (Math.max(0, topY - VH * 0.42) - camY) * (1 - Math.exp(-dt * 4));
+    for (const d of debris) { d.vy -= 1400 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.rot += d.vr * dt; }
+    debris = debris.filter((d) => d.y > camY - 400);
+    for (const p of parts) { p.life += dt; p.vy -= 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+    parts = parts.filter((p) => p.life < p.max);
+    for (const r of rings) r.life += dt; rings = rings.filter((r) => r.life < 0.55);
+    for (const x of texts) x.life += dt; texts = texts.filter((x) => x.life < 0.9);
+    for (const b of blocks) b.sq += (0 - b.sq) * (1 - Math.exp(-dt * 12));
+    shake *= Math.exp(-dt * 10);
+  }
+
+  /* ---------- Draw ---------- */
+  const ground = () => VH - 90;
+  const sy = (y) => ground() - (y - camY);
+
+  function faces(g, x, yb, w, h, c, alpha = 1) {
+    const top = yb - h;
+    g.globalAlpha = alpha;
+    // right side (shade)
+    g.fillStyle = rgb(tint(c, -0.28));
+    g.beginPath(); g.moveTo(x + w, top); g.lineTo(x + w + DX, top + DY); g.lineTo(x + w + DX, yb + DY); g.lineTo(x + w, yb); g.closePath(); g.fill();
+    // top (key light)
+    g.fillStyle = rgb(tint(c, 0.22));
+    g.beginPath(); g.moveTo(x, top); g.lineTo(x + DX, top + DY); g.lineTo(x + w + DX, top + DY); g.lineTo(x + w, top); g.closePath(); g.fill();
+    // front with a soft vertical falloff + contact darkening at the base
+    const fg = g.createLinearGradient(0, top, 0, yb);
+    fg.addColorStop(0, rgb(tint(c, 0.04))); fg.addColorStop(0.75, rgb(c)); fg.addColorStop(1, rgb(tint(c, -0.16)));
+    g.fillStyle = fg; g.fillRect(x, top, w, h);
+    // edge light
+    g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(x, top, w, 1.2);
+    g.globalAlpha = 1;
+  }
+
+  function drawBlock(b, alpha = 1, rot = 0) {
+    const yb = sy(b.y), squash = b.sq ? b.sq * 4 : 0;
+    ctx.save();
+    if (rot) { ctx.translate(b.x + b.w / 2, yb - BH / 2); ctx.rotate(rot); ctx.translate(-(b.x + b.w / 2), -(yb - BH / 2)); }
+    faces(ctx, b.x - squash, yb, b.w + squash * 2, BH - squash, blockRGB(b.i), alpha);
+    ctx.restore();
+  }
+
+  function draw() {
+    const [skyTop, skyBot, phase] = skyAt(level);
+    document.body.classList.toggle('night', phase >= 2.55);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const bg = ctx.createLinearGradient(0, 0, 0, CH); bg.addColorStop(0, skyTop); bg.addColorStop(1, skyBot);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, CW, CH);
+
+    // stars at night, slow parallax
+    const starA = clamp((phase - 2.3) / 1, 0, 1);
+    if (starA > 0) {
+      for (const s of STARS) {
+        const y = ((s.y * CH + camY * S * 0.15) % CH + CH) % CH;
+        ctx.globalAlpha = starA * (0.5 + 0.5 * Math.sin(t * 2 + s.p)); ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(s.x * CW, y, s.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const sx = shake ? rand(-shake, shake) : 0;
+    ctx.setTransform(DPR * S, 0, 0, DPR * S, DPR * (OX + sx * S), 0);
+
+    // drifting clouds you pass while climbing
+    for (const c of CLOUDS) {
+      const y = sy(c.h * BH), x = ((c.x * (W + 300) + t * c.v) % (W + 300)) - 150;
+      if (y < -60 || y > VH + 60) continue;
+      ctx.fillStyle = phase < 2.3 ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.08)';
+      ctx.beginPath(); ctx.ellipse(x, y, c.w * 0.5, 13, 0, 0, Math.PI * 2); ctx.ellipse(x + c.w * 0.2, y - 9, c.w * 0.28, 14, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // ground plinth
+    const gy = sy(0);
+    ctx.fillStyle = 'rgba(43,38,34,0.10)'; ctx.fillRect(-300, gy, W + 600, 600);
+    ctx.fillStyle = 'rgba(43,38,34,0.18)'; ctx.beginPath(); ctx.ellipse(W / 2 + DX / 2, gy + 4, BASE_W * 0.7, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+    // height ruler on the right edge, kept clear of the buttons
+    const night = document.body.classList.contains('night');
+    ctx.strokeStyle = night ? 'rgba(244,236,223,0.35)' : 'rgba(43,38,34,0.3)'; ctx.fillStyle = ctx.strokeStyle;
+    ctx.lineWidth = 1.5; ctx.font = '700 10px "JB Mono", monospace'; ctx.textAlign = 'right';
+    const first = Math.max(0, Math.floor((camY - 40) / BH)), lastI = first + Math.ceil(VH / BH) + 2, topClear = 86 / S;
+    for (let i = first; i <= lastI; i++) {
+      const y = sy(i * BH), major = i % 5 === 0, x0 = (CW - OX) / S - 10;
+      if (y < topClear) continue;
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 - (major ? 14 : 6), y); ctx.stroke();
+      if (major && i > 0) ctx.fillText(String(i), x0 - 18, y + 3.5);
+    }
+
+    for (const b of blocks) { const y = sy(b.y); if (y > -60 && y - BH < VH + 60) drawBlock(b); }
+
+    // shadow of the moving block on the tower top — a timing aid
+    if (cur && (state === 'play' || state === 'menu')) {
+      const top = blocks[blocks.length - 1], ty = sy(top.y) - BH;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(top.x, ty); ctx.lineTo(top.x + DX, ty + DY); ctx.lineTo(top.x + top.w + DX, ty + DY); ctx.lineTo(top.x + top.w, ty); ctx.closePath(); ctx.clip();
+      ctx.fillStyle = 'rgba(20,14,10,0.18)';
+      ctx.beginPath(); ctx.moveTo(cur.x + 4, ty); ctx.lineTo(cur.x + 4 + DX, ty + DY); ctx.lineTo(cur.x + cur.w + 4 + DX, ty + DY); ctx.lineTo(cur.x + cur.w + 4, ty); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      drawBlock(cur);
+    }
+    for (const d of debris) drawBlock(d, 0.95, d.rot);
+
+    // perfect ring traced around the top face
+    for (const r of rings) {
+      const k = r.life / 0.55, e = 1 - Math.pow(1 - k, 3), y = sy(r.y), grow = e * 18;
+      ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 3 * (1 - k) + 1;
+      ctx.beginPath(); ctx.moveTo(r.x - grow, y + grow * 0.3); ctx.lineTo(r.x + DX - grow * 0.4, y + DY - grow * 0.6); ctx.lineTo(r.x + r.w + DX + grow, y + DY - grow * 0.6); ctx.lineTo(r.x + r.w + grow * 0.4, y + grow * 0.3); ctx.closePath(); ctx.stroke();
+    }
+    for (const p of parts) { ctx.globalAlpha = 1 - p.life / p.max; ctx.fillStyle = p.color; ctx.fillRect(p.x, sy(p.y), p.size, p.size); }
+    ctx.globalAlpha = 1;
+
+    ctx.textAlign = 'center'; ctx.font = '900 18px Outfit, sans-serif';
+    for (const x of texts) {
+      const k = x.life / 0.9, y = sy(x.y) - 44 - k * 36, w = ctx.measureText(x.text).width + 20;
+      ctx.globalAlpha = 1 - k * k;
+      ctx.fillStyle = '#2B2622'; ctx.beginPath(); ctx.roundRect(W / 2 - w / 2 + DX / 2, y - 17, w, 26, 7); ctx.fill();
+      ctx.fillStyle = '#FBF6EE'; ctx.fillText(x.text, W / 2 + DX / 2, y + 2);
+    }
+    ctx.globalAlpha = 1;
+
+    // grain over everything
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = grain; ctx.fillRect(0, 0, CW, CH);
+  }
+
+  let last = performance.now();
+  function frame(now) { const dt = Math.min(0.033, (now - last) / 1000); last = now; if (state !== 'paused') update(dt); draw(); requestAnimationFrame(frame); }
+  reset(); requestAnimationFrame(frame);
+
+  /* ---------- Input ---------- */
+  cv.addEventListener('pointerdown', () => { if (state === 'menu') start(); else if (state === 'play') drop(); });
+  addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault(); if (e.repeat) return;
+      if (state === 'menu') start(); else if (state === 'play') drop(); else if (state === 'paused') pause(false); else if (state === 'over' && $('over').classList.contains('show')) start();
+    }
+    if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') pause(state === 'play');
+    if (e.key === 'm' || e.key === 'M') $('mute').click();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+  $('pauseBtn').addEventListener('click', () => pause(true));
+  $('resumeBtn').addEventListener('click', () => pause(false));
+  $('againBtn').addEventListener('click', start);
+
+  /* ---------- Share to Story (1080×1920) ---------- */
+  function shareURL() {
+    let base = '';
+    try { base = window.top.location.origin; } catch { base = location.origin; }
+    return (!base || base === 'null') ? location.href : `${base}/#play-stack-rush`;
+  }
+  function storyCard() {
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const g = c.getContext('2d');
+    const [a, b, phase] = skyAt(level), dark = phase >= 2.55, ink = dark ? '#F4ECDF' : '#2B2622';
+    const bg = g.createLinearGradient(0, 0, 0, 1920); bg.addColorStop(0, a); bg.addColorStop(1, b); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920);
+    // the player's own tower (last 16 blocks), same lighting
+    const shown = blocks.slice(-16), sc = 2.5, bh = BH * sc, base = 1620, dx = DX * sc, dy = DY * sc;
+    g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, base, 1080, 400);
+    shown.forEach((bl, k) => {
+      const x = 540 - (W / 2 - bl.x) * sc - dx / 2, yb = base - k * bh, w = bl.w * sc, c3 = blockRGB(bl.i), top = yb - bh;
+      g.fillStyle = rgb(tint(c3, -0.28)); g.beginPath(); g.moveTo(x + w, top); g.lineTo(x + w + dx, top + dy); g.lineTo(x + w + dx, yb + dy); g.lineTo(x + w, yb); g.fill();
+      g.fillStyle = rgb(tint(c3, 0.22)); g.beginPath(); g.moveTo(x, top); g.lineTo(x + dx, top + dy); g.lineTo(x + w + dx, top + dy); g.lineTo(x + w, top); g.fill();
+      g.fillStyle = rgb(c3); g.fillRect(x, top, w, bh);
+    });
+    g.fillStyle = ink; g.textAlign = 'left';
+    g.font = '700 40px "JB Mono", monospace'; g.globalAlpha = 0.6; g.fillText('STACK RUSH', 90, 200); g.globalAlpha = 1;
+    g.font = '900 300px Outfit, sans-serif'; g.fillText(String(level), 80, 470);
+    g.font = '500 56px Outfit, sans-serif'; g.fillText('blocks tall. Beat that.', 90, 560);
+    g.font = '700 38px "JB Mono", monospace'; g.textAlign = 'center'; g.fillStyle = '#FBF6EE';
+    g.fillText('PLAY FREE · DEVINGUNDANIYA.COM', 540, 1800);
+    return c;
+  }
+  $('shareBtn').addEventListener('click', () => {
+    const url = shareURL(), text = `I built a ${level}-block tower in Stack Rush. Your move.`;
+    storyCard().toBlob(async (blob) => {
+      if (!blob) return toast('Could not make the card');
+      const file = new File([blob], 'stack-rush.png', { type: 'image/png' });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `${text} ${url}` }); return; } } catch { return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'stack-rush.png'; document.body.appendChild(a); a.click(); a.remove();
+      try { await navigator.clipboard.writeText(`${text} ${url}`); } catch { /* clipboard blocked */ }
+      toast('Story image saved. Link copied.');
+    }, 'image/png');
+  });
+})();
+</script>
+</body>
+</html>
