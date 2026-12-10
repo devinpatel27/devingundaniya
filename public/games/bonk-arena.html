@@ -7,7 +7,11 @@
 <title>Bonk Arena</title>
 <meta name="description" content="Play as your own face! Snap a selfie and bonk 7 bot rivals off a shrinking floating arena.">
 <style>
-  /* ============ Base: candy-arcade theme ============ */
+  @font-face { font-family: "Outfit"; font-weight: 500; font-display: swap; src: url(fonts/outfit-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Outfit"; font-weight: 700; font-display: swap; src: url(fonts/outfit-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Outfit"; font-weight: 900; font-display: swap; src: url(fonts/outfit-latin-900-normal.woff2) format("woff2"); }
+  @font-face { font-family: "JB Mono"; font-weight: 700; font-display: swap; src: url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2"); }
+  /* ============ Base: late-night fight broadcast ============ */
   :root {
     --ink: #1d1033;
     --cream: #fff7e8;
@@ -19,7 +23,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%; overflow: hidden; background: #2a1458; color: var(--cream);
-    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    font-family: "Outfit", system-ui, sans-serif; font-weight: 700;
     user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none;
   }
   canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
@@ -35,17 +39,19 @@
     display: flex; gap: 6px; opacity: 0; transition: opacity .4s;
   }
   body.ingame .roundinfo { opacity: 1; }
-  .chip {
-    padding: 6px 12px; border-radius: 999px; background: rgba(29,16,51,.72); border: 2px solid rgba(255,255,255,.18);
-    font-weight: 900; font-size: 13px; letter-spacing: .06em; white-space: nowrap;
+  .chip { /* broadcast chyron */
+    padding: 6px 12px; background: var(--ink); border-left: 4px solid var(--yellow); transform: skewX(-12deg);
+    font-family: "JB Mono", monospace; font-size: 12px; letter-spacing: .08em; white-space: nowrap;
   }
+  .chip b { display: inline-block; }
+  @media (max-width: 819px) { .roundinfo { left: 14px; translate: none; gap: 5px; } .chip { padding: 5px 8px; font-size: 10.5px; letter-spacing: .04em; } }
   .chip b { color: var(--yellow); }
-  .chip.warn { background: var(--pink); border-color: #fff; animation: pulse .5s ease-in-out infinite alternate; }
-  @keyframes pulse { to { transform: scale(1.08); } }
+  .chip.warn { background: var(--pink); border-left-color: #fff; animation: pulse .5s ease-in-out infinite alternate; }
+  @keyframes pulse { to { transform: skewX(-12deg) scale(1.08); } }
   .icons { display: flex; gap: 8px; margin-left: auto; }
   .icon {
-    pointer-events: auto; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
-    background: rgba(29,16,51,.72); color: #fff; border: 2px solid rgba(255,255,255,.25); transition: transform .15s;
+    pointer-events: auto; width: 42px; height: 42px; border-radius: 10px; cursor: pointer; display: grid; place-items: center;
+    background: var(--ink); color: #fff; border: 2px solid rgba(255,255,255,.2); transition: transform .15s;
   }
   .icon:hover { transform: scale(1.08); }
   .icon:active { transform: scale(.9); }
@@ -59,7 +65,9 @@
     right: 12px; top: 66px; width: 228px; height: 8px;
   }
   body.ingame .board { opacity: 1; }
-  .board h4 { font-size: 11px; letter-spacing: .25em; opacity: .7; margin: 0 0 6px 6px; }
+  .board h4 { font-family: "JB Mono", monospace; font-size: 10px; letter-spacing: .22em; opacity: .8; margin: 0 0 6px 6px; }
+  .board h4::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ff3b3b; margin-right: 6px; vertical-align: 1px; animation: rec 1s steps(2) infinite; }
+  @keyframes rec { 50% { opacity: .2; } }
   .row {
     position: absolute; left: 0; top: 22px; width: 228px; height: 40px; display: flex; align-items: center; gap: 7px;
     padding: 4px 8px 4px 4px; border-radius: 999px; background: rgba(29,16,51,.72); border: 2px solid rgba(255,255,255,.12);
@@ -72,7 +80,7 @@
   .row .nm { flex: 1; min-width: 0; font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .nm small { font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 4px; background: rgba(255,255,255,.18); margin-left: 4px; vertical-align: 1px; }
   .row .ko { font-size: 11px; opacity: .8; white-space: nowrap; }
-  .row .sc { font-weight: 900; font-size: 14px; color: var(--yellow); min-width: 38px; text-align: right; }
+  .row .sc { font-family: "JB Mono", monospace; font-weight: 700; font-size: 13px; color: var(--yellow); min-width: 38px; text-align: right; }
   .row.bump .sc { animation: bump .35s; }
   @keyframes bump { 40% { transform: scale(1.5); color: #fff; } }
   @media (max-width: 819px) {
@@ -115,7 +123,7 @@
 
   /* Center banner */
   .banner { position: fixed; left: 0; right: 0; top: 38%; z-index: 19; text-align: center; pointer-events: none; opacity: 0; }
-  .banner .bt { font-size: clamp(40px, 10vmin, 92px); font-weight: 900; color: #fff; -webkit-text-stroke: 3px var(--ink); text-shadow: 0 6px 0 var(--pink); letter-spacing: .02em; }
+  .banner .bt { display: inline-block; font-size: clamp(44px, 11vmin, 96px); font-weight: 900; color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 6px 6px 0 var(--pink); letter-spacing: -.01em; transform: skewX(-10deg); }
   .banner .bs { margin-top: 6px; font-size: 16px; font-weight: 800; text-shadow: 0 2px 0 var(--ink); }
   .banner.show { animation: banner 1.4s cubic-bezier(.2,1.4,.4,1) forwards; }
   .banner.quick { animation-duration: .8s; }
@@ -147,10 +155,10 @@
     transform: scale(.8) translateY(30px); transition: transform .5s cubic-bezier(.2,1.5,.4,1);
   }
   .screen.show .panel { transform: none; }
-  .ptitle { font-size: 28px; font-weight: 900; letter-spacing: .02em; }
+  .ptitle { display: inline-block; font-size: 30px; font-weight: 900; letter-spacing: -.01em; transform: skewX(-8deg); }
   .sub { margin-top: 4px; font-size: 14px; opacity: .7; }
   .btn {
-    cursor: pointer; font-weight: 900; font-size: 16px; letter-spacing: .06em; color: #fff; background: var(--pink);
+    cursor: pointer; font-weight: 900; font-size: 16px; letter-spacing: .02em; color: #fff; background: var(--pink);
     border: 3px solid var(--ink); border-radius: 16px; padding: 12px 22px; margin: 5px 3px; box-shadow: 0 5px 0 var(--ink);
     transition: transform .1s, box-shadow .1s;
   }
@@ -164,27 +172,39 @@
   .row2 { display: flex; justify-content: center; flex-wrap: wrap; }
 
   /* Menu */
-  #menu { background: radial-gradient(ellipse at center, rgba(20,8,40,.15), rgba(20,8,40,.7)); justify-content: space-between; padding: max(7vh, 50px) 20px max(5vh, 30px); }
-  .logo { text-align: center; line-height: .9; }
+  #menu { justify-content: space-between; padding: max(4vh, 22px) 0 0; overflow: hidden; }
+  .billing { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; background: var(--ink); font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .14em; transform: skewX(-12deg); }
+  .billing i { width: 7px; height: 7px; border-radius: 50%; background: #ff3b3b; animation: rec 1s steps(2) infinite; }
+  .logo { text-align: center; line-height: .86; margin-top: 10px; }
   .logo span {
-    display: inline-block; font-size: clamp(48px, 12vmin, 112px); font-weight: 900; color: var(--yellow);
-    -webkit-text-stroke: 4px var(--ink); text-shadow: 0 8px 0 var(--ink); animation: hop 1.6s ease-in-out infinite;
+    display: inline-block; font-size: clamp(54px, 12.5vmin, 100px); font-weight: 900; color: var(--yellow); letter-spacing: -.02em;
+    -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; text-shadow: 6px 6px 0 var(--ink); transform: skewX(-10deg);
   }
-  .logo span.p { color: var(--pink); }
+  .logo span.p { color: var(--pink); margin-left: .5em; }
   @keyframes hop { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
-  .tag { margin-top: 12px; font-weight: 800; font-size: 16px; text-shadow: 0 2px 0 var(--ink); text-align: center; }
-  .menucard { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .menutop { text-align: center; }
+  .dock { /* solid broadcast lower-third, slanted top edge */
+    position: relative; width: 100%; padding: 34px 18px max(16px, env(safe-area-inset-bottom)); background: var(--ink);
+    clip-path: polygon(0 18px, 100% 0, 100% 100%, 0 100%); display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; align-items: center;
+  }
+  .dock::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 18px; background: linear-gradient(90deg, var(--pink), var(--yellow)); clip-path: polygon(0 100%, 100% 0, 100% 30%, 0 130%); }
+  .fighter { display: flex; flex-direction: column; align-items: stretch; width: 112px; }
   .facebtn {
-    position: relative; width: 132px; height: 132px; border-radius: 50%; border: 5px solid var(--yellow); background: rgba(255,255,255,.15);
-    cursor: pointer; overflow: hidden; box-shadow: 0 0 0 6px rgba(29,16,51,.6), 0 12px 30px rgba(0,0,0,.4); animation: hop 2.2s ease-in-out infinite;
+    position: relative; width: 112px; height: 112px; border: 3px solid var(--yellow); background: #2b1a4a; cursor: pointer; overflow: hidden;
+    clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
   }
   .facebtn img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .facebtn .add { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: 14px; color: #fff; text-align: center; padding: 10px; line-height: 1.2; }
-  .facebtn .edit { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 0 6px; font-size: 11px; font-weight: 900; background: rgba(29,16,51,.75); color: #fff; }
-  .myname { font-weight: 900; font-size: 18px; text-shadow: 0 2px 0 var(--ink); }
-  .menubest { font-weight: 800; font-size: 13px; opacity: .85; }
+  .facebtn .add { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: 13px; color: #fff; text-align: center; padding: 14px; line-height: 1.15; }
+  .facebtn .edit { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 0 4px; font-family: "JB Mono", monospace; font-size: 9px; letter-spacing: .1em; background: rgba(29,16,51,.8); color: #fff; }
+  .myname { margin-top: -2px; padding: 4px 8px; background: var(--yellow); color: var(--ink); font-weight: 900; font-size: 14px; text-align: center; transform: skewX(-8deg);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dockright { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .dockright .vs { font-family: "JB Mono", monospace; font-size: 10px; letter-spacing: .14em; opacity: .7; }
+  .dockright .btn.big { margin: 0; width: 100%; padding: 16px 10px; font-size: 22px; }
+  .menubest { font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .14em; opacity: .8; }
   .menubest b { color: var(--yellow); }
-  .howto { max-width: 420px; font-size: 12px; text-align: center; opacity: .8; line-height: 1.6; }
+  .howto { grid-column: 1 / -1; font-family: "JB Mono", monospace; font-size: 10px; letter-spacing: .08em; opacity: .6; line-height: 1.6; text-transform: uppercase; }
+  @media (min-width: 820px) { .dock { width: min(620px, 100%); margin: 0 auto; clip-path: polygon(0 18px, 100% 0, 100% 100%, 0 100%); } }
 
   /* Face setup */
   .stage { position: relative; width: 240px; height: 240px; margin: 14px auto 6px; border-radius: 50%; overflow: hidden; background: #e9dcc5; border: 4px solid var(--ink); touch-action: none; cursor: grab; }
@@ -218,7 +238,7 @@
   .pod.p1 img { width: 78px; height: 78px; }
   .myres { font-size: 15px; font-weight: 800; margin: 8px 0; }
   .myres b { font-size: 30px; color: var(--pink); display: block; }
-  .newbest { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--mint); border: 2px solid var(--ink); font-weight: 900; font-size: 12px; letter-spacing: .1em; animation: hop 1s infinite; }
+  .newbest { display: inline-block; padding: 3px 12px; background: var(--mint); border: 2px solid var(--ink); font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .12em; transform: skewX(-8deg) rotate(-3deg); }
 </style>
 </head>
 <body>
@@ -241,16 +261,21 @@
 
 <!-- Menu -->
 <div class="screen show" id="menu">
-  <div>
+  <div class="menutop">
+    <div class="billing"><i></i>TONIGHT · YOU VS 7 BOTS</div>
     <div class="logo"><span>BONK</span><br><span class="p">ARENA</span></div>
-    <div class="tag">Your face. Seven rivals. One shrinking island.</div>
   </div>
-  <div class="menucard">
-    <button class="facebtn" id="faceBtn" aria-label="Set your face"></button>
-    <div class="myname" id="myName"></div>
-    <button class="btn big" id="playBtn">PLAY</button>
-    <div class="menubest">BEST <b id="menuBest">0</b></div>
-    <div class="howto">Move: drag · WASD / arrows · mouse &nbsp;|&nbsp; Dash: DASH button · Space · click<br>Bonk rivals off the edge. Last face standing wins the round.</div>
+  <div class="dock">
+    <div class="fighter">
+      <button class="facebtn" id="faceBtn" aria-label="Set your face"></button>
+      <div class="myname" id="myName"></div>
+    </div>
+    <div class="dockright">
+      <div class="vs">3 ROUNDS · ONE SHRINKING ISLAND</div>
+      <button class="btn big" id="playBtn">Fight</button>
+      <div class="menubest">BEST <b id="menuBest">0</b></div>
+    </div>
+    <div class="howto" id="howto"></div>
   </div>
 </div>
 
@@ -272,12 +297,12 @@
       <button class="btn ghost" id="cartoonBtn">Cartoon me</button>
     </div>
     <div class="row2 hide" id="camRow">
-      <button class="btn big" id="snapBtn">SNAP</button>
+      <button class="btn big" id="snapBtn">Snap</button>
       <button class="btn ghost" id="camCancel">Back</button>
     </div>
     <input class="namein" id="nameIn" maxlength="12" placeholder="Your name" autocomplete="off">
     <div class="row2">
-      <button class="btn mint" id="useBtn">USE THIS FACE</button>
+      <button class="btn mint" id="useBtn">Use this face</button>
       <button class="btn ghost" id="setupBack">Cancel</button>
     </div>
     <div class="privacy">Your photo stays on this device. It is never uploaded anywhere.</div>
@@ -288,10 +313,10 @@
 <!-- Pause -->
 <div class="screen dim" id="pause">
   <div class="panel">
-    <div class="ptitle">PAUSED</div>
+    <div class="ptitle">Paused</div>
     <div class="sub">Everyone is frozen mid-bonk.</div>
-    <div class="row2" style="margin-top:16px"><button class="btn" id="resumeBtn">RESUME</button></div>
-    <div class="row2"><button class="btn ghost" id="restartBtn">RESTART</button><button class="btn ghost" id="quitBtn">MENU</button></div>
+    <div class="row2" style="margin-top:16px"><button class="btn" id="resumeBtn">Resume</button></div>
+    <div class="row2"><button class="btn ghost" id="restartBtn">Restart</button><button class="btn ghost" id="quitBtn">Menu</button></div>
   </div>
 </div>
 
@@ -302,23 +327,23 @@
     <img class="winface" id="reFace" alt="Round winner">
     <div class="sub" id="reSub"></div>
     <div class="pts" id="rePts"></div>
-    <button class="btn big" id="nextBtn">NEXT ROUND</button>
+    <button class="btn big" id="nextBtn">Next round</button>
   </div>
 </div>
 
 <!-- Results -->
 <div class="screen dim" id="results">
   <div class="panel">
-    <div class="ptitle">MATCH OVER</div>
+    <div class="ptitle">Match over</div>
     <div class="podium" id="podium"></div>
     <div class="myres" id="myRes"></div>
     <div id="newBest" class="newbest hide">NEW BEST</div>
     <div class="row2" style="margin-top:10px">
-      <button class="btn big" id="againBtn">PLAY AGAIN</button>
+      <button class="btn big" id="againBtn">Rematch</button>
     </div>
     <div class="row2">
-      <button class="btn alt" id="shareBtn">SHARE MY CARD</button>
-      <button class="btn ghost" id="resMenuBtn">MENU</button>
+      <button class="btn alt" id="shareBtn">Share my card</button>
+      <button class="btn ghost" id="resMenuBtn">Menu</button>
     </div>
   </div>
 </div>
@@ -827,7 +852,8 @@
   // Fit the arena beside the scoreboard while playing, centred on menus
   function layoutArena() {
     const hud = document.body.classList.contains('ingame');
-    const sideW = hud && WIDE ? 250 : 0, topH = hud ? (WIDE ? 60 : 128) : 20, botH = WIDE ? 20 : 24;
+    const onMenu = !hud && $('menu').classList.contains('show');
+    const sideW = hud && WIDE ? 250 : 0, topH = hud ? (WIDE ? 60 : 128) : onMenu ? (WIDE ? 200 : 190) : 20, botH = onMenu ? (WIDE ? 210 : 250) : WIDE ? 20 : 24;
     const span = 2 * R0 + 50;
     SCALE = Math.max(0.2, Math.min((CW - sideW - 24) / span, (CH - topH - botH) / span));
     CX = (CW - sideW) / 2; CY = topH + (CH - topH - botH) / 2;
@@ -1404,7 +1430,7 @@
     for (let i = 0; i < 70; i++) { g.fillStyle = pick(['#ffd23f', '#3ee8b5', '#ffffff', '#7bc8ff']); g.globalAlpha = 0.6; g.save(); g.translate(Math.random() * S, Math.random() * S); g.rotate(Math.random() * 3); g.fillRect(-8, -4, 16, 8); g.restore(); }
     g.globalAlpha = 1;
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    const big = (txt, y, size, fill, stroke) => { g.font = `900 ${size}px "Trebuchet MS", system-ui, sans-serif`; g.lineJoin = 'round'; g.lineWidth = size * 0.16; g.strokeStyle = stroke || '#1d1033'; g.strokeText(txt, S / 2, y); g.fillStyle = fill; g.fillText(txt, S / 2, y); };
+    const big = (txt, y, size, fill, stroke) => { g.font = `900 ${size}px Outfit, system-ui, sans-serif`; g.lineJoin = 'round'; g.lineWidth = size * 0.16; g.strokeStyle = stroke || '#1d1033'; g.strokeText(txt, S / 2, y); g.fillStyle = fill; g.fillText(txt, S / 2, y); };
     big('BONK ARENA', 120, 110, '#ffd23f');
     g.save(); g.beginPath(); g.arc(S / 2, 470, 230, 0, TAU); g.fillStyle = '#1d1033'; g.fill();
     g.beginPath(); g.arc(S / 2, 470, 212, 0, TAU); g.clip(); g.drawImage(playerFace, S / 2 - 212, 258, 424, 424); g.restore();
@@ -1412,7 +1438,7 @@
     const r = lastResult || { score: 0, rank: 8, kos: 0 };
     g.fillStyle = r.rank === 1 ? '#ffd23f' : r.rank === 2 ? '#d7d7e8' : r.rank === 3 ? '#f2a56b' : '#3ee8b5';
     g.beginPath(); g.arc(S / 2 + 170, 300, 78, 0, TAU); g.fill(); g.lineWidth = 10; g.strokeStyle = '#1d1033'; g.stroke();
-    g.fillStyle = '#1d1033'; g.font = '900 64px "Trebuchet MS", system-ui, sans-serif'; g.fillText('#' + r.rank, S / 2 + 170, 304);
+    g.fillStyle = '#1d1033'; g.font = '900 64px Outfit, system-ui, sans-serif'; g.fillText('#' + r.rank, S / 2 + 170, 304);
     big(playerName.toUpperCase(), 770, 72, '#ffffff');
     big(`${r.score} PTS · ${r.kos} KO`, 870, 64, '#3ee8b5');
     big('Can you bonk me?', 970, 46, '#ffffff');
@@ -1491,6 +1517,16 @@
     ctx.fillStyle = '#fff';
     for (const s of bgStars) { ctx.globalAlpha = 0.25 + 0.5 * Math.abs(Math.sin(time * 1.5 + s.tw)); ctx.fillRect(s.x, s.y * 0.7, s.s, s.s); }
     ctx.globalAlpha = 1;
+    // stadium spotlights sweeping the sky
+    ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 3; k++) {
+      const bx = CW * (0.15 + k * 0.35), ang = Math.sin(time * 0.35 + k * 2.1) * 0.45 + (k - 1) * 0.15, len = CH * 1.2, w = 0.16;
+      const lg = ctx.createLinearGradient(bx, CH, bx + Math.sin(ang) * len, CH - Math.cos(ang) * len);
+      lg.addColorStop(0, 'rgba(255,236,190,0.16)'); lg.addColorStop(1, 'rgba(255,236,190,0)');
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(bx, CH + 10);
+      ctx.lineTo(bx + Math.sin(ang - w) * len, CH - Math.cos(ang - w) * len); ctx.lineTo(bx + Math.sin(ang + w) * len, CH - Math.cos(ang + w) * len); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
     // Distant floating islands drifting by
     for (const isl of bgIslands) {
       const x = (isl.x + time * isl.sp) % (CW + 160) - 80, y = isl.y + Math.sin(time * 0.6 + isl.r) * 8;
@@ -1503,14 +1539,29 @@
 
   function renderArena() {
     const R = arenaR;
-    // cliff underside for a floating-island feel
-    ctx.fillStyle = '#4a2a1d'; ctx.beginPath(); ctx.arc(0, 18, R, 0, TAU); ctx.fill();
+    // floating-island underside: a tapered rock with strata and hanging roots
+    const depth = (t, k) => Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2)) * R * k + Math.sin(t * Math.PI) ** 1.5 * R * 0.5 * k;
+    ctx.fillStyle = 'rgba(20,6,40,0.3)'; ctx.beginPath(); ctx.ellipse(0, R * 1.5 + 50, R * 0.55, R * 0.09, 0, 0, TAU); ctx.fill();
+    const rock = (k, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-R * k, 6);
+      for (let i = 0; i <= 24; i++) { const t = i / 24; ctx.lineTo(lerp(-R * k, R * k, t), 6 + depth(t, k) + (i % 2 ? 5 : -3)); }
+      ctx.closePath(); ctx.fill(); };
+    rock(1, '#3E2418'); rock(0.82, '#4E2D1C'); rock(0.55, '#5E3622');
+    ctx.strokeStyle = '#3B5E2B'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for (let i = 0; i < 7; i++) { const t = 0.2 + i * 0.1, x = lerp(-R, R, t), y0 = 6 + depth(t, 1) - 4, L = 14 + (i * 13) % 20;
+      ctx.beginPath(); ctx.moveTo(x, y0); ctx.quadraticCurveTo(x + 5, y0 + L * 0.6, x + Math.sin(time + i) * 4, y0 + L); ctx.stroke(); }
     ctx.fillStyle = '#6b3f29'; ctx.beginPath(); ctx.arc(0, 9, R, 0, TAU); ctx.fill();
-    // grass top with concentric bands
+    // mowed stadium stripes
     ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.clip();
-    for (let r = Math.ceil(R0 / 40) * 40; r > 0; r -= 40) { ctx.fillStyle = (r / 40) % 2 ? '#7ed957' : '#6cc94a'; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); }
-    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.font = `900 ${Math.max(20, R * 0.28)}px "Trebuchet MS", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('BONK', 0, 0);
+    ctx.fillStyle = '#6CC94A'; ctx.fillRect(-R, -R, R * 2, R * 2);
+    ctx.fillStyle = '#7DD957'; for (let x = -R0; x < R0; x += 44) ctx.fillRect(x, -R, 22, R * 2);
+    const shine = ctx.createRadialGradient(-R * 0.4, -R * 0.5, 0, 0, 0, R * 1.1); shine.addColorStop(0, 'rgba(255,255,220,0.22)'); shine.addColorStop(1, 'rgba(0,0,0,0.12)');
+    ctx.fillStyle = shine; ctx.fillRect(-R, -R, R * 2, R * 2);
+    // painted pitch lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, Math.min(R * 0.32, 70), 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-R, 0); ctx.lineTo(R, 0); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.font = `900 ${Math.max(20, R * 0.24)}px Outfit, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.save(); ctx.transform(1, 0, -0.18, 1, 0, 0); ctx.fillText('BONK', 0, 0); ctx.restore();
     // danger zone between now and the next radius
     const next = STAGES[stage];
     if (warnT > 0 && next) {
@@ -1526,6 +1577,13 @@
     }
     ctx.lineWidth = 5; ctx.strokeStyle = suddenDeath ? `rgba(255,80,100,${0.6 + 0.4 * Math.sin(time * 14)})` : '#fff7e8';
     ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke();
+    // marquee bulbs chasing around the rim
+    const nb = Math.max(16, Math.round(R / 9));
+    for (let k = 0; k < nb; k++) {
+      const a = (k / nb) * TAU, on = ((k + Math.floor(time * 8)) % 3) === 0;
+      ctx.fillStyle = on ? (suddenDeath ? '#ff5a6e' : '#FFE58A') : 'rgba(255,247,232,0.35)';
+      ctx.beginPath(); ctx.arc(Math.cos(a) * (R + 1), Math.sin(a) * (R + 1), on ? 3.2 : 2.2, 0, TAU); ctx.fill();
+    }
   }
 
   function renderPowerups() {
@@ -1536,7 +1594,7 @@
       ctx.rotate(Math.sin(p.t * 3) * 0.3);
       ctx.fillStyle = T.color; ctx.strokeStyle = '#1d1033'; ctx.lineWidth = 3;
       ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 6.5 : 14, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#1d1033'; ctx.font = '900 10px "Trebuchet MS", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(T.glyph, 0, 1);
+      ctx.fillStyle = '#1d1033'; ctx.font = '900 10px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(T.glyph, 0, 1);
       ctx.restore();
     }
   }
@@ -1578,7 +1636,7 @@
     // name tag
     if (phase !== 'demo' && !b.falling) {
       const label = b.f.isPlayer ? 'YOU' : b.f.name;
-      ctx.font = `900 ${b.f.isPlayer ? 13 : 11}px "Trebuchet MS", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `900 ${b.f.isPlayer ? 13 : 11}px Outfit, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const w = ctx.measureText(label).width + 12, y = b.y - b.r - 14;
       ctx.fillStyle = b.f.isPlayer ? '#ffd23f' : 'rgba(29,16,51,0.7)';
       ctx.beginPath(); ctx.roundRect ? ctx.roundRect(b.x - w / 2, y - 8, w, 16, 8) : ctx.rect(b.x - w / 2, y - 8, w, 16); ctx.fill();
@@ -1605,7 +1663,7 @@
       const t = tx.life / tx.max, sc = easeOutBack(Math.min(1, t * 5));
       ctx.globalAlpha = 1 - Math.max(0, (t - 0.65) / 0.35);
       ctx.save(); ctx.translate(tx.x, tx.y - 26 * easeOutCubic(t)); ctx.scale(sc, sc); ctx.rotate(-0.08);
-      ctx.font = `900 ${tx.size}px "Trebuchet MS", sans-serif`; ctx.lineJoin = 'round';
+      ctx.font = `900 ${tx.size}px Outfit, sans-serif`; ctx.lineJoin = 'round';
       ctx.lineWidth = 5; ctx.strokeStyle = '#1d1033'; ctx.strokeText(tx.text, 0, 0);
       ctx.fillStyle = tx.color; ctx.fillText(tx.text, 0, 0);
       ctx.restore();
@@ -1646,6 +1704,7 @@
     if (name !== 'game') { joy.id = null; dashQueued = false; for (const k in keys) keys[k] = false; }
   }
   function refreshMenu() {
+    $('howto').textContent = matchMedia('(pointer: coarse)').matches ? 'Drag to move · tap DASH to bonk · last face standing wins' : 'WASD / arrows or mouse to move · Space or click to dash · last face standing wins';
     const fb = $('faceBtn'); fb.innerHTML = '';
     const img = document.createElement('img'); img.src = playerFaceURL; img.alt = 'Your face';
     fb.appendChild(img);

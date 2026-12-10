@@ -7,7 +7,11 @@
 <title>Gloamwatch</title>
 <meta name="claude:search" content="Gloamwatch is a lighthouse defense game: you aim a sweeping beam of light across a dark night sea to burn away shadow creatures crawling toward your island. Hold to focus the beam into a hot narrow ray that burns lamp oil, catch fireflies to refill it, and survive wave after wave. Moody top-down ocean at night with real-time light and darkness, glowing eyes and embers.">
 <style>
-  /* ============ Base: night sea, lamp gold ============ */
+  @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2"); }
+  @font-face { font-family: "Outfit"; font-weight: 500; font-display: swap; src: url(fonts/outfit-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Outfit"; font-weight: 700; font-display: swap; src: url(fonts/outfit-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "JB Mono"; font-weight: 700; font-display: swap; src: url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2"); }
+  /* ============ Base: night sea, lamp gold, the keeper's logbook ============ */
   :root {
     --ink: #f3ead6;
     --gold: #ffd98a;
@@ -17,7 +21,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%; overflow: hidden; background: var(--deep); color: var(--ink);
-    font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    font-family: "Outfit", system-ui, sans-serif; font-weight: 500;
     user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none;
   }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
@@ -30,7 +34,7 @@
   }
   .hud .left, .hud .center { opacity: 0; transform: translateY(-10px); transition: opacity .5s, transform .5s; }
   .hud.playing .left, .hud.playing .center { opacity: 1; transform: none; }
-  .score { font-size: clamp(32px, 6.5vmin, 52px); font-weight: 700; line-height: 1; color: var(--gold); text-shadow: 0 0 18px rgba(255,200,110,.5); transform-origin: left center; }
+  .score { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(40px, 8vmin, 60px); line-height: 1; color: var(--gold); text-shadow: 0 0 18px rgba(255,200,110,.5); transform-origin: left center; }
   .score.pop { animation: pop .3s cubic-bezier(.3,1.8,.5,1); }
   @keyframes pop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
   .flames { display: flex; gap: 4px; margin-top: 8px; }
@@ -40,15 +44,15 @@
   .flame.out path { fill: #6b6f86; }
   .flame.gain { animation: gain .6s cubic-bezier(.3,1.8,.5,1); }
   @keyframes gain { 0% { transform: scale(1.8); } 100% { transform: scale(1); } }
-  .chain { margin-top: 6px; font-size: 13px; font-weight: 700; letter-spacing: .18em; color: var(--rose); opacity: 0; transition: opacity .2s; }
+  .chain { margin-top: 6px; font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .16em; color: var(--rose); opacity: 0; transition: opacity .2s; }
   .chain.on { opacity: 1; }
   .center { text-align: center; }
-  .wave { font-size: 13px; letter-spacing: .35em; color: var(--ink); opacity: .85; }
+  .wave { font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .26em; color: var(--ink); opacity: .85; }
   .oil { margin: 7px auto 0; width: min(170px, 38vw); height: 9px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,217,138,.35); overflow: hidden; }
   .oilfill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff9a3d, #ffd98a); box-shadow: 0 0 10px rgba(255,200,110,.7); transition: background .3s; }
   .oil.low .oilfill { background: #ff4d6d; animation: blink .5s steps(2) infinite; }
   @keyframes blink { 50% { opacity: .35; } }
-  .oillabel { margin-top: 3px; font-size: 10px; letter-spacing: .3em; opacity: .5; }
+  .oillabel { margin-top: 4px; font-family: "JB Mono", monospace; font-size: 9px; letter-spacing: .24em; opacity: .5; }
   .btns { display: flex; gap: 8px; justify-content: flex-end; }
   .icon {
     pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
@@ -65,7 +69,7 @@
   .focusbtn {
     position: fixed; z-index: 21; right: max(20px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom));
     width: 96px; height: 96px; border-radius: 50%; display: none; cursor: pointer;
-    font: 700 13px Georgia, serif; letter-spacing: .2em; color: #1b1205;
+    font: 700 12px "JB Mono", monospace; letter-spacing: .16em; color: #1b1205;
     background: radial-gradient(circle at 40% 35%, #fff2c4, #ffb347 70%); border: 2px solid rgba(255,255,255,.6);
     box-shadow: 0 0 30px rgba(255,180,80,.55); touch-action: none;
   }
@@ -74,11 +78,11 @@
 
   /* Wave banner */
   .banner { position: fixed; left: 0; right: 0; top: 30%; z-index: 15; text-align: center; pointer-events: none; opacity: 0; }
-  .banner .bt { font-size: clamp(30px, 7vmin, 56px); letter-spacing: .3em; color: var(--gold); text-shadow: 0 0 24px rgba(255,200,110,.6); }
-  .banner .bs { margin-top: 8px; font-size: 14px; letter-spacing: .25em; opacity: .8; }
+  .banner .bt { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: clamp(44px, 10vmin, 72px); color: var(--gold); text-shadow: 0 0 24px rgba(255,200,110,.6); }
+  .banner .bs { margin-top: 8px; font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .22em; opacity: .8; text-transform: uppercase; }
   .banner.show { animation: banner 2.4s ease forwards; }
   @keyframes banner {
-    0% { opacity: 0; transform: scale(1.3); letter-spacing: .6em; }
+    0% { opacity: 0; transform: scale(1.15); filter: blur(8px); }
     15% { opacity: 1; transform: scale(1); }
     75% { opacity: 1; transform: scale(1); }
     100% { opacity: 0; transform: scale(.95) translateY(-10px); }
@@ -92,44 +96,48 @@
   }
   .screen.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .5s; }
   .dim { background: radial-gradient(ellipse at center, rgba(5,10,28,.55), rgba(2,4,12,.9)); }
-  .panel {
-    text-align: center; min-width: min(340px, 88vw); max-width: 92vw; padding: 30px 30px 22px; border-radius: 18px;
-    background: linear-gradient(170deg, rgba(20,30,64,.92), rgba(8,12,30,.95));
-    border: 1px solid rgba(255,217,138,.3); box-shadow: 0 0 60px rgba(255,180,80,.12), 0 24px 70px rgba(0,0,0,.6);
-    transform: translateY(26px) scale(.9); transition: transform .6s cubic-bezier(.2,1.4,.4,1);
+  .panel { /* a page torn from the keeper's log, lit by the lamp */
+    position: relative; text-align: left; width: min(360px, 92vw); padding: 30px 26px 22px 46px; color: #3A2E22;
+    background: repeating-linear-gradient(180deg, transparent 0 27px, rgba(58,46,34,.13) 27px 28px), radial-gradient(120% 90% at 30% 0%, #F4EAD2, #E2D2B0);
+    box-shadow: 0 0 80px rgba(255,180,80,.18), 0 30px 70px rgba(0,0,0,.6); border-radius: 3px;
+    transform: translateY(26px) rotate(-1.5deg); opacity: 0; transition: transform .6s cubic-bezier(.2,1.2,.4,1), opacity .4s;
   }
-  .screen.show .panel { transform: none; }
-  .ptitle { font-size: 26px; letter-spacing: .22em; color: var(--gold); }
-  .sub { margin-top: 8px; font-size: 14px; font-style: italic; opacity: .75; }
-  .bigscore { margin: 16px 0 0; font-size: 72px; line-height: 1; color: #fff2c4; text-shadow: 0 0 30px rgba(255,200,110,.6); }
-  .newbest {
-    display: inline-block; margin: 8px 0 4px; padding: 4px 14px; border-radius: 999px; font-size: 12px; letter-spacing: .25em;
-    color: #1b1205; background: linear-gradient(90deg, #ffb347, #fff2c4, #ffb347); background-size: 200% 100%; animation: shine 1.6s linear infinite;
-  }
-  .newbest.hidden { visibility: hidden; }
-  @keyframes shine { to { background-position: 200% 0; } }
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin: 14px 0 20px; }
-  .stats div { display: flex; flex-direction: column; align-items: center; }
-  .stats b { font-size: 21px; color: #fff; font-weight: 400; }
-  .stats span { font-size: 10px; letter-spacing: .16em; opacity: .55; text-transform: uppercase; }
-  .row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
-  .hint { margin-top: 14px; font-size: 12px; opacity: .55; line-height: 1.7; text-align: center; letter-spacing: .05em; }
+  .panel::before { content: ""; position: absolute; left: 30px; top: 0; bottom: 0; width: 1.5px; background: rgba(190,60,50,.45); } /* margin rule */
+  .screen.show .panel { transform: rotate(-1deg); opacity: 1; }
+  .panel .k { font-family: "JB Mono", monospace; font-size: 10px; letter-spacing: .2em; opacity: .55; }
+  .ptitle { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: 40px; line-height: 1.02; color: #2A2017; margin-top: 4px; }
+  .sub { margin-top: 6px; font-size: 15px; opacity: .75; }
+  .bigscore { margin: 14px 0 0; font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: 76px; line-height: .9; color: #8A3A1E; }
+  .newbest { display: inline-block; margin: 8px 0 2px; padding: 3px 9px; border: 1.5px solid #8A3A1E; color: #8A3A1E; font-family: "JB Mono", monospace; font-size: 10px; letter-spacing: .2em; rotate: -4deg; }
+  .newbest.hidden { display: none; }
+  .stats { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; margin: 14px 0 18px; font-size: 15px; }
+  .stats div { display: contents; }
+  .stats span { order: -1; }
+  .stats b { font-family: "JB Mono", monospace; font-weight: 700; font-size: 14px; text-align: right; line-height: 28px; }
+  .stats span { font-size: 15px; line-height: 28px; }
+  .stats div:nth-child(1) span { grid-row: 1; } .stats div:nth-child(1) b { grid-row: 1; }
+  .stats div:nth-child(2) span { grid-row: 2; } .stats div:nth-child(2) b { grid-row: 2; }
+  .stats div:nth-child(3) span { grid-row: 3; } .stats div:nth-child(3) b { grid-row: 3; }
+  .stats div:nth-child(4) span { grid-row: 4; } .stats div:nth-child(4) b { grid-row: 4; }
+  .row { display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
+  .hint { margin-top: 14px; font-family: "JB Mono", monospace; font-size: 10px; opacity: .55; line-height: 1.8; letter-spacing: .12em; text-transform: uppercase; }
+  #menu .hint { text-align: center; }
 
-  .btn {
-    pointer-events: auto; font: inherit; font-size: 15px; letter-spacing: .25em; cursor: pointer;
-    color: #1b1205; background: linear-gradient(180deg, #fff2c4, #ffb347); border: none; border-radius: 999px;
-    padding: 13px 32px; box-shadow: 0 0 24px rgba(255,180,80,.45); transition: transform .12s, box-shadow .2s;
+  .btn { /* brass plate */
+    pointer-events: auto; font-family: "JB Mono", monospace; font-weight: 700; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer;
+    color: #2A1A08; background: linear-gradient(180deg, #F3D597, #C99A4E); border: 1px solid #7A5A2A; border-radius: 3px; padding: 14px 22px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.18), 0 2px 0 #5E4520; transition: transform .12s;
   }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(255,180,80,.75); }
-  .btn:active { transform: translateY(2px) scale(.97); }
-  .btn.ghost { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1px rgba(255,217,138,.5); }
-  .btn.big { font-size: 19px; padding: 17px 54px; animation: breathe 2.6s ease-in-out infinite; }
-  @keyframes breathe { 0%,100% { box-shadow: 0 0 22px rgba(255,180,80,.4); } 50% { box-shadow: 0 0 56px rgba(255,200,110,.9); } }
+  .btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 0 0 #5E4520; }
+  .btn.ghost { background: transparent; color: #3A2E22; border-color: rgba(58,46,34,.5); box-shadow: none; }
+  #menu .btn.ghost, #menu .btn { }
+  .btn.big { font-size: 13px; padding: 18px 40px; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.18), 0 2px 0 #5E4520, 0 0 40px rgba(255,190,100,.35); }
 
   /* ============ Menu ============ */
   #menu { justify-content: space-between; cursor: pointer; padding: max(10vh, 60px) 24px max(9vh, 44px); }
   .titlewrap { text-align: center; }
-  .title { display: flex; justify-content: center; font-size: clamp(38px, 10vmin, 92px); letter-spacing: .12em; color: #fff2c4; }
+  .logline { font-family: "JB Mono", monospace; font-size: 10px; letter-spacing: .3em; color: var(--gold); opacity: .7; margin-bottom: 8px; }
+  .title { display: flex; justify-content: center; font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: clamp(60px, 16vmin, 120px); line-height: .95; color: #fff2c4; }
   .title span { display: inline-block; animation: flicker 3.2s infinite; }
   @keyframes flicker {
     0%, 100% { opacity: 1; text-shadow: 0 0 22px rgba(255,190,100,.85), 0 0 60px rgba(255,160,70,.4); }
@@ -137,10 +145,10 @@
     48% { opacity: .55; text-shadow: none; }
     52% { opacity: 1; text-shadow: 0 0 26px rgba(255,200,110,.95), 0 0 70px rgba(255,160,70,.5); }
   }
-  .tagline { margin-top: 12px; font-size: 15px; font-style: italic; letter-spacing: .12em; opacity: .8; }
+  .tagline { margin-top: 10px; font-size: 16px; opacity: .75; }
   .menubottom { display: flex; flex-direction: column; align-items: center; }
-  .menubest { margin-top: 16px; font-size: 13px; letter-spacing: .3em; opacity: .75; }
-  .menubest b { color: var(--gold); font-weight: 400; font-size: 16px; }
+  .menubest { margin-top: 16px; font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .24em; opacity: .75; }
+  .menubest b { color: var(--gold); }
 </style>
 </head>
 <body>
@@ -182,41 +190,43 @@
 <!-- Start screen -->
 <div class="screen show" id="menu">
   <div class="titlewrap">
+    <div class="logline">KEEPER'S LOG · NIGHT WATCH</div>
     <div class="title" id="title"></div>
     <div class="tagline">Keep the light. Hold back the dark.</div>
   </div>
   <div class="menubottom">
-    <button class="btn big" id="playBtn">LIGHT THE LAMP</button>
+    <button class="btn big" id="playBtn">Light the lamp</button>
     <div class="menubest">BEST <b id="menuBest">0</b></div>
-    <div class="hint">Aim with the mouse, a finger, or ← → keys<br>Hold click · Space · FOCUS for a burning ray (uses oil)<br>Catch fireflies in the beam to refill · P pause · M mute</div>
+    <div class="hint" id="menuHint"></div>
   </div>
 </div>
 
 <!-- Pause screen -->
 <div class="screen dim" id="pause">
   <div class="panel">
-    <div class="ptitle">PAUSED</div>
+    <div class="k">LOG · INTERVAL</div>
+    <div class="ptitle">Paused.</div>
     <div class="sub">The sea holds its breath.</div>
-    <div class="row" style="margin-top:22px"><button class="btn" id="resumeBtn">RESUME</button></div>
-    <div class="row" style="margin-top:8px"><button class="btn ghost" id="restartBtn">RESTART</button><button class="btn ghost" id="pMenuBtn">MENU</button></div>
+    <div class="row" style="margin-top:22px"><button class="btn" id="resumeBtn">Resume</button><button class="btn ghost" id="restartBtn">Restart</button><button class="btn ghost" id="pMenuBtn">Menu</button></div>
   </div>
 </div>
 
 <!-- Game over screen -->
 <div class="screen dim" id="over">
   <div class="panel">
-    <div class="ptitle">THE LIGHT GOES OUT</div>
+    <div class="k">FINAL ENTRY</div>
+    <div class="ptitle">The light went out.</div>
     <div class="sub" id="overSub">You held back the dark for a while.</div>
     <div class="bigscore" id="finalScore">0</div>
     <div class="newbest hidden" id="newBest">NEW BEST</div>
     <div class="stats">
-      <div><b id="stWave">0</b><span>Waves</span></div>
-      <div><b id="stKills">0</b><span>Banished</span></div>
-      <div><b id="stChain">0</b><span>Best chain</span></div>
-      <div><b id="stBest">0</b><span>Best</span></div>
+      <div><b id="stWave">0</b><span>Waves held</span></div>
+      <div><b id="stKills">0</b><span>Shadows banished</span></div>
+      <div><b id="stChain">0</b><span>Longest chain</span></div>
+      <div><b id="stBest">0</b><span>Best night</span></div>
     </div>
-    <div class="row"><button class="btn" id="retryBtn">RELIGHT</button><button class="btn ghost" id="oMenuBtn">MENU</button></div>
-    <div class="hint">Enter to relight</div>
+    <div class="row"><button class="btn" id="retryBtn">Relight</button><button class="btn ghost" id="oMenuBtn">Menu</button></div>
+    <div class="hint" id="overHint"></div>
   </div>
 </div>
 
@@ -895,7 +905,7 @@
       const t = tx.life / tx.max, sc = easeOutBack(Math.min(1, t * 4));
       ctx.globalAlpha = 1 - Math.max(0, (t - 0.6) / 0.4);
       ctx.save(); ctx.translate(tx.x, tx.y - 28 * easeOutCubic(t)); ctx.scale(sc, sc);
-      ctx.font = `700 ${tx.size}px Georgia, serif`;
+      ctx.font = `italic 400 ${Math.round(tx.size * 1.25)}px "Instrument Serif", Georgia, serif`;
       ctx.shadowColor = tx.color; ctx.shadowBlur = 10;
       ctx.fillStyle = tx.color; ctx.fillText(tx.text, 0, 0);
       ctx.restore();
@@ -1089,7 +1099,10 @@
   /* =========================================================
    *  Boot & main loop
    * ========================================================= */
-  'GLOAMWATCH'.split('').forEach((ch, i) => {
+  const TOUCH = matchMedia('(pointer: coarse)').matches;
+  $('menuHint').innerHTML = TOUCH ? 'Drag to aim the beam · hold FOCUS to burn<br>Catch fireflies to refill the oil' : 'Aim with the mouse · hold click or Space to burn<br>Catch fireflies to refill · P pause · M mute';
+  $('overHint').textContent = TOUCH ? '' : 'Enter to relight';
+  'Gloamwatch'.split('').forEach((ch, i) => {
     const s = document.createElement('span');
     s.textContent = ch;
     s.style.animationDelay = (i * 0.37 % 3.2) + 's';

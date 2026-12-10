@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#121C22">
+<title>Color Sort</title>
+<meta name="description" content="A calm liquid-sorting puzzle. Tap a tube, tap another to pour, and sort every color into its own tube. Endless levels.">
+<link rel="preload" href="fonts/outfit-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Outfit"; font-weight: 900; font-display: swap; src: url(fonts/outfit-latin-900-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Outfit"; font-weight: 700; font-display: swap; src: url(fonts/outfit-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Outfit"; font-weight: 500; font-display: swap; src: url(fonts/outfit-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "JB Mono"; font-weight: 700; font-display: swap; src: url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2"); }
+  :root { --bg: #121C22; --panel: #0C1317; --line: #2A3A42; --cream: #F3EBDD; --amber: #F6B84A; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--cream);
+    font-family: "Outfit", system-ui, sans-serif; font-weight: 500; user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent; touch-action: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .top { position: fixed; z-index: 5; top: max(16px, env(safe-area-inset-top)); left: 20px; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  .top.on { opacity: 1; }
+  .top .k { font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .18em; opacity: .55; }
+  .top .n { font-weight: 900; font-size: 44px; line-height: 1; letter-spacing: -.02em; }
+  .top .m { font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .12em; opacity: .55; margin-top: 4px; }
+  .ib { position: fixed; z-index: 6; top: max(16px, env(safe-area-inset-top)); right: 16px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--cream); cursor: pointer; }
+  .bar { position: fixed; z-index: 6; left: 50%; translate: -50% 0; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; gap: 8px; padding: 8px; border-radius: 20px;
+    background: var(--panel); border: 1px solid var(--line); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .bar.on { opacity: 1; pointer-events: auto; }
+  .tool { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 76px; height: 58px; border-radius: 14px; border: 0;
+    background: transparent; color: var(--cream); font: inherit; font-size: 11px; letter-spacing: .06em; cursor: pointer; }
+  .tool:active { background: #1A262D; }
+  .tool:disabled { opacity: .3; }
+  .tool .badge { position: absolute; top: 4px; right: 12px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--amber); color: #2A1B05;
+    font-family: "JB Mono", monospace; font-size: 10px; line-height: 18px; }
+
+  .menu { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center;
+    background: radial-gradient(120% 70% at 50% 30%, #1B2A31 0%, #0D1519 75%); transition: opacity .4s, visibility 0s linear .4s; }
+  .menu.off { opacity: 0; visibility: hidden; }
+  .logo { display: flex; flex-direction: column; align-items: center; line-height: .86; }
+  .logo .w { display: flex; }
+  .logo span { font-weight: 900; font-size: 76px; letter-spacing: -.01em; color: transparent; -webkit-text-stroke: 2px var(--cream);
+    -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(to top, var(--c) 0 var(--f), transparent var(--f)); animation: fill 1.4s cubic-bezier(.3,.7,.3,1) both; }
+  @keyframes fill { from { --f: 0%; } }
+  @property --f { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+  .menu .sub { font-size: 17px; opacity: .7; max-width: 300px; line-height: 1.45; }
+  .menu .lv { font-family: "JB Mono", monospace; font-size: 12px; letter-spacing: .18em; opacity: .5; }
+  .cta { display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 30px; border-radius: 16px; border: 0; background: var(--cream); color: #121C22; font: inherit;
+    font-weight: 700; font-size: 18px; cursor: pointer; margin-top: 6px; }
+  .cta:active { transform: translateY(2px); }
+
+  .sheet-wrap { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center; background: rgba(5,9,11,.45);
+    opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s linear .3s; }
+  .sheet-wrap.show { opacity: 1; visibility: visible; transition: opacity .3s; }
+  .sheet { width: min(460px, 100%); background: var(--cream); color: #121C22; border-radius: 24px 24px 0 0; padding: 26px 22px max(22px, env(safe-area-inset-bottom));
+    transform: translateY(100%); transition: transform .45s cubic-bezier(.2,.9,.25,1); }
+  .sheet-wrap.show .sheet { transform: none; }
+  .sheet .k { font-family: "JB Mono", monospace; font-size: 11px; letter-spacing: .16em; opacity: .55; }
+  .sheet h2 { font-weight: 900; font-size: 40px; line-height: 1.05; margin: 4px 0 10px; }
+  .stars { display: flex; gap: 6px; }
+  .stars svg { width: 38px; height: 38px; }
+  .stars svg { fill: none; stroke: rgba(18,28,34,.25); stroke-width: 1.6; stroke-linejoin: round; }
+  .stars svg.on { fill: var(--amber); stroke: #8A5A10; }
+  .sheet .s { font-size: 15px; opacity: .7; margin-top: 8px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 20px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 54px; border-radius: 14px; border: 1.5px solid #121C22; font: inherit; font-weight: 700;
+    font-size: 16px; background: transparent; color: #121C22; cursor: pointer; }
+  .btn.primary { background: #121C22; color: var(--cream); }
+  .btn:active { transform: translateY(2px); }
+  .toast { position: fixed; left: 50%; top: 96px; translate: -50% 0; z-index: 20; padding: 10px 14px; border-radius: 10px; background: var(--cream); color: #121C22;
+    font-weight: 700; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-tube" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v14a2 2 0 0 0 4 0V3"/><path d="M19 8v6M16 11h6"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></symbol>
+</svg>
+<canvas id="c"></canvas>
+<div class="top" id="top"><div class="k">LEVEL</div><div class="n" id="lvl">1</div><div class="m" id="moves">0 MOVES</div></div>
+<button class="ib" id="mute" aria-label="Toggle sound"></button>
+<div class="bar" id="bar">
+  <button class="tool" id="undoBtn" aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg>Undo<span class="badge" id="undoLeft">5</span></button>
+  <button class="tool" id="addBtn" aria-label="Add an empty tube"><svg class="i"><use href="#i-tube"/></svg>+ Tube</button>
+  <button class="tool" id="restartBtn" aria-label="Restart level"><svg class="i"><use href="#i-again"/></svg>Restart</button>
+</div>
+
+<div class="menu" id="menu">
+  <div class="logo" aria-label="Color Sort">
+    <div class="w" id="w1"></div><div class="w" id="w2"></div>
+  </div>
+  <div class="sub" id="menuSub">Tap a tube, then tap where to pour. One color per tube.</div>
+  <div class="lv" id="menuLv"></div>
+  <button class="cta" id="playBtn">Start pouring <svg class="i"><use href="#i-next"/></svg></button>
+</div>
+
+<div class="sheet-wrap" id="win">
+  <div class="sheet">
+    <div class="k" id="winK">LEVEL 1</div>
+    <h2>All sorted.</h2>
+    <div class="stars" id="stars"></div>
+    <div class="s" id="winLine"></div>
+    <div class="row2">
+      <button class="btn" id="shareBtn"><svg class="i"><use href="#i-share"/></svg>Share</button>
+      <button class="btn primary" id="nextBtn">Next level <svg class="i"><use href="#i-next"/></svg></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const randInt = (n) => (Math.random() * n) | 0;
+  const ease = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const TAU = Math.PI * 2, CAP = 4;
+  const TOUCH = matchMedia('(pointer: coarse)').matches;
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* storage unavailable */ } },
+  };
+  const toast = (msg) => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800); };
+
+  /* ---------- Sound ---------- */
+  let ac = null, muted = store.get('sort_muted', '0') === '1';
+  const unlock = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; } } if (ac && ac.state === 'suspended') ac.resume(); };
+  function tone(f, d, type = 'sine', v = 0.12, slide) {
+    if (!ac || muted) return;
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  function pourSound(dur) { // filtered noise "glug"
+    if (!ac || muted) return;
+    const len = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (0.6 + 0.4 * Math.sin(i / ac.sampleRate * 70));
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
+    f.type = 'bandpass'; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(1100, t + dur); f.Q.value = 3;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.05); g.gain.setValueAtTime(0.12, t + dur - 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.buffer = buf; src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t);
+  }
+  const sfx = {
+    lift: () => tone(520, 0.07, 'sine', 0.07, 700),
+    no: () => tone(150, 0.14, 'triangle', 0.08, 110),
+    cork: () => { tone(900, 0.05, 'square', 0.04, 300); setTimeout(() => [784, 988, 1175].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'sine', 0.08), i * 55)), 60); },
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => tone(f, 0.32, 'triangle', 0.1), i * 90)),
+  };
+  const setMuteIcon = () => { $('mute').innerHTML = `<svg class="i"><use href="#i-${muted ? 'mute' : 'sound'}"/></svg>`; };
+  setMuteIcon();
+  $('mute').addEventListener('click', () => { unlock(); muted = !muted; store.set('sort_muted', muted ? '1' : '0'); setMuteIcon(); });
+
+  const COLORS = ['#E84855', '#F9A03F', '#F2D544', '#3BB273', '#2EC4B6', '#3D7DD8', '#7B4FD1', '#E36BAE', '#9A6240', '#DCDFE6'];
+  const hex = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const mixC = (h, k) => { const c = hex(h); return `rgb(${c.map((v) => Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k))).join(',')})`; };
+
+  // Logo letters, each "filled" to a different level
+  const fillLogo = (word, el, off) => word.split('').forEach((ch, i) => { const s = document.createElement('span'); s.textContent = ch; s.style.setProperty('--c', COLORS[(i + off) % 8]); s.style.setProperty('--f', `${48 + ((i * 37) % 40)}%`); s.style.animationDelay = `${i * 90}ms`; el.appendChild(s); });
+  fillLogo('COLOR', $('w1'), 0); fillLogo('SORT', $('w2'), 4);
+  $('menuSub').textContent = TOUCH ? 'Tap a tube, then tap where to pour. One color per tube.' : 'Click a tube, then click where to pour. One color per tube.';
+
+  /* ---------- Level generation (always solvable) ---------- */
+  // Start solved and apply random *reverse* moves; each can be undone by a legal forward move.
+  function generate(level) {
+    const k = Math.min(4 + Math.floor((level - 1) / 2), COLORS.length), n = k + 2;
+    let bestT = null, bestMix = -1;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const t = [];
+      for (let c = 0; c < k; c++) t.push(Array(CAP).fill(c));
+      t.push([], []);
+      for (let s = 0; s < 1400 + k * 200; s++) {
+        const q = randInt(n), p = randInt(n);
+        if (p === q || !t[q].length || t[p].length >= CAP) continue;
+        const c = t[q][t[q].length - 1], after = t[q].length - 1;
+        if (after > 0 && t[q][after - 1] !== c) continue;
+        t[q].pop(); t[p].push(c);
+      }
+      let mix = 0;
+      for (const tube of t) for (let i = 1; i < tube.length; i++) if (tube[i] !== tube[i - 1]) mix++;
+      const sorted = t.filter((tube) => tube.length === CAP && tube.every((c) => c === tube[0])).length;
+      const score = mix - sorted * 3;
+      if (score > bestMix) { bestMix = score; bestT = t; }
+      if (mix >= k * 2 && sorted === 0) break;
+    }
+    return bestT;
+  }
+
+  /* ---------- State ---------- */
+  let level = parseInt(store.get('sort_level', '1'), 10) || 1;
+  let tubes = [], history = [], sel = -1, moves = 0, undoLeft = 5, addedTube = false, anim = null, parts = [], t = 0, state = 'menu';
+  let layout = [], lift = [], shakeT = [], cork = [], bubbles = [];
+  $('menuLv').textContent = level > 1 ? `CONTINUE · LEVEL ${level}` : '';
+  const isDone = (tb) => tb.length === CAP && tb.every((c) => c === tb[0]);
+
+  function startLevel() {
+    tubes = generate(level); history = []; sel = -1; moves = 0; undoLeft = 5; addedTube = false; anim = null; parts = [];
+    resetTubeFx(); $('lvl').textContent = level; updateUI(); doLayout();
+  }
+  function resetTubeFx() {
+    lift = tubes.map(() => 0); shakeT = tubes.map(() => 0); cork = tubes.map((tb) => (isDone(tb) ? 1 : 0));
+    bubbles = tubes.map(() => Array.from({ length: 3 }, () => ({ p: Math.random(), x: rand(-0.3, 0.3), s: rand(0.08, 0.16) })));
+  }
+  function updateUI() {
+    $('moves').textContent = `${moves} MOVE${moves === 1 ? '' : 'S'}`;
+    $('undoLeft').textContent = undoLeft;
+    $('undoBtn').disabled = !history.length || undoLeft <= 0;
+    $('addBtn').disabled = addedTube;
+  }
+
+  /* ---------- Layout ---------- */
+  const cv = $('c'), ctx = cv.getContext('2d');
+  let DPR = 1, CW = 0, CH = 0, TW = 46, TH = 190;
+  function resize() { DPR = Math.min(2, devicePixelRatio || 1); CW = innerWidth; CH = innerHeight; cv.width = CW * DPR; cv.height = CH * DPR; doLayout(); }
+  function doLayout() {
+    if (!tubes.length) return;
+    const n = tubes.length, availH = CH - 250, availW = CW - 28;
+    const perRow = Math.min(n, Math.max(3, n > 7 ? Math.ceil(n / 2) : n)), rows = Math.ceil(n / perRow);
+    TW = Math.min(58, (availW / perRow) * 0.78);
+    TH = Math.min(TW * 5.2, (availH - (rows - 1) * 56) / rows - 20);
+    const gapX = Math.min(26, (availW - perRow * TW) / Math.max(1, perRow));
+    const totalH = rows * TH + (rows - 1) * 56, startY = 120 + (availH - totalH) / 2 + 24;
+    layout = [];
+    for (let i = 0; i < n; i++) {
+      const row = Math.floor(i / perRow), inRow = Math.min(perRow, n - row * perRow), col = i % perRow, rowW = inRow * TW + (inRow - 1) * gapX;
+      layout.push({ cx: (CW - rowW) / 2 + col * (TW + gapX) + TW / 2, top: startY + row * (TH + 56), row });
+    }
+  }
+  addEventListener('resize', resize); resize();
+  const grain = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), d = g.createImageData(128, 128);
+    for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 12; } g.putImageData(d, 0, 0); return ctx.createPattern(c, 'repeat'); })();
+
+  /* ---------- Tube geometry & liquid ---------- */
+  // Interior outline in local space: mouth centre at (0,0), body hanging down +y. Rotated about the mouth.
+  function interiorPoly(px, py, ang) {
+    const w = TW - 7, h = TH - 4, r = w / 2, pts = [];
+    pts.push([-r, 2]); pts.push([-r, h - r]);
+    for (let k = 1; k < 14; k++) { const a = Math.PI - (k / 14) * Math.PI; pts.push([Math.cos(a) * r, h - r + Math.sin(a) * r]); }
+    pts.push([r, h - r]); pts.push([r, 2]);
+    const c = Math.cos(ang), s = Math.sin(ang);
+    return pts.map(([x, y]) => [px + x * c - y * s, py + x * s + y * c]);
+  }
+  function areaBelow(poly, L) { // area of polygon where y >= L
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], ina = a[1] >= L, inb = b[1] >= L;
+      if (ina) out.push(a);
+      if (ina !== inb) { const k = (L - a[1]) / (b[1] - a[1]); out.push([a[0] + (b[0] - a[0]) * k, L]); }
+    }
+    let A = 0; for (let i = 0; i < out.length; i++) { const a = out[i], b = out[(i + 1) % out.length]; A += a[0] * b[1] - b[0] * a[1]; }
+    return Math.abs(A) / 2;
+  }
+  function unitArea() { const w = TW - 7, h = TH - 4, r = w / 2; return (w * (h - r) + Math.PI * r * r / 2) * 0.86 / CAP; }
+  function levelFor(poly, V, minY, maxY) {
+    let lo = minY, hi = maxY;
+    for (let k = 0; k < 18; k++) { const mid = (lo + hi) / 2; if (areaBelow(poly, mid) > V) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+  /** Draw liquid layers [{c, a}] (amounts in units) inside a tube posed at (px,py,ang). Returns the surface y. */
+  function drawLiquid(layers, px, py, ang, bub) {
+    const poly = interiorPoly(px, py, ang); let minY = Infinity, maxY = -Infinity, minX = Infinity, maxX = -Infinity;
+    for (const [x, y] of poly) { minY = Math.min(minY, y); maxY = Math.max(maxY, y); minX = Math.min(minX, x); maxX = Math.max(maxX, x); }
+    const U = unitArea(); let cum = 0, prevY = maxY + 1, surface = maxY;
+    ctx.save(); ctx.beginPath(); poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.clip();
+    layers.forEach((L, i) => {
+      if (L.a <= 0.001) return;
+      cum += L.a * U;
+      const y = levelFor(poly, cum, minY, maxY), col = COLORS[L.c];
+      const g = ctx.createLinearGradient(minX, 0, maxX, 0); g.addColorStop(0, mixC(col, -0.25)); g.addColorStop(0.55, col); g.addColorStop(0.8, mixC(col, 0.18)); g.addColorStop(1, mixC(col, -0.1));
+      ctx.fillStyle = g; ctx.fillRect(minX - 2, y, maxX - minX + 4, prevY - y + 0.6);
+      prevY = y; surface = y;
+      if (i === layers.length - 1 || layers.slice(i + 1).every((q) => q.a <= 0.001)) { // meniscus
+        ctx.fillStyle = mixC(col, 0.35); ctx.fillRect(minX - 2, y, maxX - minX + 4, 2.5);
+      }
+    });
+    if (bub && cum > 0) { // slow bubbles inside the liquid
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      for (const b of bub) { const y = lerp(maxY - 6, surface + 4, b.p); if (y > surface + 2) { ctx.beginPath(); ctx.arc(px + b.x * TW, y, TW * 0.035 + 0.8, 0, TAU); ctx.fill(); } }
+    }
+    ctx.restore();
+    return cum > 0 ? surface : maxY;
+  }
+  function tubeGlass(px, py, ang, selected, done, corkK, colorDone) {
+    ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
+    const w = TW, h = TH, r = w / 2;
+    ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(-r, h - r); ctx.arc(0, h - r, r, Math.PI, 0, true); ctx.lineTo(r, 0);
+    ctx.fillStyle = 'rgba(220,235,240,0.06)'; ctx.fill();
+    ctx.strokeStyle = selected ? '#F3EBDD' : done ? mixC(colorDone, 0.3) : 'rgba(220,235,240,0.55)'; ctx.lineWidth = selected ? 2.6 : 2; ctx.stroke();
+    // glass highlights
+    ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.roundRect(-r + 5, 10, 3.5, h - r - 18, 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.beginPath(); ctx.roundRect(r - 9, 18, 2.5, h * 0.45, 2); ctx.fill();
+    // rim lip
+    ctx.fillStyle = 'rgba(220,235,240,0.75)'; ctx.beginPath(); ctx.roundRect(-r - 4, -4, w + 8, 6, 3); ctx.fill();
+    if (corkK > 0) { // cork pops in when a tube is solved
+      const k = ease(clamp(corkK, 0, 1)), ch = w * 0.55, y = -ch * 0.55 - (1 - k) * 40;
+      ctx.globalAlpha = k;
+      ctx.fillStyle = '#B98552'; ctx.beginPath(); ctx.roundRect(-r * 0.78, y, r * 1.56, ch, 4); ctx.fill();
+      ctx.fillStyle = '#D9A46C'; ctx.fillRect(-r * 0.78, y, r * 1.56, 3);
+      ctx.fillStyle = 'rgba(80,45,20,0.35)'; for (let k2 = 0; k2 < 5; k2++) ctx.fillRect(-r * 0.5 + k2 * r * 0.25, y + 6 + (k2 % 2) * 5, 2, 2);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+  const asLayers = (tb) => { const out = []; for (const c of tb) { const l = out[out.length - 1]; if (l && l.c === c) l.a++; else out.push({ c, a: 1 }); } return out; };
+
+  /* ---------- Moves ---------- */
+  const topRun = (tb) => { if (!tb.length) return 0; const c = tb[tb.length - 1]; let n = 0; for (let i = tb.length - 1; i >= 0 && tb[i] === c; i--) n++; return n; };
+  const canPour = (a, b) => { const A = tubes[a], B = tubes[b]; return A.length && B.length < CAP && (!B.length || B[B.length - 1] === A[A.length - 1]); };
+  function pour(a, b) {
+    const A = tubes[a], B = tubes[b], count = Math.min(topRun(A), CAP - B.length), c = A[A.length - 1];
+    history.push(tubes.map((tb) => tb.slice()));
+    const beforeA = A.slice(), beforeB = B.slice();
+    for (let k = 0; k < count; k++) B.push(A.pop());
+    const flow = 0.22 + count * 0.16;
+    anim = { a, b, c, count, beforeA, beforeB, t: 0, move: 0.26, flow, back: 0.24, dir: layout[a].cx < layout[b].cx ? 1 : -1, soundOn: false };
+    moves++; updateUI();
+  }
+  function finishPour() {
+    anim = null;
+    tubes.forEach((tb, i) => {
+      if (isDone(tb) && cork[i] === 0) { cork[i] = 0.001; sfx.cork(); splash(i, COLORS[tb[0]], 18); }
+      if (!isDone(tb)) cork[i] = 0;
+    });
+    if (tubes.every((tb) => !tb.length || isDone(tb))) win();
+  }
+  function splash(i, c, n) {
+    const L = layout[i];
+    for (let k = 0; k < n; k++) { const a = rand(-Math.PI, 0), s = rand(60, 240); parts.push({ x: L.cx, y: L.top, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0, max: rand(0.6, 1), c: Math.random() < 0.6 ? c : '#F3EBDD', r: rand(1.5, 4) }); }
+  }
+  function win() {
+    state = 'won'; sfx.win();
+    tubes.forEach((tb, i) => tb.length && splash(i, COLORS[tb[0]], 24));
+    const balls = tubes.reduce((s, tb) => s + tb.length, 0), par = Math.round(balls * 0.75);
+    const stars = moves <= par ? 3 : moves <= par * 1.4 ? 2 : 1;
+    setTimeout(() => {
+      $('winK').textContent = `LEVEL ${level}`;
+      $('stars').innerHTML = [0, 1, 2].map((i) => `<svg viewBox="0 0 24 24" class="${i < stars ? 'on' : ''}"><use href="#i-star"/></svg>`).join('');
+      $('winLine').textContent = `${moves} moves${addedTube ? ' · used an extra tube' : ''}${stars < 3 ? ` · 3 stars at ${par} or fewer` : ''}`;
+      $('win').classList.add('show');
+    }, 800);
+  }
+
+  function tap(x, y) {
+    if (state !== 'play' || anim) return;
+    const i = layout.findIndex((L) => x >= L.cx - TW / 2 - 10 && x <= L.cx + TW / 2 + 10 && y >= L.top - 40 && y <= L.top + TH + 14);
+    if (i < 0) { sel = -1; return; }
+    if (sel < 0) {
+      if (!tubes[i].length || isDone(tubes[i])) { shakeT[i] = 0.35; sfx.no(); return; }
+      sel = i; sfx.lift(); return;
+    }
+    if (sel === i) { sel = -1; return; }
+    if (canPour(sel, i)) { const a = sel; sel = -1; pour(a, i); }
+    else { shakeT[i] = 0.35; sfx.no(); if (tubes[i].length && !isDone(tubes[i])) { sel = i; sfx.lift(); } else sel = -1; }
+  }
+
+  /* ---------- Draw ---------- */
+  function drawBackdrop() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const bg = ctx.createLinearGradient(0, 0, 0, CH); bg.addColorStop(0, '#16242B'); bg.addColorStop(1, '#0B1216'); ctx.fillStyle = bg; ctx.fillRect(0, 0, CW, CH);
+    // wall panelling
+    ctx.fillStyle = 'rgba(255,255,255,0.018)'; for (let x = 0; x < CW; x += 64) ctx.fillRect(x, 0, 2, CH);
+    // warm overhead lamp
+    const lg = ctx.createRadialGradient(CW / 2, -40, 10, CW / 2, -40, CH * 0.8); lg.addColorStop(0, 'rgba(246,184,74,0.20)'); lg.addColorStop(1, 'rgba(246,184,74,0)'); ctx.fillStyle = lg; ctx.fillRect(0, 0, CW, CH);
+  }
+  function drawRack(row, front) {
+    const items = layout.filter((L) => L.row === row); if (!items.length) return;
+    const l = Math.min(...items.map((L) => L.cx)) - TW / 2 - 18, r = Math.max(...items.map((L) => L.cx)) + TW / 2 + 18, top = items[0].top;
+    if (!front) { // back rail
+      const y = top + TH * 0.28;
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(l + 4, y + 4, r - l, 12);
+      ctx.fillStyle = '#6E4A2E'; ctx.fillRect(l, y, r - l, 12); ctx.fillStyle = '#8A5E3B'; ctx.fillRect(l, y, r - l, 3);
+    } else { // base block the tubes sit in
+      const y = top + TH - 9;
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse((l + r) / 2, y + 34, (r - l) / 2, 8, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#7A5233'; ctx.beginPath(); ctx.roundRect(l, y, r - l, 24, 5); ctx.fill();
+      ctx.fillStyle = '#9A6A43'; ctx.fillRect(l + 3, y, r - l - 6, 4);
+      ctx.fillStyle = 'rgba(0,0,0,0.18)'; for (let x = l + 12; x < r - 8; x += 22) ctx.fillRect(x, y + 9, 10, 1.5);
+    }
+  }
+
+  function draw(dt) {
+    drawBackdrop();
+    if (!tubes.length) { ctx.fillStyle = grain; ctx.fillRect(0, 0, CW, CH); return; }
+    const rows = Math.max(...layout.map((L) => L.row)) + 1;
+    for (let row = 0; row < rows; row++) drawRack(row, false);
+
+    // stationary tubes
+    tubes.forEach((tb, i) => {
+      if (anim && anim.a === i) return;
+      const L = layout[i];
+      lift[i] = lerp(lift[i] || 0, sel === i ? -18 : 0, 1 - Math.exp(-dt * 18));
+      let sx = 0; if (shakeT[i] > 0) { shakeT[i] -= dt; sx = Math.sin(shakeT[i] * 60) * 5 * (shakeT[i] / 0.35); }
+      if (cork[i] > 0 && cork[i] < 1) cork[i] = Math.min(1, cork[i] + dt * 3);
+      let layers = asLayers(tb);
+      if (anim && anim.b === i) { // receiving: rising
+        const p = clamp((anim.t - anim.move) / anim.flow, 0, 1);
+        layers = asLayers(anim.beforeB); const l = layers[layers.length - 1];
+        if (l && l.c === anim.c) l.a += anim.count * p; else layers.push({ c: anim.c, a: anim.count * p });
+      }
+      for (const b of bubbles[i] || []) { b.p += b.s * dt; if (b.p > 1) { b.p = 0; b.x = rand(-0.3, 0.3); } }
+      const px = L.cx + sx, py = L.top + lift[i];
+      const surf = drawLiquid(layers, px, py, 0, bubbles[i]);
+      if (anim && anim.b === i) anim.targetSurface = surf;
+      tubeGlass(px, py, 0, sel === i, isDone(tb) && cork[i] >= 1, cork[i], tb.length ? COLORS[tb[0]] : '#fff');
+    });
+    for (let row = 0; row < rows; row++) drawRack(row, true);
+
+    // the pouring tube flies over, tilts and empties into the target
+    if (anim) {
+      anim.t += dt;
+      const A = layout[anim.a], B = layout[anim.b], { move, flow, back, dir } = anim;
+      const home = [A.cx, A.top + (lift[anim.a] || 0)], pose = [B.cx - dir * TW * 0.12, B.top - TW * 0.55];
+      let px, py, ang, p = 0;
+      if (anim.t < move) { const k = ease(anim.t / move); px = lerp(home[0], pose[0], k); py = lerp(home[1], pose[1], k) - Math.sin(k * Math.PI) * 30; ang = dir * lerp(0, 1.2, k); }
+      else if (anim.t < move + flow) { p = (anim.t - move) / flow; px = pose[0]; py = pose[1]; ang = dir * lerp(1.2, 1.82, ease(p)); if (!anim.soundOn) { anim.soundOn = true; pourSound(flow); } }
+      else if (anim.t < move + flow + back) { const k = ease((anim.t - move - flow) / back); p = 1; px = lerp(pose[0], A.cx, k); py = lerp(pose[1], A.top, k) - Math.sin(k * Math.PI) * 24; ang = dir * lerp(1.82, 0, k); lift[anim.a] = 0; }
+      else { finishPour(); }
+      if (anim) {
+        const src = asLayers(anim.beforeA), l = src[src.length - 1]; l.a -= anim.count * p;
+        drawLiquid(src, px, py, ang, null);
+        if (anim.t >= move && anim.t < move + flow) { // stream
+          const col = COLORS[anim.c], sy = anim.targetSurface || B.top + TH * 0.6, wob = Math.sin(t * 40) * 1.2, w = TW * 0.17 * (p < 0.9 ? 1 : (1 - p) * 10);
+          ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(px, py + 2); ctx.quadraticCurveTo(B.cx + wob, (py + sy) / 2, B.cx, sy); ctx.stroke();
+          ctx.strokeStyle = mixC(col, 0.35); ctx.lineWidth = w * 0.3; ctx.beginPath(); ctx.moveTo(px + 1, py + 4); ctx.quadraticCurveTo(B.cx + wob + 1, (py + sy) / 2, B.cx + 1, sy); ctx.stroke();
+          if (Math.random() < 0.5) parts.push({ x: B.cx + rand(-4, 4), y: sy, vx: rand(-60, 60), vy: rand(-120, -40), life: 0, max: 0.35, c: col, r: rand(1, 2.4) });
+        }
+        tubeGlass(px, py, ang, false, false, 0, '#fff');
+      }
+    }
+
+    for (const p of parts) { p.life += dt; p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt; ctx.globalAlpha = 1 - p.life / p.max; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = 1; parts = parts.filter((p) => p.life < p.max);
+    ctx.fillStyle = grain; ctx.fillRect(0, 0, CW, CH);
+  }
+
+  let last = performance.now();
+  function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; draw(dt); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+
+  /* ---------- Input & buttons ---------- */
+  cv.addEventListener('pointerdown', (e) => { unlock(); tap(e.clientX, e.clientY); });
+  function begin() { unlock(); state = 'play'; $('menu').classList.add('off'); $('top').classList.add('on'); $('bar').classList.add('on'); startLevel(); }
+  $('playBtn').addEventListener('click', begin);
+  $('nextBtn').addEventListener('click', () => { level++; store.set('sort_level', level); $('win').classList.remove('show'); state = 'play'; startLevel(); });
+  $('restartBtn').addEventListener('click', () => {
+    if (state !== 'play' || anim || !history.length) return;
+    tubes = history[0]; history = []; moves = 0; sel = -1; undoLeft = 5; resetTubeFx(); updateUI(); doLayout();
+  });
+  $('undoBtn').addEventListener('click', () => {
+    if (state !== 'play' || anim || !history.length || undoLeft <= 0) return;
+    const prev = history.pop(); while (prev.length < tubes.length) prev.push([]);
+    tubes = prev; moves = Math.max(0, moves - 1); undoLeft--; sel = -1; cork = tubes.map((tb) => (isDone(tb) ? 1 : 0)); updateUI();
+  });
+  $('addBtn').addEventListener('click', () => {
+    if (state !== 'play' || addedTube || anim) return;
+    addedTube = true; tubes.push([]); history.forEach((h) => h.push([])); lift.push(0); shakeT.push(0); cork.push(0);
+    bubbles.push(Array.from({ length: 3 }, () => ({ p: Math.random(), x: rand(-0.3, 0.3), s: rand(0.08, 0.16) })));
+    updateUI(); doLayout(); toast('Extra tube added');
+  });
+  addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'z') $('undoBtn').click();
+    if (e.key === 'm' || e.key === 'M') $('mute').click();
+    if ((e.key === 'Enter' || e.key === ' ') && state === 'menu') { e.preventDefault(); begin(); }
+  });
+
+  /* ---------- Share to Story ---------- */
+  function shareURL() {
+    let base = '';
+    try { base = window.top.location.origin; } catch { base = location.origin; }
+    return (!base || base === 'null') ? location.href : `${base}/#play-color-sort`;
+  }
+  function storyCard() {
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, 1920); bg.addColorStop(0, '#1B2B33'); bg.addColorStop(1, '#0B1216'); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920);
+    const lg = g.createRadialGradient(540, -60, 10, 540, -60, 1500); lg.addColorStop(0, 'rgba(246,184,74,0.25)'); lg.addColorStop(1, 'rgba(246,184,74,0)'); g.fillStyle = lg; g.fillRect(0, 0, 1080, 1920);
+    g.fillStyle = '#F3EBDD'; g.textAlign = 'left';
+    g.font = '700 40px "JB Mono", monospace'; g.globalAlpha = 0.6; g.fillText('COLOR SORT', 100, 210); g.globalAlpha = 1;
+    g.font = '900 170px Outfit, sans-serif'; g.fillText(`Level ${level}`, 90, 390);
+    g.font = '500 60px Outfit, sans-serif'; g.fillText(`sorted in ${moves} moves.`, 100, 480);
+    // solved tubes with liquid, corked, in a rack
+    const solved = tubes.filter(isDone).slice(0, 6), tw = 120, gap = 44, total = solved.length * tw + (solved.length - 1) * gap, top = 760, th = 560;
+    solved.forEach((tb, i) => {
+      const x = 540 - total / 2 + i * (tw + gap), col = COLORS[tb[0]];
+      const gr = g.createLinearGradient(x, 0, x + tw, 0); gr.addColorStop(0, mixC(col, -0.25)); gr.addColorStop(0.55, col); gr.addColorStop(1, mixC(col, -0.1));
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x + 6, top + 90); g.lineTo(x + 6, top + th - tw / 2); g.arc(x + tw / 2, top + th - tw / 2, tw / 2 - 6, Math.PI, 0, true); g.lineTo(x + tw - 6, top + 90); g.fill();
+      g.fillStyle = mixC(col, 0.35); g.fillRect(x + 6, top + 90, tw - 12, 6);
+      g.strokeStyle = 'rgba(220,235,240,0.6)'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, top); g.lineTo(x, top + th - tw / 2); g.arc(x + tw / 2, top + th - tw / 2, tw / 2, Math.PI, 0, true); g.lineTo(x + tw, top); g.stroke();
+      g.fillStyle = '#B98552'; g.beginPath(); g.roundRect(x + 14, top - 44, tw - 28, 66, 8); g.fill();
+    });
+    g.fillStyle = '#7A5233'; g.beginPath(); g.roundRect(540 - total / 2 - 40, top + th - 40, total + 80, 70, 12); g.fill();
+    g.fillStyle = '#F3EBDD'; g.beginPath(); g.roundRect(190, 1700, 700, 100, 50); g.fill();
+    g.fillStyle = '#121C22'; g.textAlign = 'center'; g.font = '700 38px "JB Mono", monospace'; g.fillText('DEVINGUNDANIYA.COM', 540, 1764);
+    return c;
+  }
+  $('shareBtn').addEventListener('click', () => {
+    const url = shareURL(), text = `Cleared level ${level} of Color Sort in ${moves} moves. Can you do fewer?`;
+    storyCard().toBlob(async (blob) => {
+      if (!blob) return toast('Could not make the card');
+      const file = new File([blob], 'color-sort.png', { type: 'image/png' });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `${text} ${url}` }); return; } } catch { return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'color-sort.png'; document.body.appendChild(a); a.click(); a.remove();
+      try { await navigator.clipboard.writeText(`${text} ${url}`); } catch { /* clipboard blocked */ }
+      toast('Story image saved. Link copied.');
+    }, 'image/png');
+  });
+})();
+</script>
+</body>
+</html>
