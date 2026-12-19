@@ -19,7 +19,7 @@ export const projects = [
     features: ['Multi-step terminal debugging scenarios', 'Hermetic Linux & Docker isolation', 'Automated assertion & scoring matrices', 'Agent failure telemetry & root-cause logs'],
   },
   {
-    id: 'handshake', title: 'At Handshake — Repo Analysis Platform', category: 'ai', categoryLabel: 'AI Code Intelligence',
+    id: 'handshake', title: 'Repository Analysis Platform', category: 'ai', categoryLabel: 'AI Code Intelligence',
     description: 'Repository analysis & SWE evaluation platform — complex debugging, AST parsing and synthetic bug repair with deterministic verification.',
     tags: ['Python', 'Git API', 'Docker', 'Repo Analysis'], live: null, github: null, confidential: true,
     metrics: '50+ complex repository testbeds',

@@ -7,20 +7,8 @@ import { useGsap } from '../../lib/motion/hooks'
 
 const experiences = [
   {
-    company: 'Handshake AI', role: 'AI Evaluation Engineer', type: 'Frontier AI Evaluation',
-    location: 'Remote · San Francisco, US', period: 'Current — Specialized', badge: 'Latest', featured: true,
-    bullets: [
-      'Architect TerminalBench & SWE benchmark tasks for frontier LLMs.',
-      'Evaluate coding agents on multi-step repair and debugging challenges.',
-      'Build hermetic Linux / Docker / Git / Python testbeds with zero-flake verifiers.',
-      'Analyze failure modes — hallucinations, loops, context loss — to raise benchmark quality.',
-      'Standardize scoring rubrics and AST-diff verification criteria.',
-    ],
-    tech: ['Python 3.11', 'Docker', 'Linux', 'Git API', 'Bash', 'Pytest', 'LLM Eval'],
-  },
-  {
     company: 'Desilo Technologies', role: 'Software Engineer', type: 'Junior → Full-Stack · 4 yrs',
-    location: 'Ahmedabad, IN', period: 'Jun 2022 — Jun 2026', badge: '4-yr tenure', featured: false,
+    location: 'Ahmedabad, IN', period: 'Jun 2022 — Present', badge: 'Current role', featured: true,
     bullets: [
       'Promoted from Junior to Full-Stack, leading core SaaS feature development.',
       'Built high-performance apps with React, Next.js, Node, Express & MongoDB.',
@@ -29,6 +17,18 @@ const experiences = [
       'Shipped pixel-perfect, SEO-optimized experiences with PMs & designers.',
     ],
     tech: ['React.js', 'Node.js', 'Express', 'MongoDB', 'Python', 'Redux', 'Tailwind'],
+  },
+  {
+    company: 'AI Evaluation Experience', role: 'AI Evaluation Engineer', type: 'Frontier AI Evaluation',
+    location: 'Remote', period: 'Additional experience', badge: 'Specialization', featured: false,
+    bullets: [
+      'Architect TerminalBench & SWE benchmark tasks for frontier LLMs.',
+      'Evaluate coding agents on multi-step repair and debugging challenges.',
+      'Build hermetic Linux / Docker / Git / Python testbeds with zero-flake verifiers.',
+      'Analyze failure modes — hallucinations, loops, context loss — to raise benchmark quality.',
+      'Standardize scoring rubrics and AST-diff verification criteria.',
+    ],
+    tech: ['Python 3.11', 'Docker', 'Linux', 'Git API', 'Bash', 'Pytest', 'LLM Eval'],
   },
 ]
 
@@ -61,7 +61,7 @@ export default function Experience() {
   return (
     <section id="experience" ref={ref} className="relative bg-white py-20 sm:py-28 border-y border-ink-950/10" aria-label="Professional experience">
       <div className="container-wide">
-        <ChapterHead id="experience" title="A journey from" accent="product to frontier AI" note="Four years bridging full-stack SaaS engineering with LLM benchmark evaluation." />
+        <ChapterHead id="experience" title="Experience in" accent="software & AI" note="Building full-stack SaaS at Desilo Technologies, with additional experience in AI benchmark evaluation." />
 
         <div className="tl relative">
           <div className="absolute left-[11px] lg:left-[calc(33%+11px)] top-2 bottom-2 w-px bg-ink-950/10" aria-hidden="true">
